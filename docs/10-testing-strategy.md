@@ -5,40 +5,51 @@
 | Layer | Tool | What | Runs |
 |---|---|---|---|
 | Unit | `flutter test` | Simulation core: rope state machine, win evaluator, stars, tick clock, command log, level parser/validator, economy math | Every commit |
-| Replay (golden gameplay) | `flutter test test/replay` | Load each level, replay its solution headless, assert `Won` within `expect.maxTick` and `moves` | Every commit (CI) |
-| Robustness fuzz | `dart run tool/fuzz_solution.dart` | Jitter solution timing/angles, report success rate (target ≥ 80%) | On level change, nightly |
+| Replay (golden gameplay) | `flutter test test/replay` | Load each level, replay its solution headless, assert `expect.result` within `expect.maxTick` and `moves`; replays are bit-identical | Every commit (CI) |
+| Robustness fuzz | `flutter test test/replay/fuzz_test.dart` (20 runs per level); `dart run tool/fuzz_solution.dart <levelId>` for long runs | Jitter every command tick and fire angle, report success rate (target ≥ 80%) | Every commit (short); on level change, nightly (long) |
 | Component | `flame_test` | Hook raycast hits, rope attach/detach, contact processing order | Every commit |
-| Bloc | `bloc_test` + `mocktail` | GameplayBloc (event → state for every GameEvent), WalletCubit (spend/earn), ProgressCubit (best result), ShopBloc | Every commit |
-| Widget | `flutter test` | HUD, Level Complete sheet, World Map gating, Shop (with mocked blocs) | Every commit |
+| Bloc | `bloc_test` + `mocktail` | GameplayBloc (event → state for every GameEvent), WalletCubit (spend/earn), ProgressCubit (best result), CosmeticsCubit, SettingsCubit | Every commit |
+| Widget | `flutter test` | HUD, Level Complete screen, World Map gating (with mocked blocs) | Every commit |
 | Integration | `integration_test` | App launch → play level 1 via scripted input → complete → progress saved | Before release |
 | Device / performance | Manual + Flutter DevTools | Frame time, physics step time, memory on low/mid devices | Each milestone |
 
 ## 2. Headless replay harness
 
+`lib/game/replay/replayer.dart` (it imports Flame and Forge2D, so it runs under `flutter test`, not plain `dart run`):
+
 ```dart
-Future<ReplayResult> runReplay(LevelDefinition level, CommandLog log, {int maxTicks = 3600}) async {
-  final game = HookItGame(level: level, events: RecordingSink(), replay: log);
-  await game.onLoad();                       // no GameWidget; Flame supports headless via flame_test helpers
-  for (var t = 0; t < maxTicks; t++) {
-    game.world.stepOneTick();                // public test hook: exactly one fixed tick
-    if (game.winStatus is! InProgress) break;
-  }
-  return ReplayResult(status: game.winStatus, tick: game.world.clock.tick, moves: log.moveCount);
+ReplayResult replay(LevelDefinition level, Iterable<GameCommand> commands, {int maxTick = kReplayMaxTicks});
+ReplayResult replaySolution(LevelDefinition level, Solution solution); // maxTick = expect.maxTick
+
+final class ReplayResult {
+  final WinStatus status;                       // Won, Failed, or InProgress if it ran out of ticks
+  final int tick, moves, gears;
+  final List<GameEvent> events;
+  final Map<EntityId, BodySnapshot> payloads;   // final x, y, angle, vx, vy of surviving payloads
+  bool get won;
+  bool matches(SolutionResult result);          // won ↔ Won, failed ↔ Failed
 }
 ```
 
-```dart
-// test/replay/all_levels_test.dart
-for (final entry in manifest.allLevels) {
-  test('solution replays: ${entry.id}', () async {
-    final r = await runReplay(await loadLevel(entry.id), await loadSolution(entry.id));
-    expect(r.status, isA<Won>());
-    expect(r.moves, lessThanOrEqualTo(levelMaxMoves(entry.id)));
-  });
-}
-```
+`replay()` builds the level in a fresh `LevelWorld` with `LevelFactory().build(level, world, addComponents: false)`, creates `SimulationRules`, queues every command at its tick, and calls `world.stepOneTick()` until the attempt is won or failed or `maxTick` has run. It destroys the native world before returning. Call `initializeForge2D()` once first (in tests, in `setUpAll`).
 
 `stepOneTick()` is the same code path as the per-frame loop. Don't make a separate "test physics" path.
+
+`test/replay/`:
+
+| File | What |
+|---|---|
+| `replay_helpers.dart` | `manifestLevels()`, `loadLevel(entry)`, `loadSolution(entry)` from `assets/` |
+| `all_levels_test.dart` | Every manifest level: the solution's `levelId` matches; `result.matches(expect.result)`; `tick ≤ expect.maxTick`; `moves ≤ expect.moves` and `≤ stars.maxMoves`; the `LevelWon` event agrees. Then every level twice: identical tick, moves and **bit-identical** final payload snapshots (validator rule L010, determinism) |
+| `fuzz_test.dart` | `fuzzSolution(level, solution, runs:, seed:)` for every level (20 runs by default) must reach `kFuzzTargetRate` (80 %). `--dart-define`s `FUZZ_LEVEL`, `FUZZ_RUNS` and `FUZZ_SEED` narrow and lengthen it; `tool/fuzz_solution.dart` uses them |
+| `validate_solutions_test.dart` | L009 and the static L010 checks of `tool/validate_levels.dart` on temporary fixtures |
+
+**Fuzz** (`lib/game/replay/solution_fuzzer.dart`): `jitterCommands` moves **every command's tick** by up to ±`kFuzzTickJitter` (6; never below 0 or before the previous command) and every fire angle by up to ±`kFuzzAngleSteps` × `kAngleQuantum` (±0.03 rad), from a `Random` seeded with `seed`. Each run may take up to `expect.maxTick` plus the largest delay. Same seed, same `FuzzReport`.
+
+```bash
+flutter test test/replay                                 # replays + short fuzz of every level
+dart run tool/fuzz_solution.dart w1_005 --runs=200 --seed=1   # long fuzz of one level; exit 1 below 80 %
+```
 
 ## 3. Unit test checklist (simulation)
 
@@ -46,6 +57,8 @@ for (final entry in manifest.allLevels) {
 - [ ] Release while firing is ignored
 - [ ] Payload destroyed while tethered → rope cut → idle
 - [ ] Retarget miss keeps the tether and counts a move
+- [ ] Successful retarget stops reeling; a retarget miss keeps reeling
+- [ ] Retargeting shot that hits the held payload is a miss
 - [ ] Win requires all deliveries at the same time, and settle ticks are reset when a payload leaves
 - [ ] Settle requires speed < `kSettleSpeed`
 - [ ] Out of bounds → Failed
@@ -72,17 +85,20 @@ Upgrading Flame or Forge2D: do it on its own branch, run all replays plus the fu
 
 ## 6. CI (GitHub Actions)
 
+`.github/workflows/ci.yml`, on pushes to `main` and on pull requests (ubuntu, Flutter stable):
+
 ```yaml
-jobs:
-  test:
-    steps:
-      - flutter pub get
-      - dart run build_runner build --delete-conflicting-outputs
-      - dart format --set-exit-if-changed .
-      - flutter analyze
-      - flutter test --coverage
-      - dart run tool/validate_levels.dart   # L001–L012
+- run: flutter pub get
+- run: dart run build_runner build
+- run: dart format --output=none --set-exit-if-changed lib test tool
+- run: flutter analyze
+- run: dart run tool/check_imports.dart
+- run: flutter test --coverage --exclude-tags golden
+- run: flutter test test/replay                              # explicit, so a broken replay is easy to spot
+- run: dart run tool/validate_levels.dart --require-solutions # L000–L012; missing solution = error
 ```
+
+Locally, `bash scripts/check.sh` runs format, analyze, import boundaries and `flutter test --exclude-tags golden` (on Windows it calls Dart through `scripts/dart.sh`). Every machine that runs `flutter test` needs a C toolchain for native Box2D (ADR-0017). Art validation (`tool/art/validate_assets.py --skip-renders`) is not in CI yet: it needs Blender's Python or a numpy-only path.
 
 Coverage target: ≥ 85% for `lib/simulation`, `lib/levels` and all blocs/cubits. No target for rendering code.
 

@@ -4,7 +4,7 @@
 
 1. **One idea per level.** Every level has a single "aha" moment. Write it down before you build it.
 2. **Show the solution space.** The player should be able to read every important element without scrolling or guessing.
-3. **Robust solutions.** The intended solution should work across a range of input timings (at least ±6 ticks on the release) and angles (at least ±0.03 rad). If it only works on an exact frame, redesign the level.
+3. **Robust solutions.** The intended solution should work across a range of input timings (at least ±6 ticks on every command) and angles (at least ±0.03 rad). If it only works on an exact frame, redesign the level.
 4. **Fail fast and cheaply.** A failed attempt should be obvious within 3 seconds.
 5. **Stars teach mastery.** ★★★ (moves) should reward the elegant solution, not the lucky one.
 6. **No hidden information.** No off-screen elements and no invisible triggers.
@@ -30,9 +30,9 @@ Fill this in, in `levels/briefs/<levelId>.md`, before building.
 1. Write the brief.
 2. Block out the level in the debug editor on the 0.25 m grid.
 3. Play it 10 times. If the intended solution fails more than 1 time in 10 when done correctly, tune the layout.
-4. Record the solution (Debug → Record solution). Save it as `<levelId>.solution.json`.
-5. Robustness check: run `tool/fuzz_solution.dart <levelId>`. It replays the solution with jittered release ticks (±6) and angles (±0.03 rad) and reports the success rate. The target is **≥ 80%**.
-6. Commit the level JSON, the solution and the brief together. CI replays every solution.
+4. Record the solution (Debug → Record solution; not built yet: until then, write the commands by hand and check them with `replay()` and the fuzz). Save it as `assets/solutions/<worldId>/<levelId>.solution.json` (05-level-format-spec.md §6).
+5. Robustness check: run `dart run tool/fuzz_solution.dart <levelId> [--runs=200] [--seed=1]`. It replays the solution with **every command's tick** jittered by up to ±6 (`kFuzzTickJitter`; ticks never go below 0 or before the previous command) and every fire angle by up to ±0.03 rad (`kFuzzAngleSteps` × 0.001), and reports the success rate. The target is **≥ 80%** (`kFuzzTargetRate`). The jitter uses a seeded `Random`, so the same seed gives the same report. The tool runs `test/replay/fuzz_test.dart` under `flutter test` (native Box2D); a plain `flutter test` also fuzzes every level with 20 runs.
+6. Commit the level JSON, the solution and the brief together, and add the level to `assets/levels/manifest.json`. CI replays every solution and runs `tool/validate_levels.dart --require-solutions`.
 7. Playtest with someone who hasn't seen the level. Note their time to solve and the number of resets (see 12-analytics.md).
 
 ## 4. Difficulty knobs
@@ -71,3 +71,27 @@ If live data shows a level more than 2× over target, or a drop-off above 8%, re
 
 - Level ids: `w<world>_<nnn>`, e.g. `w2_014`.
 - Entity ids: short prefixes: `p` payload, `a` anchor, `t` target, `h` hazard, `g` gear, plus descriptive names for mechanisms (`lever1`, `gate1`).
+
+## 8. The held payload blocks shots
+
+A payload on the rope is hookable like any other. A retargeting shot that meets the held payload stops there and counts as a **miss**: the move is spent and nothing changes (03-low-level-design.md §1.4). This is an **intended puzzle mechanic**, not a bug:
+
+- A payload reeled up close to the launcher (down to `kMinRopeLength`) covers a wide arc of angles, so the player must aim around it. w1_005 uses this: the second shot has to pass above the hanging box.
+- The aim line turns **red** when the shot would hit the held payload (06-controls-and-ux.md §1, in progress), so the block is never hidden information.
+- When you design a retarget, check that the intended angle clears the held payload with margin; the fuzz (±0.03 rad) will catch tight gaps.
+
+Related rule: a **successful** retarget stops reeling; a missed one keeps reeling (06-controls-and-ux.md, "Reel details"). Plan reel timing around that.
+
+## 9. World 1, levels 1–5 (as built)
+
+Briefs: `levels/briefs/<levelId>.md`; status board: `levels/briefs/README.md`. All five have solutions and fuzz at 200/200; none has been playtested yet.
+
+| Level | Name | Slot | Teaches | maxMoves | Gears |
+|---|---|---|---|---|---|
+| w1_001 | First Catch | Teach | Fire; the rope keeps its length (catch a rolling iron ball over the pad) | 1 | 0 |
+| w1_002 | Reel It In | Teach | Reel and release (pull a box out of a pit, drop it in the basket) | 1 | 1 |
+| w1_003 | Hang Time | Practice | Retarget to an anchor and swing | 2 | 1 |
+| w1_004 | Over the Wall | Practice | Reel length sets the swing radius | 2 | 1 |
+| w1_005 | Two-Step | Combine | Retarget to a second payload drops the first; the held payload blocks low shots | 2 | 2 |
+
+W1 uses a crane launcher near the top left that aims down (05-level-format-spec.md §3.1). With fuzz at 100 %, these levels may be too easy; playtest before tuning.

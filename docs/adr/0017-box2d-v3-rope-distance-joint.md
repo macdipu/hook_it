@@ -42,6 +42,23 @@ Still to tune in the sandbox: swing energy loss (damping) and how the throw feel
 - ⚠️ Native worlds are not garbage collected: `LevelWorld` must `physicsWorld.destroy()` when a level is torn down, and headless replays must destroy each world.
 - ⚠️ The old Box2D 2.x snippets in the docs are sketches; the real API is v3 (`createShape`, `castRayClosest`, `createDistanceJoint`).
 
+## Findings during implementation
+Added 2026-12-12 from WP C (hook and rope) and WP D (level factory and world rules). The decision above stands; these are API facts the code relies on.
+
+| Finding | Consequence in the code |
+|---|---|
+| **Ray and overlap queries filter both ways**: a shape is found only if `shape.categoryBits & query.maskBits` and `shape.maskBits & query.categoryBits` are both non-zero. A shape with `maskBits == 0` is invisible to rays | Queries use `kQueryCategoryBits` (all bits). Ray-only shapes (anchors, handles, rope cutters) use `kCategoryQueryOnly` (0x8000, carried by no shape) as their mask: they collide with nothing yet rays find them (docs/04 §4) |
+| **Rays hit sensor shapes** | Anchors are sensor circles and are still found by the hook ray; target, gear and zone sensors are kept out of the ray masks |
+| **Destroying a body frees its joints** | `RopeController.joint` checks `joint.isValid` and returns `null` once Box2D has freed it; `SimulationRules` treats a vanished joint as `CutReason.payloadDestroyed` |
+| **Joints have no force limit** | The heavy-payload "drag only" rule (`kMaxReelableMass`) is soft: reeling stops shortening below `distance − kReelSlack`, but the joint itself still pulls as hard as needed. To evaluate: reel with a motorised joint and `maxMotorForce` |
+| **Sensor events need `enableSensorEvents: true` on both shapes** (the sensor and the visitor) | Every payload shape, and every target, gear, zone, hazard and button sensor, sets it |
+| **`gravityScale` is stored as a 32-bit float** | Reading it back doesn't equal the Dart `double` that was set; `WorldRules` compares zone gravity scales with the last value it set, not with the body's |
+| **`RevoluteJoint.angle`** is body B's angle relative to body A (minus the reference angle, default 0), and the limits use the same measure | The lever's pivot body has rotation 0 and its arm starts at `restAngle`, so the joint angle equals the arm's world angle and the limits and trigger check use level angles directly |
+| **No pulley joint** | `pulley` mechanisms are static stubs; a real pulley (two prismatic joints coupled each tick) is World 3 work |
+| **No setter for a shape's tangent speed** in the binding | Conveyors set `SurfaceMaterial.tangentSpeed` at creation; `start` / `stop` links need a forge2d setter or a shape rebuild |
+| **Hit events report approach speed, not impulse** | Barrels ignite when `mass × approachSpeed ≥ kBarrelTriggerImpulse` |
+| **Box2D's own chain shapes make the end segments one-sided ghosts** | `chain` solids are built from one two-sided segment per pair of points |
+
 ## Alternatives considered
 | Option | Why not |
 |---|---|
