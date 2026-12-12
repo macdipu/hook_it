@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "worlds": [
+    { "id": "w1", "name": "Workshop", "theme": "workshop", "unlockStars": 0, "levels": [] },
+    { "id": "w2", "name": "Forest", "theme": "forest", "unlockStars": 20, "levels": [] },
+    { "id": "w3", "name": "Factory", "theme": "factory", "unlockStars": 45, "levels": [] }
+  ]
+}

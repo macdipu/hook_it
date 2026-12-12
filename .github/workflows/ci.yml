@@ -20,5 +20,4 @@ jobs:
       - run: flutter analyze
       - run: dart run tool/check_imports.dart
       - run: flutter test --coverage --exclude-tags golden
-      # Add when the level pipeline lands (M3):
-      # - run: dart run tool/validate_levels.dart
+      - run: dart run tool/validate_levels.dart
