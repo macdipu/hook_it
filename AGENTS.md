@@ -9,8 +9,8 @@ Hook It is a Flutter + Flame + Forge2D physics puzzle game, with flutter_bloc/fl
 | Area | Docs |
 |---|---|
 | Project setup / folders | docs/15-project-setup.md, docs/16-coding-standards.md |
-| Any gameplay code | docs/03-low-level-design.md, docs/04-physics-spec.md |
-| Rope / hook | ADR-0003, ADR-0008, ADR-0013 |
+| Any gameplay code | docs/03-low-level-design.md, docs/04-physics-spec.md, ADR-0017 (Box2D v3 API) |
+| Rope / hook | ADR-0003, ADR-0008, ADR-0013, ADR-0017 |
 | Levels | docs/05-level-format-spec.md, docs/07-level-design-guide.md |
 | UI / screens / state | docs/06-controls-and-ux.md, ADR-0014 |
 | Art / animation / assets | docs/08-art-and-audio.md, docs/14-art-pipeline.md, ADR-0015 |

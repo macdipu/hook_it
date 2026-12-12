@@ -24,5 +24,5 @@ Status words: TODO, IN PROGRESS (machine, date), BLOCKED (reason), DONE (date).
 - [x] App shell: `main.dart` boot, `MaterialApp.router` + go_router, theme, `AppBlocObserver`, Home screen
 - [x] Constants (`lib/core/constants/`), `TickClock`, `calculateStars` with tests
 - [x] `tool/check_imports.dart` + `.github/workflows/ci.yml`
-- [ ] `git init` + Git LFS (or separate art repo) before any `.blend`/large PNG
+- [x] `git init` + Git LFS tracking (`.gitattributes`), first commit
 - [ ] Master Blender scene (art track)

@@ -11,7 +11,7 @@ ADRs record **why** a significant decision was made. They are immutable once Acc
 | [0005](0005-world-units-metres.md) | World units in metres, 9:16 fixed viewport | Accepted |
 | [0006](0006-json-levels-debug-editor.md) | Data-driven JSON levels with a debug editor | Accepted |
 | [0007](0007-command-log-replay.md) | Inputs as tick-stamped commands (replay, hints, tests) | Accepted |
-| [0008](0008-rope-joint-visual-verlet.md) | Physics rope via RopeJoint; visual Verlet rope | Proposed — verify in M1 |
+| [0008](0008-rope-joint-visual-verlet.md) | Physics rope via RopeJoint; visual Verlet rope | Accepted; physics rope amended by 0017 |
 | [0009](0009-app-shell-riverpod-gorouter.md) | Riverpod + go_router app shell; game decoupled via bridge | Superseded by 0014 |
 | [0010](0010-local-persistence.md) | Local persistence via repository over SharedPreferences | Accepted |
 | [0011](0011-star-criteria.md) | Star criteria: completion, gears, moves — no time | Accepted |
@@ -20,6 +20,7 @@ ADRs record **why** a significant decision was made. They are immutable once Acc
 | [0014](0014-flutter-bloc-flame-bloc.md) | flutter_bloc + flame_bloc for state management | Accepted |
 | [0015](0015-3d-look-visual-pipeline.md) | 3D-rendered look on 2D physics (2.5D) | Accepted |
 | [0016](0016-content-scale.md) | Content scale: 60 levels at launch, 200+ planned | Accepted |
+| [0017](0017-box2d-v3-rope-distance-joint.md) | Native Box2D v3 backend; rope as a limited distance joint | Accepted |
 
 ## Template
 

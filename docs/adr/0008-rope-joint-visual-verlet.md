@@ -1,6 +1,6 @@
 # ADR-0008: Physics rope via RopeJoint; visual Verlet rope
 
-- **Status:** Proposed — to be confirmed by the M1 spike
+- **Status:** Accepted with amendment — the M1 spike found no `RopeJoint` in the pinned Box2D v3 backend; the physics rope is a limited `DistanceJoint` (see [ADR-0017](0017-box2d-v3-rope-distance-joint.md)). The visual Verlet rope stands.
 - **Date:** 2026-12-12
 
 ## Context

@@ -204,7 +204,7 @@ class LevelWorld extends Forge2DWorld {
       final t = clock.tick;
       for (final c in game.commandQueue.drain(t)) rules.apply(c);  // 1. commands
       rules.preStep(t);                                            // 2. hook travel, reel, scripted movers
-      physicsWorld.stepDt(kFixedDt);                               // 3. physics
+      physicsWorld.step(kFixedDt, subStepCount: kSubStepCount);   // 3. physics (Box2D v3)
       rules.postStep(t);                                           // 4. contacts → hazards, gears, win
       clock.tick++;
     }
@@ -215,7 +215,7 @@ class LevelWorld extends Forge2DWorld {
 }
 ```
 
-Verify on the pinned `flame_forge2d` version exactly what `Forge2DWorld.update` does, and override only the physics step. The rest of the component tree must still update (animations, particles).
+On the pinned `flame_forge2d` 0.20.0, `Forge2DWorld.update` only steps physics with the frame `dt` and dispatches contact callbacks; child components are updated separately by Flame's `updateTree`. So `LevelWorld.update` replaces it completely and never calls `super.update`. Contact events are read from `physicsWorld.contactEvents` in `postStep` instead (ADR-0017).
 
 **Scripted movers** (saws, moving walls, platforms) are kinematic bodies. Their position is a function of `tick` (`pos = path.at(tick * kFixedDt)`), and velocity is set so contacts are correct. They never use `dt` directly.
 
@@ -285,7 +285,7 @@ class RopeController {
 }
 ```
 
-If the pinned Forge2D version has no `RopeJoint`, the fallback is a `DistanceJoint` used only while the rope is taut, plus a per-tick check: when the distance is under `maxLength`, disable the joint so the rope goes slack. ADR-0008 covers this. The first-week spike must confirm which one you use.
+The pinned backend (native Box2D v3) has no `RopeJoint`. The rope is one `DistanceJoint` with `enableSpring: true`, `hertz: 0`, `enableLimit: true` and range `[0, maxLength]`; reeling calls `setLengthRange(min: 0, max: next)` and sets `length = next` (ADR-0017). The `RopeJointDef` sketch above shows intent only.
 
 **Rope cut checks (post-step):** each tick, raycast the straight line between the rope ends against `HAZARD_CUTTER` (saws, electric barriers). On a hit, call `onRopeCut(hazard)`.
 
@@ -311,7 +311,7 @@ class PayloadSpec {
 const payloadSpecs = <PayloadKind, PayloadSpec>{ … }; // values in 04-physics-spec.md §5
 ```
 
-Balloon lift: Forge2D bodies have a `gravityScale`. If the pinned version lacks it, apply `force = -gravity * mass * (1 + lift)` in `preStep`.
+Balloon lift: use the body's native `gravityScale` (−0.35, confirmed in Box2D v3).
 
 Water buoyancy: for bodies overlapping a `WaterZone`, apply an upward force proportional to the submerged fraction (approximated from AABB overlap), plus linear drag. Wood: buoyancy 1.6× weight; iron: 0.3×.
 
@@ -325,7 +325,7 @@ When a barrel is hit hard (impulse above `kBarrelTriggerImpulse`) or touches fir
 
 ### 2.9 Contact handling
 
-`ContactCallbacks` on components only **record** events into `ContactLog` (beginContact, endContact, postSolve impulse). `rules.postStep` processes the log in a fixed order: hazards → gears → barrel triggers → target overlaps → win evaluation. Never change the world inside callbacks.
+Box2D v3 reports contacts after the step. `rules.postStep` copies `physicsWorld.contactEvents` (begin, end, hit with approach speed) and `sensorEvents` into `ContactLog`; components don't use `ContactCallbacks` (ADR-0017). It then processes the log in a fixed order: hazards → gears → barrel triggers → target overlaps → win evaluation. Never change the world inside callbacks.
 
 Iteration order must be deterministic: sort events by `(entityIdA, entityIdB)` before processing.
 

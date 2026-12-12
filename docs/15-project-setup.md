@@ -36,6 +36,8 @@ If your template already uses another package name, run a project-wide replace o
 
 ## 3. Dependencies
 
+`forge2d` builds native Box2D v3 through Dart native-asset hooks, so every machine that builds or tests the app needs a C toolchain (Visual Studio Build Tools on Windows, clang/gcc on Linux, the NDK on Android, Xcode on Apple) (ADR-0017).
+
 Use `flutter pub add` so you get current, compatible versions. Then **pin exact versions** in `pubspec.yaml` (remove `^`) for `flame`, `flame_forge2d` and `flame_bloc`, because physics behaviour must not change silently (ADR-0001, ADR-0004).
 
 ```bash

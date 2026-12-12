@@ -16,9 +16,9 @@ const int kMaxStepsPerFrame = 5;
 /// Largest frame `dt` (seconds) fed into the tick accumulator.
 const double kMaxFrameDt = 0.25;
 
-/// Box2D solver iterations.
-const int kVelocityIterations = 8;
-const int kPositionIterations = 3;
+/// Box2D v3 solver sub-steps per tick (replaces velocity/position iterations;
+/// ADR-0017).
+const int kSubStepCount = 4;
 
 /// Gravity in m/s², +y is down.
 const double kGravity = 10;

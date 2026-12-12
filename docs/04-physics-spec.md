@@ -21,8 +21,7 @@ All constants live in `lib/core/constants/physics_constants.dart` and `gameplay_
 |---|---|
 | Ticks per second | 60 |
 | `kFixedDt` | 1/60 s |
-| Velocity iterations | 8 |
-| Position iterations | 3 |
+| Solver sub-steps (`kSubStepCount`) | 4 (Box2D v3 has no velocity/position iterations; ADR-0017) |
 | Max steps per frame | 5 |
 | Gravity | (0, 10) m/s² |
 | Sleep | enabled (default thresholds) |
