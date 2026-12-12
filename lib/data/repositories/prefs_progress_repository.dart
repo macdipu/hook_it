@@ -75,6 +75,14 @@ class PrefsProgressRepository implements ProgressRepository {
   }
 
   @override
+  Future<PlayerProgress?> spendCoins(int amount, String reason) async {
+    assert(amount >= 0, 'Spend a positive amount');
+    final progress = await load();
+    if (progress.coins < amount) return null;
+    return await _write(progress.copyWith(coins: progress.coins - amount));
+  }
+
+  @override
   Future<PlayerProgress?> purchase(String itemId, int price) async {
     final progress = await load();
     if (progress.ownedCosmetics.contains(itemId) || progress.coins < price) {

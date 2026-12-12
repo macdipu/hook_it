@@ -106,7 +106,7 @@ Owns: `lib/game/hook_it_game.dart`, `lib/game/simulation_rules.dart` (TickRules 
 - [ ] Merge and re-verify each lane; keep docs and ADR index current
 
 ## G: Art pipeline (independent)
-**READY** · branch `wp/g-art` · no Dart dependencies
+**IN PROGRESS (agent-g, chowdhury, 2026-12-12)** · branch `wp/g-art` · no Dart dependencies
 Owns: `art/**`, `tool/art/**`
 - [ ] Master Blender scene per docs/14 §2 (Git LFS is set up)
 - [ ] `render_sprites.py`, `pack_atlases.py`, `validate_assets.py` (headless)
@@ -130,7 +130,7 @@ Format: `- [ ] <WP>: <what> — <why>`
 - [ ] D: docs/04+05 — lever (arm origin = handle tip, hold motor, trigger tolerance), movement (constant speed, period = cycle, phase = fraction, no `once`), barrel trigger mass×approachSpeed, button release reverses links, target accepts + centre-in-rect, chain = 2-sided segments, electric onTicks default period/2, launcher id `launcher`, out-of-bounds destroys
 - [ ] D: World 3 — real pulley (Box2D v3 has none) and conveyor start/stop (needs forge2d tangent-speed setter or shape rebuild); ice melts in fire (post-MVP)
 - [ ] F: compose `WorldRules` before rope rules; feed `lastReport` to `WinEvaluator`; `entities.bodyOf` for `RopeEffectRunner`; camera from level world size
-- [ ] E: contract — add `Future<PlayerProgress?> spendCoins(int amount, String reason)` to `ProgressRepository` (paid hints, docs/09 §4)
+- [x] E: contract — add `Future<PlayerProgress?> spendCoins(int amount, String reason)` to `ProgressRepository` (paid hints, docs/09 §4)
 - [ ] E/F: cosmetics + settings reach the game — widen `HookItGameControllerFactory` or capture in F's factory closure
 - [ ] F: replace `placeholderGameControllerFactory` in `lib/main.dart`, delete `lib/app/placeholders/`
 - [ ] E: docs — no WorldMapBloc/LevelCompleteCubit (pure gating on ProgressState; route data); HUD reads bloc state, not `controller.hud`; hints free for now; interstitial policy/shop/language picker not wired

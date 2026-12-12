@@ -89,6 +89,23 @@ void main() {
       });
     });
 
+    group('spendCoins', () {
+      test('deducts and saves', () async {
+        final (repo, prefs) = await create();
+        await repo.addCoins(150, CoinSource.levelComplete);
+        final progress = await repo.spendCoins(100, 'hint');
+        expect(progress!.coins, 50);
+        expect(await PrefsProgressRepository(prefs).load(), progress);
+      });
+
+      test('returns null when too poor', () async {
+        final (repo, _) = await create();
+        await repo.addCoins(40, CoinSource.replay);
+        expect(await repo.spendCoins(100, 'hint'), isNull);
+        expect((await repo.load()).coins, 40);
+      });
+    });
+
     group('purchase', () {
       test('spends and grants in one write', () async {
         final (repo, prefs) = await create();

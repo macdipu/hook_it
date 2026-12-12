@@ -24,6 +24,11 @@ abstract interface class ProgressRepository {
   /// Adds [amount] coins from [source].
   Future<PlayerProgress> addCoins(int amount, CoinSource source);
 
+  /// Spends [amount] coins on [reason] (for example `hint`) in one write.
+  ///
+  /// Returns `null` without saving when the balance is too low.
+  Future<PlayerProgress?> spendCoins(int amount, String reason);
+
   /// Spends [price] coins on cosmetic [itemId] and grants it in one write.
   ///
   /// Returns `null` without saving when the balance is too low or the item
