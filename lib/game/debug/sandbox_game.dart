@@ -11,7 +11,6 @@ import 'package:hook_it/game/components/hook/rope_controller.dart';
 import 'package:hook_it/game/components/hook/rope_effect_runner.dart';
 import 'package:hook_it/game/components/hook/rope_renderer.dart';
 import 'package:hook_it/game/debug/composite_rules.dart';
-import 'package:hook_it/game/debug/debug_rope_rules.dart';
 import 'package:hook_it/game/debug/sandbox_rules.dart';
 import 'package:hook_it/game/input/input_router.dart';
 import 'package:hook_it/game/level_entities.dart';
@@ -22,6 +21,7 @@ import 'package:hook_it/levels/level_parser.dart';
 import 'package:hook_it/levels/model/level_definition.dart';
 import 'package:hook_it/simulation/commands.dart';
 import 'package:hook_it/simulation/rope_state.dart';
+import 'package:hook_it/simulation/rope_state_machine.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// The asset the sandbox loads by default.
@@ -66,8 +66,8 @@ class SandboxGame extends Forge2DGame<LevelWorld> {
   /// The hook projectile.
   late HookProjectile hook;
 
-  /// The debug rope rules.
-  late DebugRopeRules ropeRules;
+  /// The rope rules (WP A's state machine).
+  late RopeStateMachine ropeRules;
 
   /// The debug tick rules wiring commands to the rope.
   late SandboxRules rules;
@@ -125,7 +125,7 @@ class SandboxGame extends Forge2DGame<LevelWorld> {
     final sweep = HookSweep(physics);
     rope = RopeController(physics);
     hook = HookProjectile(sweep);
-    ropeRules = DebugRopeRules(entities.launcherRef);
+    ropeRules = RopeStateMachine(launcher: entities.launcherRef);
     rules = SandboxRules(
       ropeRules: ropeRules,
       hook: hook,
