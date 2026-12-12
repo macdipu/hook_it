@@ -90,7 +90,10 @@ final class HookTrace {
 ///
 /// Within one segment the first of these wins, ordered by distance along
 /// the ray and then by entity id (a solid wins a tie, so it blocks):
-/// - a shape the centre ray hits (`PAYLOAD | ANCHOR | HANDLE | SOLID`);
+/// - a shape the centre ray hits (`PAYLOAD | ANCHOR | HANDLE | SOLID |
+///   MECHANISM`); solid mechanism parts (closed gates, platforms) block
+///   like solids, while mechanism sensors (button plates) and lever arms
+///   are skipped;
 /// - a payload within [kPayloadAssistRadius] of the ray, found by two rays
 ///   offset to each side, unless a solid on that ray comes first;
 /// - an anchor whose centre is within [kAnchorAssistRadius] of the ray.
@@ -162,6 +165,7 @@ class HookSweep {
       filter: _hookFilter,
     )) {
       final c = _Candidate.fromShape(hit.shape, hit.fraction, hit.point);
+      if (c == null) continue;
       candidates.add(c);
       if (c.kind == HitKind.solid) {
         solidFraction = math.min(solidFraction, hit.fraction);
@@ -179,6 +183,7 @@ class HookSweep {
       );
       for (final hit in hits) {
         final c = _Candidate.fromShape(hit.shape, hit.fraction, hit.point);
+        if (c == null) continue;
         if (c.kind == HitKind.solid) {
           blockedAt = math.min(blockedAt, hit.fraction);
         } else if (c.kind == HitKind.payload && hit.fraction < blockedAt) {
@@ -202,7 +207,8 @@ class HookSweep {
       final t = ((centre - from).dot(dir) / length).clamp(0.0, 1.0);
       final closest = from + translation * t;
       if (closest.distanceTo(centre) <= kAnchorAssistRadius) {
-        candidates.add(_Candidate.fromShape(shape, t, closest));
+        final c = _Candidate.fromShape(shape, t, closest);
+        if (c != null) candidates.add(c);
       }
     }
 
@@ -217,7 +223,17 @@ class HookSweep {
 final class _Candidate implements Comparable<_Candidate> {
   _Candidate(this.kind, this.entity, this.body, this.fraction, this.rayPoint);
 
-  factory _Candidate.fromShape(Shape shape, double fraction, Vector2 point) {
+  /// The candidate for [shape], or `null` when the hook ignores it.
+  ///
+  /// Mechanism sensors (button plates) and mechanism parts on a lever arm
+  /// (a body whose `userData` is the handle) do not stop the hook; every
+  /// other mechanism part blocks like a solid.
+  static _Candidate? fromShape(Shape shape, double fraction, Vector2 point) {
+    if (shape.filter.categoryBits & kCategoryMechanism != 0) {
+      if (shape.isSensor) return null;
+      final owner = shape.body.userData;
+      if (owner is EntityRef && owner.kind == EntityKind.handle) return null;
+    }
     final ref = entityRefOf(shape);
     final kind = switch (ref?.kind) {
       EntityKind.payload => HitKind.payload,

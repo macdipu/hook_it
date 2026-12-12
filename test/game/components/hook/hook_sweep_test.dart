@@ -181,6 +181,108 @@ void main() {
       final r = sweep.trace(origin, 0).result as HookHit;
       expect(r.hit, const HitInfo(HitKind.solid));
     });
+
+    group('mechanism parts', () {
+      const gateRef = EntityRef(EntityKind.mechanism, 'gate');
+
+      Body gateAt(Vector2 p) =>
+          world.createBody(
+            BodyDef(type: BodyType.kinematic, position: p, userData: gateRef),
+          )..createShape(
+            Polygon.box(0.2, 1),
+            ShapeDef(
+              userData: gateRef,
+              filter: Filter(
+                categoryBits: kCategoryMechanism,
+                maskBits: kMaskMechanism,
+              ),
+            ),
+          );
+
+      test('a closed gate blocks the shot like a solid', () {
+        gateAt(Vector2(3, 0));
+        payloadAt('p1', Vector2(5, 0));
+        final t = sweep.trace(origin, 0);
+        final r = t.result as HookHit;
+        expect(r.hit, const HitInfo(HitKind.solid));
+        expect(r.point.x, closeTo(2.8, 1e-4));
+        expect(t.snapTarget, isNull);
+      });
+
+      test('a closed gate hides the payload magnet and anchor magnet', () {
+        gateAt(Vector2(3, 0));
+        payloadAt('near', Vector2(5, 0.35 + 0.2));
+        anchorAt('a1', Vector2(6, 0.3));
+        expect(
+          (sweep.trace(origin, 0).result as HookHit).hit.kind,
+          HitKind.solid,
+        );
+      });
+
+      test('an open gate (moved away) no longer blocks', () {
+        final gate = gateAt(Vector2(3, 0));
+        payloadAt('p1', Vector2(5, 0));
+        gate.setTransform(Vector2(3, -3), Rot.identity());
+        final r = sweep.trace(origin, 0).result as HookHit;
+        expect(r.hit, const HitInfo(HitKind.payload, 'p1'));
+      });
+
+      test('a button plate (mechanism sensor) does not block', () {
+        world
+            .createBody(BodyDef(position: Vector2(3, 0), userData: gateRef))
+            .createShape(
+              Polygon.box(0.5, 0.5),
+              ShapeDef(
+                isSensor: true,
+                userData: gateRef,
+                filter: Filter(
+                  categoryBits: kCategoryMechanism,
+                  maskBits: kCategoryPayload,
+                ),
+              ),
+            );
+        payloadAt('p1', Vector2(5, 0));
+        final r = sweep.trace(origin, 0).result as HookHit;
+        expect(r.hit, const HitInfo(HitKind.payload, 'p1'));
+      });
+
+      test('a lever arm does not block; only its handle is hooked', () {
+        const handleRef = EntityRef(EntityKind.handle, 'lever');
+        // Arm body origin at the tip (5, 0); the arm reaches back to x = 3.
+        world.createBody(
+            BodyDef(
+              type: BodyType.dynamic,
+              position: Vector2(5, 0),
+              gravityScale: 0,
+              userData: handleRef,
+            ),
+          )
+          ..createShape(
+            Polygon.offsetBox(1, 0.1, center: Vector2(-1, 0)),
+            ShapeDef(
+              userData: gateRef,
+              filter: Filter(
+                categoryBits: kCategoryMechanism,
+                maskBits: kMaskMechanism,
+              ),
+            ),
+          )
+          ..createShape(
+            Circle(radius: 0.2),
+            ShapeDef(
+              isSensor: true,
+              userData: handleRef,
+              filter: Filter(
+                categoryBits: kCategoryHandle,
+                maskBits: kMaskHandle,
+              ),
+            ),
+          );
+        final r = sweep.trace(origin, 0).result as HookHit;
+        expect(r.hit, const HitInfo(HitKind.handle, 'lever'));
+        expect(r.point.x, closeTo(5, 1e-5));
+      });
+    });
   });
 
   group('HookProjectile', () {

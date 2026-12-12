@@ -56,7 +56,7 @@ All constants live in `lib/core/constants/physics_constants.dart` and `gameplay_
 
 Values live in `lib/core/constants/collision_categories.dart`.
 
-Hook raycast mask (`kHookRayMask`): `PAYLOAD | ANCHOR | HANDLE | SOLID` (solid blocks the shot; the held payload is hookable too, so it blocks retargeting shots, 03-low-level-design.md §1.4).
+Hook raycast mask (`kHookRayMask`): `PAYLOAD | ANCHOR | HANDLE | SOLID | MECHANISM`. Solids and solid mechanism parts (closed gates, platforms, seesaw planks, springs, conveyors) block the shot; a gate that has slid open is out of the ray and no longer blocks. `HookSweep` skips two kinds of MECHANISM shape: sensors (button plates) and lever arms (shapes on a body whose `userData` is a HANDLE ref), so only a lever's handle is hookable. The held payload is hookable too, so it blocks retargeting shots (03-low-level-design.md §1.4). `AimPreview` uses the same sweep, so it shows the same blocking.
 Rope-cut raycast mask (`kRopeCutRayMask`): `HAZARD_CUTTER`.
 
 **Query filter rule (Box2D v3).** A query finds a shape only when `shape.categoryBits & query.maskBits` **and** `shape.maskBits & query.categoryBits` are both non-zero. So:
