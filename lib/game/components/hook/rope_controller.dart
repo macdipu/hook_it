@@ -22,6 +22,14 @@ abstract interface class RopeEnds {
   double get maxLength;
 }
 
+/// Returns the shortest length, in metres, that reeling may leave a rope
+/// between [a] (launcher or anchor) and [b] (payload or handle); 0 for no
+/// limit.
+///
+/// `SimulationRules` uses it to stop a rope on a lever handle at the arc
+/// the arm can reach (`LeverComponent.minRopeLengthFrom`).
+typedef ReelFloor = double Function(Body a, Body b);
+
 /// Owns the single physics rope (ADR-0003, ADR-0017,
 /// docs/03-low-level-design.md §2.5).
 ///
@@ -31,10 +39,17 @@ abstract interface class RopeEnds {
 /// `preStep` or `postStep`), never in `update(dt)`.
 class RopeController implements RopeEnds {
   /// Creates a controller for ropes in [world].
-  RopeController(this.world);
+  ///
+  /// [reelFloor], when given, limits how short reeling may make a rope
+  /// (see [ReelFloor]).
+  RopeController(this.world, {this.reelFloor});
 
   /// The physics world the rope joint lives in.
   final World world;
+
+  /// The shortest length reeling may leave between two ends, or `null` for
+  /// no limit beyond [kMinRopeLength].
+  final ReelFloor? reelFloor;
 
   DistanceJoint? _joint;
 
@@ -106,12 +121,16 @@ class RopeController implements RopeEnds {
   /// `kReelSpeed * kFixedDt` and stops at [kMinRopeLength]. A payload
   /// heavier than [kMaxReelableMass] can only be dragged: the maximum length
   /// never drops below the current distance minus [kReelSlack]. The payload
-  /// is woken so a sleeping body follows the shorter rope.
+  /// is woken so a sleeping body follows the shorter rope. The length never
+  /// drops below [reelFloor] either, so a lever arm is never reeled into
+  /// its joint limit.
   void tickReel() {
     final j = joint;
     if (!reeling || j == null) return;
     final current = j.maxLength;
     var next = math.max(current - kReelSpeed * kFixedDt, kMinRopeLength);
+    final floor = reelFloor;
+    if (floor != null) next = math.max(next, floor(j.bodyA, j.bodyB));
     final payload = j.bodyB;
     if (payload.mass > kMaxReelableMass) {
       next = math.max(next, currentDistance - kReelSlack);

@@ -4,7 +4,9 @@ import 'dart:math' as math;
 
 import 'package:flame_forge2d/flame_forge2d.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:hook_it/game/components/mechanisms/lever_component.dart';
 import 'package:hook_it/game/level_factory.dart';
+import 'package:hook_it/game/level_geometry.dart';
 import 'package:hook_it/game/level_world.dart';
 import 'package:hook_it/game/simulation_rules.dart';
 import 'package:hook_it/levels/model/level_definition.dart';
@@ -201,5 +203,32 @@ void main() {
     expect(won.gears, sim.rules.gears);
     expect(won.tick, sim.rules.endTick);
     expect(sim.rules.log.commands, solution.commands);
+  });
+
+  test('a lever held by a reeling rope stops at its trigger limit', () {
+    const limitSlop = 0.02;
+    sim = _Sim(loadLevelFile('assets/levels/w1/w1_006.json'));
+    final lever = sim.rules.entities.mechanisms['lever1']! as LeverComponent;
+    final pivot = lever.def.position.vector;
+    sim.rules
+      ..enqueue(const FireCommand(10, -0.105))
+      ..enqueue(const ReelStartCommand(30));
+    // Keep reeling for 4 s, long after the trigger (~tick 60).
+    for (var tick = 0; tick < 240; tick++) {
+      sim.run(1);
+      expect(
+        lever.jointAngle,
+        lessThanOrEqualTo(lever.triggerAngle + limitSlop),
+        reason: 'tick $tick',
+      );
+      expect(
+        lever.body.position.distanceTo(pivot),
+        closeTo(lever.def.handleLength, 0.05),
+        reason: 'tick $tick',
+      );
+    }
+    expect(lever.fired, isTrue);
+    expect(sim.rules.ropeState.reeling, isTrue);
+    expect(lever.body.angularVelocity.abs(), lessThan(0.1));
   });
 }

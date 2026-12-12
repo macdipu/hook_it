@@ -16,6 +16,7 @@ class _Scene {
     required double payloadDensity,
     required Vector2 payloadAt,
     Vector2? gravity,
+    ReelFloor? reelFloor,
   }) {
     world = World(gravity: gravity ?? Vector2(0, kGravity));
     anchor = world.createBody(BodyDef(position: Vector2(5, 2)))
@@ -23,7 +24,7 @@ class _Scene {
     payload = world.createBody(
       BodyDef(type: BodyType.dynamic, position: payloadAt),
     )..createShape(Circle(radius: 0.4), ShapeDef(density: payloadDensity));
-    rope = RopeController(world);
+    rope = RopeController(world, reelFloor: reelFloor);
   }
 
   late final World world;
@@ -263,6 +264,22 @@ void main() {
       s.world.destroy();
     });
 
+    test('never reels below the reel floor', () {
+      final s = _Scene(
+        payloadDensity: 1,
+        payloadAt: Vector2(9, 2),
+        gravity: Vector2.zero(),
+        reelFloor: (a, b) => 3.5,
+      );
+      s.rope
+        ..attach(s.anchor, s.payload)
+        ..reeling = true;
+      for (var i = 0; i < 60; i++) {
+        s.rope.tickReel();
+      }
+      expect(s.rope.maxLength, closeTo(3.5, 1e-5));
+      s.world.destroy();
+    });
     test('light payloads reel past the slack limit', () {
       final s = _Scene(
         payloadDensity: 1,
