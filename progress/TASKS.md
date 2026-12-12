@@ -69,7 +69,7 @@ Owns: `lib/levels/{level_parser,level_validator,asset_level_repository}.dart`, `
 Requests: add `assets/levels/` paths to `pubspec.yaml` (integrator).
 
 ## C: Hook and rope runtime
-**IN PROGRESS (agent-c, chowdhury, 2026-12-12)** · branch `wp/c-hook-rope`
+**DONE (2026-12-12)** · merged `1d44e64` · RopeController, HookSweep (shared with AimPreview), RopeRenderer, RopeEffectRunner, launcher, anchors, InputRouter; sandbox playable with stand-in `DebugRopeRules`
 Owns: `lib/game/components/{hook,launcher,anchors}/**`, `lib/game/input/**`, `test/game/components/{hook,launcher,anchors}/**`, `test/game/input/**`
 - [ ] `RopeController` on `ropeJointDef`/`setRopeMaxLength` (ADR-0017): attach, reel (mass limit), detach, rope-cut raycast
 - [ ] `HookProjectile` sweep raycast, anchor/payload assist radii (ADR-0013); aim preview uses the same function
@@ -79,7 +79,7 @@ Owns: `lib/game/components/{hook,launcher,anchors}/**`, `lib/game/input/**`, `te
 Done when: check green; `test/spikes/adr_0008_rope_test.dart` deleted (its cases live in RopeController tests).
 
 ## D: Level factory and world components
-**READY** (C0 models + B parser/sandbox.json merged; level models stay in DEGREES — the factory converts to radians) · branch `wp/d-factory`
+**IN PROGRESS (agent-d, chowdhury, 2026-12-12)** (level models stay in DEGREES — the factory converts to radians) · branch `wp/d-factory`
 Owns: `lib/levels/level_factory.dart`, `lib/game/components/{payloads,targets,hazards,mechanisms,collectibles,solids,zones}/**`, `lib/game/debug/**`, matching tests
 - [ ] `LevelFactory.build(def, world)` in level-file order; collision filters per docs/04 §4; `userData = EntityRef`
 - [ ] Targets (sensor), gears, spikes/saw/fire, lever + gate (links), water/wind zones, boom barrel (post-step blast)
@@ -123,6 +123,9 @@ Format: `- [ ] <WP>: <what> — <why>`
 - [ ] A: docs/03 §1.4 table — despawn on every hook hit; fire from anchored/mechanism → retargeting; fire/cut while retargeting; reel survives retarget, resets on release/cut
 - [ ] A: docs/03 §1.3/§1.5 — `CommandLog` (commands array) vs `Solution` (whole file); real `WinEvaluator(requirements, {requiredPayloads, payloadTags, settleTicks, settleSpeed})` signature
 - [ ] A: docs/05 §6 — `expect.result` may be `failed` (negative tests)
+- [ ] C: ADR-0017 note — ray queries need non-zero masks both ways (use `kCategoryQueryOnly` as mask for raycast-only shapes); rays hit sensors; destroying a body frees its joints (check `joint.isValid`); joint has no force limit, so heavy-payload "drag only" is soft — evaluate `maxMotorForce` reel
+- [ ] C: docs/03 §2.4 payload magnet measured from surface (±assist-radius side rays), tie order distance → solid → id; docs/06 press must move ≥ `kTapMaxMovePx` to fire
+- [ ] F: swap `DebugRopeRules` for A's `RopeStateMachine`; reuse `RopeEffectRunner`, `tickReel()` in preStep, `findCutter()` in postStep
 - [ ] E: add `flutter_localizations`, `intl`, `bloc_concurrency` — localisation, purchase droppable()
 
 ## History
