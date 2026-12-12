@@ -255,3 +255,5 @@ Optional flavors (`dev` / `prod`) if your template already has them: map `DEBUG_
 - [ ] CI workflow from 10-testing-strategy.md §6 added to `.github/workflows/ci.yml`
 - [ ] `flame`, `flame_forge2d`, `flame_bloc` versions pinned
 - [ ] Git LFS set up (or a separate art repo) before any `.blend`/large PNG is committed
+
+**Every fresh clone or worktree** (including `git worktree add` for a work package): run `git lfs install` once per machine, then `git lfs pull` before `flutter test`. Without it the atlas PNGs under `assets/images/` are LFS pointer text and the atlas tests fail (10-testing-strategy.md §6).

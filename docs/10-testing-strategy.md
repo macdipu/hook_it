@@ -51,6 +51,8 @@ flutter test test/replay                                 # replays + short fuzz 
 dart run tool/fuzz_solution.dart w1_005 --runs=200 --seed=1   # long fuzz of one level; exit 1 below 80 %
 ```
 
+Long-fuzz results (200 runs, seed 1): w1_001–005 200/200; w1_006 183, w1_007 181, w1_008 186, w1_009 188, w1_010 170 (85–94 %). Later levels should stay in the 80–95 % band (07-level-design-guide.md §3); briefs record each level's number.
+
 ## 3. Unit test checklist (simulation)
 
 - [ ] Every row of the rope transition table (03-low-level-design.md §1.4)
@@ -98,7 +100,7 @@ Upgrading Flame or Forge2D: do it on its own branch, run all replays plus the fu
 - run: dart run tool/validate_levels.dart --require-solutions # L000–L012; missing solution = error
 ```
 
-Locally, `bash scripts/check.sh` runs format, analyze, import boundaries and `flutter test --exclude-tags golden` (on Windows it calls Dart through `scripts/dart.sh`). Every machine that runs `flutter test` needs a C toolchain for native Box2D (ADR-0017). Art validation (`tool/art/validate_assets.py --skip-renders`) is not in CI yet: it needs Blender's Python or a numpy-only path.
+Locally, `bash scripts/check.sh` runs format, analyze, import boundaries and `flutter test --exclude-tags golden` (on Windows it calls Dart through `scripts/dart.sh`). Every machine that runs `flutter test` needs a C toolchain for native Box2D (ADR-0017). It also needs the real art: atlas PNGs under `assets/images/` are Git LFS files, and a fresh clone or `git worktree add` may hold only LFS pointer text. Run `git lfs pull` before testing, or the atlas tests (`test/game/render/`, `hook_it_game_test.dart`, `gameplay_screen_test.dart`) fail to decode the images. Art validation (`tool/art/validate_assets.py --skip-renders`) is not in CI yet: it needs Blender's Python or a numpy-only path.
 
 Coverage target: ≥ 85% for `lib/simulation`, `lib/levels` and all blocs/cubits. No target for rendering code.
 
