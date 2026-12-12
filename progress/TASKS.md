@@ -97,7 +97,7 @@ Owns: `lib/app/**`, `lib/main.dart`, `lib/app_state/**`, `lib/features/**`, `lib
 Requests: `flutter_localizations`, `intl`, `bloc_concurrency` (integrator).
 
 ## F: Game integration and replay (integrator lane)
-**IN PROGRESS (agent-f, chowdhury, 2026-12-12)** · branch `wp/f-integration`
+**DONE (2026-12-12)** · merged · M3 exit: real game + controller in main.dart, replay harness, 5 W1 levels with solutions (fuzz 100 %), L009/L010, CI replay step
 Owns: `lib/game/hook_it_game.dart`, `lib/game/simulation_rules.dart` (TickRules impl), concrete `HookItGameController`, `lib/game/replay/**`, `test/replay/**`, `tool/fuzz_solution.dart`, `assets/solutions/**`, shared files above
 - [ ] `HookItGame` + `SimulationRules` (commands → rope SM → effects; postStep: ContactLog → hazards → gears → barrels → targets → win)
 - [ ] Reset by rebuilding from the definition; destroy native world on teardown
@@ -118,21 +118,21 @@ Owns: `art/**`, `tool/art/**`
 Format: `- [ ] <WP>: <what> — <why>`
 - [x] B: add `assets/levels/`, `assets/levels/w1/`, `assets/solutions/w1/` to pubspec assets — level loading
 - [ ] B: docs/05 §4 — add L000 (file format/shape/id mismatch); spell out L003 extras (accepts refs, tag deliveries), L004 reference points only (edges inside), L006 winding = positive shoelace Σ(xᵢyᵢ₊₁−xᵢ₊₁yᵢ) in y-down
-- [ ] F: wire L009/L010 via `LevelValidator(extraChecks: …)` (codes `missingSolution`/`solutionFails` exist)
+- [x] F: wire L009/L010 via `LevelValidator(extraChecks: …)` (codes `missingSolution`/`solutionFails` exist)
 - [ ] B: consider `args` + `path` dev deps so tool/validate_levels.dart can drop hand-rolled arg parsing
 - [ ] A: docs/03 §1.4 table — despawn on every hook hit; fire from anchored/mechanism → retargeting; fire/cut while retargeting; reel survives retarget, resets on release/cut
 - [ ] A: docs/03 §1.3/§1.5 — `CommandLog` (commands array) vs `Solution` (whole file); real `WinEvaluator(requirements, {requiredPayloads, payloadTags, settleTicks, settleSpeed})` signature
 - [ ] A: docs/05 §6 — `expect.result` may be `failed` (negative tests)
 - [ ] C: ADR-0017 note — ray queries need non-zero masks both ways (use `kCategoryQueryOnly` as mask for raycast-only shapes); rays hit sensors; destroying a body frees its joints (check `joint.isValid`); joint has no force limit, so heavy-payload "drag only" is soft — evaluate `maxMotorForce` reel
 - [ ] C: docs/03 §2.4 payload magnet measured from surface (±assist-radius side rays), tie order distance → solid → id; docs/06 press must move ≥ `kTapMaxMovePx` to fire
-- [ ] F: swap `DebugRopeRules` for A's `RopeStateMachine`; reuse `RopeEffectRunner`, `tickReel()` in preStep, `findCutter()` in postStep
+- [x] F: swap `DebugRopeRules` for A's `RopeStateMachine`; reuse `RopeEffectRunner`, `tickReel()` in preStep, `findCutter()` in postStep
 - [x] E: add `flutter_localizations`, `intl`, `bloc_concurrency` — localisation, purchase droppable()
 - [ ] D: docs/04+05 — lever (arm origin = handle tip, hold motor, trigger tolerance), movement (constant speed, period = cycle, phase = fraction, no `once`), barrel trigger mass×approachSpeed, button release reverses links, target accepts + centre-in-rect, chain = 2-sided segments, electric onTicks default period/2, launcher id `launcher`, out-of-bounds destroys
 - [ ] D: World 3 — real pulley (Box2D v3 has none) and conveyor start/stop (needs forge2d tangent-speed setter or shape rebuild); ice melts in fire (post-MVP)
-- [ ] F: compose `WorldRules` before rope rules; feed `lastReport` to `WinEvaluator`; `entities.bodyOf` for `RopeEffectRunner`; camera from level world size
+- [x] F: compose `WorldRules` before rope rules; feed `lastReport` to `WinEvaluator`; `entities.bodyOf` for `RopeEffectRunner`; camera from level world size
 - [x] E: contract — add `Future<PlayerProgress?> spendCoins(int amount, String reason)` to `ProgressRepository` (paid hints, docs/09 §4)
 - [ ] E/F: cosmetics + settings reach the game — widen `HookItGameControllerFactory` or capture in F's factory closure
-- [ ] F: replace `placeholderGameControllerFactory` in `lib/main.dart`, delete `lib/app/placeholders/`
+- [x] F: replace `placeholderGameControllerFactory` in `lib/main.dart`, delete `lib/app/placeholders/`
 - [ ] E: docs — no WorldMapBloc/LevelCompleteCubit (pure gating on ProgressState; route data); HUD reads bloc state, not `controller.hud`; hints free for now; interstitial policy/shop/language picker not wired
 - [ ] F: docs/03 §2.1/§4.1 real class names, reset = fresh world, async destroy, hint fallback; docs/05 §4 L010 replay in test/replay + `--require-solutions`; docs/10 §2 `replay()` API, fuzz under flutter test; docs/07 §3 fuzz jitters every command tick; launcher may sit high and aim down
 - [ ] Design: reeling persists across retarget-to-anchor (player holding reel winds payload up to anchor, w1_003) — hint in UI or rule change?
