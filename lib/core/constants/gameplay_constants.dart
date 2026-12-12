@@ -48,3 +48,21 @@ const double kRopeVisualDamping = 0.98;
 /// The visual rope is drawn straight when the ends are within this many
 /// metres of the maximum length.
 const double kRopeVisualTautSlack = 0.02;
+
+// Integration and replay (WP F).
+
+/// Ticks a headless replay runs before giving up (60 s of play).
+const int kReplayMaxTicks = 3600;
+
+/// Seconds the hint aim line stays on screen.
+const double kHintDisplaySeconds = 3;
+
+/// Solution fuzzing (docs/07-level-design-guide.md §3): the largest angle
+/// jitter in units of [kAngleQuantum] (±0.03 rad).
+const int kFuzzAngleSteps = 30;
+
+/// Solution fuzzing: the largest tick jitter of each command (±6 ticks).
+const int kFuzzTickJitter = 6;
+
+/// Solution fuzzing: the success rate a level should reach.
+const double kFuzzTargetRate = 0.8;

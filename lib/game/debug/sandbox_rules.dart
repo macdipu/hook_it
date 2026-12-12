@@ -19,7 +19,7 @@ class SandboxRules implements TickRules {
     required this.effects,
   });
 
-  /// The rope state machine (a debug stand-in until WP A merges).
+  /// The rope rules.
   final RopeRules ropeRules;
 
   /// The hook projectile.

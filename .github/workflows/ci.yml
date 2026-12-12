@@ -20,4 +20,7 @@ jobs:
       - run: flutter analyze
       - run: dart run tool/check_imports.dart
       - run: flutter test --coverage --exclude-tags golden
-      - run: dart run tool/validate_levels.dart
+      # Level solvability (also part of the run above; kept explicit so a
+      # broken replay is easy to spot).
+      - run: flutter test test/replay
+      - run: dart run tool/validate_levels.dart --require-solutions

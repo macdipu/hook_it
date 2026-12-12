@@ -1,0 +1,45 @@
+{
+  "schemaVersion": 1,
+  "id": "w1_004",
+  "worldId": "w1",
+  "index": 4,
+  "name": "Over the Wall",
+  "world": { "width": 10, "height": 17.78, "gravity": [0, 10] },
+
+  "launcher": { "position": [1.4, 2.0], "minAngle": -30, "maxAngle": 120 },
+
+  "payloads": [
+    { "id": "p1", "kind": "woodBox", "position": [2.2, 11.6] }
+  ],
+
+  "anchors": [
+    { "id": "a1", "position": [4.2, 3.0] }
+  ],
+
+  "targets": [
+    { "id": "t1", "kind": "basket", "position": [7.8, 16.4], "size": [3.6, 1.6], "accepts": ["p1"] }
+  ],
+
+  "solids": [
+    { "id": "floor", "type": "box", "position": [5, 17.5], "size": [10, 0.6], "material": "wood" },
+    { "id": "wallL", "type": "box", "position": [0.15, 8.89], "size": [0.3, 17.78], "material": "wood" },
+    { "id": "wallR", "type": "box", "position": [9.85, 8.89], "size": [0.3, 17.78], "material": "wood" },
+    { "id": "shelf", "type": "box", "position": [1.8, 12.2], "size": [3.0, 0.4], "material": "wood" },
+    { "id": "wall", "type": "box", "position": [5.6, 12.85], "size": [0.4, 8.7], "material": "stone" }
+  ],
+
+  "mechanisms": [],
+  "hazards": [],
+  "zones": [],
+  "gears": [
+    { "id": "g1", "position": [5.6, 6.4] }
+  ],
+
+  "deliveries": [
+    { "payloadId": "p1", "targetId": "t1" }
+  ],
+
+  "stars": { "maxMoves": 2 },
+
+  "tutorial": null
+}

@@ -6,12 +6,12 @@ import 'package:hook_it/game/components/hook/hook_projectile.dart';
 import 'package:hook_it/game/components/hook/hook_sweep.dart';
 import 'package:hook_it/game/components/hook/rope_controller.dart';
 import 'package:hook_it/game/components/hook/rope_effect_runner.dart';
-import 'package:hook_it/game/debug/debug_rope_rules.dart';
 import 'package:hook_it/game/debug/sandbox_rules.dart';
 import 'package:hook_it/game/level_world.dart';
 import 'package:hook_it/simulation/commands.dart';
 import 'package:hook_it/simulation/entity_ref.dart';
 import 'package:hook_it/simulation/rope_state.dart';
+import 'package:hook_it/simulation/rope_state_machine.dart';
 
 void main() {
   setUpAll(initializeForge2D);
@@ -23,7 +23,7 @@ void main() {
 
     late LevelWorld world;
     late SandboxRules rules;
-    late DebugRopeRules ropeRules;
+    late RopeStateMachine ropeRules;
     late RopeController rope;
     late Map<EntityRef, Body> bodies;
     final pivot = Vector2(5, 15);
@@ -45,7 +45,7 @@ void main() {
       };
       final hook = HookProjectile(HookSweep(physics));
       rope = RopeController(physics);
-      ropeRules = DebugRopeRules(launcher);
+      ropeRules = RopeStateMachine(launcher: launcher);
       rules = SandboxRules(
         ropeRules: ropeRules,
         hook: hook,

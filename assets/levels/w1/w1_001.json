@@ -1,0 +1,40 @@
+{
+  "schemaVersion": 1,
+  "id": "w1_001",
+  "worldId": "w1",
+  "index": 1,
+  "name": "First Catch",
+  "world": { "width": 10, "height": 17.78, "gravity": [0, 10] },
+
+  "launcher": { "position": [1.2, 1.5], "minAngle": -10, "maxAngle": 120 },
+
+  "payloads": [
+    { "id": "p1", "kind": "ironBall", "position": [3.0, 4.3] }
+  ],
+
+  "anchors": [],
+
+  "targets": [
+    { "id": "t1", "kind": "pad", "position": [6.0, 4.95], "size": [2.2, 1.0], "accepts": ["p1"] }
+  ],
+
+  "solids": [
+    { "id": "floor", "type": "box", "position": [5, 17.5], "size": [10, 0.6], "material": "wood" },
+    { "id": "wallL", "type": "box", "position": [0.15, 8.89], "size": [0.3, 17.78], "material": "wood" },
+    { "id": "wallR", "type": "box", "position": [9.85, 8.89], "size": [0.3, 17.78], "material": "wood" },
+    { "id": "ramp", "type": "poly", "points": [[2.5, 4.6], [8.6, 5.4], [8.6, 5.7], [2.5, 4.9]], "material": "wood" }
+  ],
+
+  "mechanisms": [],
+  "hazards": [],
+  "zones": [],
+  "gears": [],
+
+  "deliveries": [
+    { "payloadId": "p1", "targetId": "t1" }
+  ],
+
+  "stars": { "maxMoves": 1 },
+
+  "tutorial": null
+}

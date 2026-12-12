@@ -22,4 +22,8 @@ One file per level: `levels/briefs/<levelId>.md`. Write it **before** building t
 
 | Level | Brief | Built | Solution | Fuzz ≥ 80% | Playtested |
 |---|---|---|---|---|---|
-| w1_001 | ☐ | ☐ | ☐ | ☐ | ☐ |
+| w1_001 | ☑ | ☑ | ☑ | ☑ | ☐ |
+| w1_002 | ☑ | ☑ | ☑ | ☑ | ☐ |
+| w1_003 | ☑ | ☑ | ☑ | ☑ | ☐ |
+| w1_004 | ☑ | ☑ | ☑ | ☑ | ☐ |
+| w1_005 | ☑ | ☑ | ☑ | ☑ | ☐ |
