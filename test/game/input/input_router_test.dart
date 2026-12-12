@@ -140,6 +140,81 @@ void main() {
       expect(h.aims, isEmpty);
     });
 
+    // Regression (WP K, play-test bug "a move counted twice"): every exit
+    // path of a drag must enqueue at most one fire, and only a lift fires.
+    testWidgets('a cancelled drag does not fire', (tester) async {
+      final h = _Harness();
+      final game = await boot(tester, h);
+      final a = _screen(game, Vector2(-3, -3));
+      final b = _screen(game, Vector2(3, -2));
+      final g = await tester.startGesture(a);
+      await tester.pump();
+      for (var i = 1; i <= 5; i++) {
+        await g.moveTo(Offset.lerp(a, b, i / 5)!);
+        await tester.pump();
+      }
+      expect(h.router.isAiming, isTrue);
+      await g.cancel();
+      await tester.pump(const Duration(seconds: 1));
+      expect(h.commands, isEmpty);
+      expect(h.router.isAiming, isFalse);
+      expect(h.aims.last, (null, false));
+    });
+
+    testWidgets('a second finger neither re-aims nor fires again', (
+      tester,
+    ) async {
+      final h = _Harness();
+      final game = await boot(tester, h);
+      final a0 = _screen(game, Vector2(-3, -3));
+      final a1 = _screen(game, Vector2(3, -2));
+      final b0 = _screen(game, Vector2(-4, 6));
+      final b1 = _screen(game, Vector2(-6, 8));
+      final first = await tester.startGesture(a0);
+      await tester.pump();
+      final second = await tester.startGesture(b0, pointer: 2);
+      await tester.pump();
+      for (var i = 1; i <= 5; i++) {
+        await first.moveTo(Offset.lerp(a0, a1, i / 5)!);
+        await second.moveTo(Offset.lerp(b0, b1, i / 5)!);
+        await tester.pump();
+      }
+      await first.up();
+      await tester.pump();
+      await second.up();
+      await tester.pump(const Duration(seconds: 1));
+
+      final expected = quantiseAngle(aimAngle(_Harness.pivot, Vector2(3, -2)));
+      expect(h.commands, hasLength(1));
+      expect(
+        (h.commands.single as FireCommand).angleRad,
+        closeTo(expected, 0.02),
+      );
+    });
+
+    testWidgets('a drag that started while the hook flew never fires', (
+      tester,
+    ) async {
+      final h = _Harness(aimAllowed: false);
+      final game = await boot(tester, h);
+      final a = _screen(game, Vector2(-3, -3));
+      final b = _screen(game, Vector2(3, -2));
+      final g = await tester.startGesture(a);
+      await tester.pump();
+      // Past the drag slop, so the drag has started while aiming was off.
+      await g.moveTo(Offset.lerp(a, b, 0.2)!);
+      await tester.pump();
+      // The hook lands mid-drag: aiming becomes possible again.
+      h.aimAllowed = true;
+      for (var i = 2; i <= 5; i++) {
+        await g.moveTo(Offset.lerp(a, b, i / 5)!);
+        await tester.pump();
+      }
+      await g.up();
+      await tester.pump(const Duration(seconds: 1));
+      expect(h.commands, isEmpty);
+    });
+
     testWidgets('tap while attached releases on the next tick', (tester) async {
       final h = _Harness(attached: true);
       final game = await boot(tester, h);
