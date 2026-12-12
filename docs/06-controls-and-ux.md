@@ -6,14 +6,14 @@ One finger on the play field, plus one HUD button for reeling.
 
 | Gesture | When | Result |
 |---|---|---|
-| **Drag** anywhere on the play field | Any state except Firing | Aim: the launcher rotates toward the finger and a dotted aim line is shown |
-| **Lift finger** after a drag | Aiming | Fire the hook along the aim line |
-| **Tap** (moved < 12 px, held < 250 ms) | Rope attached | Release the rope |
-| **Tap** | Idle | No effect (a ripple shows a hint: "drag to aim") |
-| **Hold Reel button** | Tethered / Anchored / Mechanism | Reel in while held |
-| **Drag back to the launcher and lift** (within 1 m) | Aiming | Cancel the aim; no move is spent |
+| **Drag** anywhere on the play field | Attempt in progress, no hook in flight (not Firing or Retargeting) | Aim: the launcher rotates toward the finger and a dotted aim line is shown |
+| **Lift finger** after a drag | Aiming, and the finger moved ≥ `kTapMaxMovePx` (12 logical px) from where it went down | Fire the hook along the aim line. A press that moved less never fires, even if it was held a long time |
+| **Tap** (moved < 12 px, held < 250 ms) | Rope attached (including Retargeting) | Release the rope |
+| **Tap** | Idle | No effect (planned: a ripple hint "drag to aim"; not built) |
+| **Hold Reel button** | Tethered / Anchored / Mechanism | Reel in while held (see "Reel details") |
+| **Drag back to the launcher and lift** (within `kAimCancelRadius`, 1 m) | Aiming | Cancel the aim; no move is spent |
 | Reset button | Any | Instant restart |
-| Hint button | Any | Show the hint for the next step |
+| Hint button | Playing | Show the aim line of the next step from the recorded solution for 3 s (free for now; 09-economy-and-monetization.md §4) |
 | Pause button | Any | Pause menu (resume, restart, level select, settings) |
 
 ### Aim details
@@ -21,6 +21,15 @@ One finger on the play field, plus one HUD button for reeling.
 - The aim line length is `kMaxRopeLength`. It ends early at the first solid it hits, so the player sees what the hook will hit.
 - When the line passes within the assist radius of an anchor or payload, it **snaps** and the target glows. That glow confirms "you'll hit this".
 - The angle is clamped to the launcher's `minAngle`/`maxAngle`. Past the clamp, the line turns grey.
+- The line comes from `HookSweep.trace`, the same resolver the hook uses, so it shows exactly what the hook will hit if nothing moves.
+- **Held payload blocks the shot.** While a payload is held, the hook can hit it too, and that counts as a retarget miss (a move is spent, nothing changes). The aim line turns **red** when the shot would hit the held payload, so the player can aim around it (in progress, WP H). This is an intended puzzle mechanic (07-level-design-guide.md §8).
+
+### Reel details
+- The Reel button is a hold button: finger down starts reeling, finger up (or cancel) stops it. Commands take effect on the next tick.
+- It is enabled only while the rope is Tethered, Anchored or Mechanism and the level is playing. Pressing it while the hook is in flight (Retargeting) does nothing; letting go always sends stop.
+- **A successful retarget stops reeling** (to an anchor or to a new payload): the new rope starts at its current length. To reel the new rope, lift the finger and press Reel again. A retarget **miss** keeps the old rope and keeps reeling.
+- Release and rope cuts also stop reeling.
+- Reeling stops at `kMinRopeLength` (0.8 m). Payloads heavier than `kMaxReelableMass` (3 kg) are only dragged, never lifted.
 
 ### Why no "tap the rope"
 A rope is a few pixels wide and moving. Releasing by tapping anywhere is reliable and stays one-handed. See ADR-0003.
@@ -78,7 +87,7 @@ Splash → Home ─┬─► World Map ─► Level Select ─► Gameplay ─�
 - Stars animate in one at a time. A missed star shows why ("Collect all gears" or "Finish in 3 moves").
 - Coin breakdown: completion + new stars + perfect bonus.
 - Buttons: **Next** (primary), Retry, Levels.
-- An interstitial ad may show **after** the sheet is dismissed, following the rules in 09-economy-and-monetization.md.
+- An interstitial ad may show **after** the sheet is dismissed, following the rules in 09-economy-and-monetization.md (policy written, not wired to ads yet).
 
 ## 5. Tutorial approach
 
