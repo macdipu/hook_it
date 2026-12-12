@@ -36,10 +36,8 @@ abstract class CosmeticsState with _$CosmeticsState {
 /// Buys and equips cosmetics.
 class CosmeticsCubit extends Cubit<CosmeticsState> {
   /// Creates the cubit; purchases spend through `wallet`.
-  CosmeticsCubit({
-    required this._repository,
-    required this._wallet,
-  }) : super(const CosmeticsState());
+  CosmeticsCubit({required this._repository, required this._wallet})
+    : super(const CosmeticsState());
 
   final ProgressRepository _repository;
   final WalletCubit _wallet;

@@ -71,10 +71,8 @@ abstract class ProgressState with _$ProgressState {
 /// Exposes saved level results and the manifest to the UI.
 class ProgressCubit extends Cubit<ProgressState> {
   /// Creates the cubit.
-  ProgressCubit({
-    required this._progress,
-    required this._levels,
-  }) : super(const ProgressState());
+  ProgressCubit({required this._progress, required this._levels})
+    : super(const ProgressState());
 
   final ProgressRepository _progress;
   final LevelRepository _levels;
