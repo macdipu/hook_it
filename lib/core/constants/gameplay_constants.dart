@@ -1,0 +1,38 @@
+/// Gameplay tuning constants (docs/04-physics-spec.md §6–8,
+/// docs/06-controls-and-ux.md §1).
+///
+/// All lengths are metres, speeds m/s, impulses N·s. Changing any value here
+/// needs a replay-test run (`flutter test test/replay`).
+library;
+
+// Hook and rope.
+const double kHookSpeed = 30;
+const double kMaxRopeLength = 12;
+const double kMinRopeLength = 0.8;
+const double kReelSpeed = 4;
+const double kMaxReelableMass = 3;
+const double kReelSlack = 0.2;
+const double kAnchorAssistRadius = 0.45;
+const double kPayloadAssistRadius = 0.25;
+const int kRopeVisualSegments = 14;
+
+/// Aim angles are quantised to this step (radians) before recording.
+const double kAngleQuantum = 0.001;
+
+// Win and fail.
+const int kSettleTicks = 30;
+const double kSettleSpeed = 0.5;
+const double kOutOfBoundsMargin = 2;
+const double kAutoResetDelay = 1;
+const double kStuckHintSeconds = 8;
+
+// Interactions.
+const double kBarrelTriggerImpulse = 6;
+const double kBlastRadius = 3;
+const double kBlastImpulse = 18;
+const int kSpringCooldownTicks = 10;
+
+// Input (UI only, logical pixels and milliseconds; never used by physics).
+const double kTapMaxMovePx = 12;
+const int kTapMaxDurationMs = 250;
+const double kAimCancelRadius = 1;

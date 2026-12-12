@@ -1,0 +1,26 @@
+# Architecture Decision Records
+
+ADRs record **why** a significant decision was made. They are immutable once Accepted. To change a decision, write a new ADR that supersedes the old one and update the old one's status.
+
+| ADR | Title | Status |
+|---|---|---|
+| [0001](0001-flutter-flame-forge2d.md) | Use Flutter + Flame + Forge2D | Accepted |
+| [0002](0002-object-delivery-fixed-launcher.md) | Object delivery with a fixed launcher | Accepted |
+| [0003](0003-single-retargetable-rope.md) | Single retargetable rope model | Accepted |
+| [0004](0004-fixed-timestep-determinism.md) | Fixed timestep and deterministic simulation | Accepted |
+| [0005](0005-world-units-metres.md) | World units in metres, 9:16 fixed viewport | Accepted |
+| [0006](0006-json-levels-debug-editor.md) | Data-driven JSON levels with a debug editor | Accepted |
+| [0007](0007-command-log-replay.md) | Inputs as tick-stamped commands (replay, hints, tests) | Accepted |
+| [0008](0008-rope-joint-visual-verlet.md) | Physics rope via RopeJoint; visual Verlet rope | Proposed — verify in M1 |
+| [0009](0009-app-shell-riverpod-gorouter.md) | Riverpod + go_router app shell; game decoupled via bridge | Superseded by 0014 |
+| [0010](0010-local-persistence.md) | Local persistence via repository over SharedPreferences | Accepted |
+| [0011](0011-star-criteria.md) | Star criteria: completion, gears, moves — no time | Accepted |
+| [0012](0012-monetization-model.md) | Monetization: rewarded + capped interstitial, cosmetics only | Accepted |
+| [0013](0013-hook-raycast-not-body.md) | Hook projectile resolved by raycast, not a physics body | Accepted |
+| [0014](0014-flutter-bloc-flame-bloc.md) | flutter_bloc + flame_bloc for state management | Accepted |
+| [0015](0015-3d-look-visual-pipeline.md) | 3D-rendered look on 2D physics (2.5D) | Accepted |
+| [0016](0016-content-scale.md) | Content scale: 60 levels at launch, 200+ planned | Accepted |
+
+## Template
+
+Copy `0000-template.md` to start a new one.

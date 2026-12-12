@@ -1,0 +1,25 @@
+# Level briefs
+
+One file per level: `levels/briefs/<levelId>.md`. Write it **before** building the level (see docs/07-level-design-guide.md).
+
+## Template
+
+```markdown
+# <levelId> — <Name>
+- World / slot: <World> / <1–20> (<Teach|Practice|Combine|Challenge|Expert|Mini-boss|Boss>)
+- Variant of: <levelId or none>
+- Aha: <the one idea the player must discover>
+- New element: <none | element>
+- Intended solution (moves): 1) … 2) … 3) …
+- Alternative solutions accepted?: <yes/no + notes>
+- Gears: <where and why>
+- maxMoves: <n>
+- Risks / tuning notes: <…>
+- Playtest notes: <date — tester — time to solve — resets — comments>
+```
+
+## Status board
+
+| Level | Brief | Built | Solution | Fuzz ≥ 80% | Playtested |
+|---|---|---|---|---|---|
+| w1_001 | ☐ | ☐ | ☐ | ☐ | ☐ |

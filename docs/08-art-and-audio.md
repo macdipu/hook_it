@@ -1,0 +1,97 @@
+# 08 — Art & Audio Direction
+
+See ADR-0015 for why the game uses 3D-rendered art on 2D physics, and [14-art-pipeline.md](14-art-pipeline.md) for how the assets are produced.
+
+## 1. Visual target
+
+**"A premium mobile 3D game look, at 2D cost."** Objects look like small, glossy, tactile toys. Lighting is soft, from the top-left. Worlds have depth, haze and movement.
+
+- **Style:** stylised 3D in a cartoon PBR style, similar in feel to high-end casual mobile puzzle games. Rounded bevels, chunky proportions, soft ambient occlusion, gentle rim light. Everything is original; no characters, shapes or palettes copied from reference games.
+- **Camera:** orthographic, tilted about 15° top-down, so tops of boxes and platforms are slightly visible. This is the same for **every** asset.
+- **Readability rule:** interactive objects are saturated, have a rim light and stand in the foreground. Backgrounds are lower contrast, with atmospheric haze and depth of field.
+- **Shadows:** every dynamic object casts a soft blob shadow onto the surface below it (a raycast down finds the surface).
+
+## 2. Character — Hookie
+
+A small, round robot-creature with big expressive eyes sitting in the launcher. It's modelled and rigged in Blender.
+
+| Clip | Frames (24 fps) | Trigger |
+|---|---|---|
+| idle_loop | 48 | Default |
+| idle_fidget (×3 variants) | 36 each | Random after 6–12 s idle |
+| aim_track | Blend / 16 directions | While aiming; eyes and body follow the aim |
+| fire | 12 | Fire command |
+| strain_loop | 24 | Reeling a heavy payload |
+| watch | 24 loop | Payload in flight |
+| near_miss | 18 | Payload passes the target edge |
+| oops | 24 | Payload lost |
+| cheer | 36 | Level won |
+| super_cheer | 48 | 3 stars |
+| sleep | 48 loop | Idle > 30 s |
+| wave | 24 | Home screen |
+
+Delivered either as layered sprite sheets or as a Rive/Spine rig built from rendered parts (decided in the M1 art spike; see 14-art-pipeline.md §4).
+
+## 3. Object look and animation
+
+| Object | Look | Animations / FX |
+|---|---|---|
+| Rubber ball | Glossy red rubber, subtle stripe | Squash and stretch on impact (by impulse), dust puff |
+| Iron ball | Dark metal, dents, specular highlight | Heavy thud, camera micro-shake, sparks on metal |
+| Wooden box | Planks, metal corners | Wood chips on hard impact, creak on rope tension |
+| Balloon | Translucent pink, string | Bob and sway; pop sequence (8 frames) |
+| Boom barrel | Orange barrel with a fuse | Fuse sparkle, 16-frame explosion + shockwave ring + debris |
+| Ice block (W4) | Translucent with internal bubbles | Melt (shrink + drip particles), shine |
+| Launcher | Brass/steel turret with gears | Recoil, gears spin while reeling, steam puff |
+| Hook | Chunky 3-claw grapple | Claws open in flight, clamp on attach |
+| Rope | Braided rope texture | Sag/tension shading, recoil whip on release |
+| Anchor | Brass ring on a bolt | Idle glow pulse; spin on attach |
+| Target basket | Woven basket / pipe / pad per world | Ring fills during settle; celebratory burst |
+| Gear collectible | Shiny golden cog | Rotation loop, magnet pop when collected |
+| Lever, gate, platforms | Mechanical, with bolts | Clunk, slide with dust, light indicators |
+| Saws, spikes, fire, electric | Readable danger silhouettes | Spin blur, heat haze shader, electric arcs |
+
+## 4. World themes
+
+| World | Palette | Signature environment animation |
+|---|---|---|
+| Workshop | Warm wood, brass, teal | Swinging lamp light, dust motes in sunbeams |
+| Forest | Greens, golden light | Swaying foliage, fireflies, flowing stream |
+| Factory | Steel, copper, steam | Pistons, conveyor lights, steam vents |
+| Ice World | Blues, white, violet | Snowfall, aurora in the far background |
+| Sky City | Pastel sky, white stone | Drifting clouds, flying lanterns |
+| Space Station | Navy, neon cyan/magenta | Blinking panels, a slowly rotating planet |
+| Volcano | Basalt, orange glow | Lava glow pulse, embers |
+| Deep Sea | Teal, bioluminescent | Caustics, bubbles, jellyfish |
+
+## 5. UI
+
+- Chunky 3D-looking buttons (rendered or 9-slice from renders) with a press-down animation.
+- The World Map is a 3D-rendered winding path with level nodes. Completed nodes show earned stars; the current node bounces.
+- Star award: each star flies in, lands with squash and stretch and spawns sparkle particles.
+- The coin counter ticks up, with coins flying from the star area to the counter.
+- Screen transitions: iris wipe or curtain, at most 350 ms.
+
+## 6. Juice checklist (every interaction must have at least 2 of these)
+
+Sound · particles · squash/stretch · camera shake · hit-stop (2–4 frames) · flash/glow · Hookie reaction · haptic.
+Reduce-motion mode turns off shake, hit-stop and large flashes.
+
+## 7. Audio
+
+| Category | Items |
+|---|---|
+| Music | Menu loop, 1 loop per world (60–90 s, seamless), boss variants (layered intensity), win stinger |
+| Hook | Aim tick, fire "thwip", claw open, attach "clank", re-anchor "twang", release "snap", reel loop (pitch by load), miss "thunk" |
+| Impacts | Per material pair: rubber, wood, metal, stone, ice (3–5 variations each; volume and pitch set by impulse) |
+| Objects | Balloon pop, barrel fuse + boom, water splash, fire whoosh, electric zap, gear chime |
+| Mechanisms | Lever clunk, gate slide, platform hum, spring boing, pulley squeak |
+| Ambience | 1 bed per world (birds, factory hum, wind) |
+| UI | Button tap, star 1/2/3 (rising pitch), coin tally, purchase |
+| Hookie | 10–12 short non-verbal vocalisations |
+
+Format: OGG for music and ambience, OGG/WAV for SFX, about −16 LUFS for music. Preload the current world's SFX. Impact sounds are rate-limited to one per body per 80 ms.
+
+## 8. Licensing
+
+`assets/CREDITS.md` lists the source and licence of every third-party asset (models, textures, HDRIs, fonts, sounds). Only use CC0/CC-BY assets or ones bought with commercial rights. Store original `.blend` files in a separate art repository or Git LFS.
