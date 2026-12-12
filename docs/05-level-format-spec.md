@@ -98,6 +98,8 @@ Levels are UTF-8 JSON files in `assets/levels/<worldId>/<levelId>.json`. All pos
 | minAngle / maxAngle | deg | ❌ | Aim clamp; default −180..0 (upper half) |
 | hookType | string | ❌ | `normal` (MVP) |
 
+The launcher has no `id` in the file; the game always calls it `launcher` (`LevelEntities.launcherId`, the rope end in `EntityRef(launcher, 'launcher')`). Avoid that id for other entities (L002 does not check it). It may sit **high and aim down**: angles are clockwise from +x with y down, so positive angles point below the horizontal. W1 uses a crane launcher near the top left, for example `"position": [1.6, 2.0], "minAngle": -10, "maxAngle": 120`.
+
 ### 3.2 `payloads[]`
 | Field | Type | Required | Notes |
 |---|---|---|---|
@@ -117,8 +119,10 @@ Levels are UTF-8 JSON files in `assets/levels/<worldId>/<levelId>.json`. All pos
 |---|---|---|
 | kind | `basket` \| `pad` \| `pipe` | Visual and sensor shape |
 | position, size | m | Sensor rectangle (centre + size) |
-| accepts | string[] | Payload ids or `tag:<tag>` |
+| accepts | string[] | Payload ids or `tag:<tag>`; an empty list accepts every payload |
 | angle | deg | Optional |
+
+A payload is in the target when the target accepts it and its **centre of mass** is inside the rectangle.
 
 ### 3.5 `solids[]`
 | type | Fields |
@@ -126,38 +130,38 @@ Levels are UTF-8 JSON files in `assets/levels/<worldId>/<levelId>.json`. All pos
 | `box` | position, size, angle |
 | `circle` | position, radius |
 | `poly` | points (convex, ≤ 8 vertices, clockwise) |
-| `chain` | points (open polyline, for ground and terrain) |
+| `chain` | points (open polyline, for ground and terrain; every segment is a two-sided solid) |
 
 `material`: `wood` \| `metal` \| `stone` \| `rubber` \| `ice` — this sets friction, restitution and the impact sound.
 
 ### 3.6 `mechanisms[]`
 | kind | Key fields | Behaviour |
 |---|---|---|
-| `lever` | handleLength, restAngle, triggerAngle, links | Revolute joint with limits; fires links when it passes triggerAngle |
+| `lever` | position (pivot), handleLength, restAngle, triggerAngle, links | Revolute joint limited to rest..trigger. The arm's body origin is the handle tip, so the rope pulls there; a weak motor holds it until pulled. Fires its links **once**, within 0.05 rad of (or past) `triggerAngle` |
 | `gate` | size, openOffset, speed, startsOpen | Kinematic slider; responds to `open` / `close` / `toggle` |
-| `platform` | size, path, speed, mode(`loop`\|`pingpong`\|`triggered`) | Kinematic mover |
-| `pulley` | platformA, platformB, ratio | Pulley joint between two dynamic platforms |
-| `seesaw` | size, pivot | Revolute joint on a plank |
-| `spring` | position, angle, power | Impulse pad |
-| `button` | position, size, links, massThreshold | Pressure plate (sensor) |
-| `conveyor` | size, speed | Sets the tangent speed of contacts (World 3) |
+| `platform` | size, movement (§3.10), triggered (default `false`) | Kinematic mover. A `triggered` platform waits for `start`; `stop` pauses, `toggle` flips |
+| `pulley` | platformA, platformB (each `{position, size}`), ratio (default 1) | **Stub:** both platforms are static for now (Box2D v3 has no pulley joint; World 3 work) |
+| `seesaw` | position, size, pivot | Plank on a revolute joint at the world point `pivot` |
+| `spring` | position, power, angle (default 0) | Impulse pad |
+| `button` | position, size, links, massThreshold | Pressure plate (sensor). Pressed while the payload mass on it ≥ `massThreshold`; **release fires the opposite actions** (`open` ↔ `close`, `start` ↔ `stop`, `toggle` again) |
+| `conveyor` | size, speed | Sets the surface tangent speed (World 3). `start` / `stop` links are not supported yet |
 
-`links[]`: `{ "targetId": "...", "action": "open"|"close"|"toggle"|"start"|"stop" }`.
+`links[]`: `{ "targetId": "...", "action": "open"|"close"|"toggle"|"start"|"stop" }`. Behaviour details: 04-physics-spec.md §8.1.
 
 ### 3.7 `hazards[]`
 | kind | Fields | Cuts rope? |
 |---|---|---|
 | `spikes` | position, size, angle | ❌ |
-| `saw` | position, radius, movement | ✅ |
-| `fire` | position, size | ❌ (destroys flammables) |
-| `electric` | from, to, period?, onTicks? | ✅ |
+| `saw` | position, radius, movement? | ✅ (destroys payloads too) |
+| `fire` | position, size | ❌ (destroys flammables, ignites barrels) |
+| `electric` | from, to, period? (s), onTicks? | ✅ while live: always without `period`; otherwise the first `onTicks` ticks of every period (default half the period) |
 
 ### 3.8 `zones[]`
 | kind | Fields |
 |---|---|
-| `water` | position, size, drag |
+| `water` | position, size, drag (default 2) |
 | `wind` | position, size, direction(deg), strength |
-| `lowGravity` | position, size, gravityScale (post-MVP) |
+| `lowGravity` | position, size, gravityScale (multiplies the payload's gravity scale while its centre is inside) |
 
 ### 3.9 `gears[]`
 `id`, `position`. A gear is collected when any payload overlaps it.
@@ -166,7 +170,7 @@ Levels are UTF-8 JSON files in `assets/levels/<worldId>/<levelId>.json`. All pos
 ```json
 { "path": [[2,5],[8,5]], "period": 4.0, "mode": "pingpong", "phase": 0.0 }
 ```
-Position at time `t = tick / 60` is calculated directly from these fields, so no state is kept between ticks.
+Position at time `t = tick / 60` is calculated directly from these fields, so no state is kept between ticks. The mover travels at **constant speed** along the polyline. `period` (s) is one full cycle: `pingpong` (default) goes first → last → first; `loop` goes through every point and back to the first along a closing segment. `phase` is a **fraction of the period** (`0.5` starts half a cycle in). There is no `once` mode.
 
 ### 3.11 `deliveries[]`
 Every entry must be satisfied at the same moment for a win. `payloadId` may be replaced with `"tag": "fruit"` to accept any payload with that tag.
@@ -194,18 +198,26 @@ Text values are localisation keys.
 
 | Code | Rule | Severity |
 |---|---|---|
-| L001 | `schemaVersion` supported | error |
-| L002 | All ids are unique | error |
-| L003 | Deliveries reference existing payloads and targets | error |
-| L004 | Entity inside world bounds | error |
-| L005 | Launcher not overlapping a solid | error |
-| L006 | Polygon is convex and has ≤ 8 vertices | error |
+| L000 | The file can be read, is JSON and matches the schema (types, unknown keys, required fields), and a level's `id` matches the id it was loaded as. Reported by the parser and loaders, not `LevelValidator` | error |
+| L001 | `schemaVersion` supported (after migration) | error |
+| L002 | All ids are unique across payloads, anchors, targets, solids, mechanisms, hazards, zones and gears | error |
+| L003 | Every delivery names an existing target and exactly one of an existing payload or a tag that at least one payload carries; the target accepts that payload (by id or `tag:`); every `accepts` entry names an existing payload or a carried tag | error |
+| L004 | Every entity **reference point** is inside `[0, width] × [0, height]` (edges count as inside): centres, poly and chain points, electric `from`/`to`, pulley platforms, seesaw pivots and movement path points. Extents are not checked, so a floor may overhang the edge | error |
+| L005 | The launcher is not inside or on the edge of a box (rotated), circle or poly solid. Chains are open lines and are skipped | error |
+| L006 | Poly solids have 3–8 vertices, are strictly convex and simple, and are **clockwise on screen** (y down): a positive shoelace sum `Σ (xᵢ·yᵢ₊₁ − xᵢ₊₁·yᵢ)` | error |
 | L007 | `stars.maxMoves` ≥ 1 | error |
-| L008 | Links reference existing mechanisms | error |
-| L009 | A solution file exists | error in CI, warning locally |
-| L010 | Replaying the solution gives `Won` within `maxMoves` | error in CI |
-| L011 | Object smaller than 0.1 m | warning |
-| L012 | More than 60 dynamic bodies | warning |
+| L008 | Lever and button links reference existing mechanisms | error |
+| L009 | A solution file exists | error with `--require-solutions` (CI), warning otherwise |
+| L010 | The solution wins within `maxMoves` | error |
+| L011 | Body dimension smaller than 0.1 m (payload specs, box and target sizes, circle and saw diameters, mechanism sizes, lever handles) | warning |
+| L012 | More than 60 dynamic bodies (payloads, levers, seesaws, both platforms of each pulley) | warning |
+
+L009 and L010 need solution files and the simulation, so `LevelValidator` gets them as `extraChecks`. They are enforced in two places:
+
+- `dart run tool/validate_levels.dart [--require-solutions]` checks L009 and the **static** part of L010: the solution parses, names the level, expects `won`, and uses at most `stars.maxMoves`.
+- `flutter test test/replay` replays every manifest level's solution headless (`test/replay/all_levels_test.dart`) and checks the expected result, `expect.maxTick`, `expect.moves` and `stars.maxMoves`. Plain `dart run` cannot load Flame and native Box2D, so the replay lives in the test suite.
+
+CI runs both, the tool with `--require-solutions`.
 
 ## 5. Schema evolution
 
@@ -232,3 +244,15 @@ Text values are localisation keys.
 ```
 
 Angles in solution files are in **radians**, quantised to 0.001. They're recorded by the game, not written by hand.
+
+| Field | Notes |
+|---|---|
+| schemaVersion | `1` (`kSolutionSchemaVersion`); any other value is rejected |
+| levelId | Must match the level |
+| recordedWith | App version that recorded it |
+| expect.result | `won`, or `failed` for **negative tests** (a solution that must lose a required payload). Shipped level solutions must expect `won` (`tool/validate_levels.dart` rejects `failed` as L010) |
+| expect.maxTick | The result must be reached by this tick; the replay stops here |
+| expect.moves | Moves the solution uses; must be ≤ `stars.maxMoves` |
+| commands[] | `{ "t": int ≥ 0, "type": "fire" \| "release" \| "reelStart" \| "reelStop", "angle": rad }`; `angle` only for `fire`. Ticks must not decrease |
+
+`Solution` in `lib/simulation/command_log.dart` reads and writes the whole file; `CommandLog` reads and writes only the `commands` array (03-low-level-design.md §1.3). Hand-edited angles are re-quantised on load, so `-1.134` replays exactly like the recorded value. Commands the rope rules ignore (for example a release while idle) are not counted as moves.
