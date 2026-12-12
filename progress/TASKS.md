@@ -79,7 +79,7 @@ Owns: `lib/game/components/{hook,launcher,anchors}/**`, `lib/game/input/**`, `te
 Done when: check green; `test/spikes/adr_0008_rope_test.dart` deleted (its cases live in RopeController tests).
 
 ## D: Level factory and world components
-**IN PROGRESS (agent-d, chowdhury, 2026-12-12)** (level models stay in DEGREES — the factory converts to radians) · branch `wp/d-factory`
+**DONE (2026-12-12)** · merged · `lib/game/{level_factory,level_entities,world_rules,prebuilt_body,level_geometry}.dart` (factory lives in lib/game: check_imports bans Forge2D in lib/levels); sandbox loads sandbox.json
 Owns: `lib/levels/level_factory.dart`, `lib/game/components/{payloads,targets,hazards,mechanisms,collectibles,solids,zones}/**`, `lib/game/debug/**`, matching tests
 - [ ] `LevelFactory.build(def, world)` in level-file order; collision filters per docs/04 §4; `userData = EntityRef`
 - [ ] Targets (sensor), gears, spikes/saw/fire, lever + gate (links), water/wind zones, boom barrel (post-step blast)
@@ -127,6 +127,9 @@ Format: `- [ ] <WP>: <what> — <why>`
 - [ ] C: docs/03 §2.4 payload magnet measured from surface (±assist-radius side rays), tie order distance → solid → id; docs/06 press must move ≥ `kTapMaxMovePx` to fire
 - [ ] F: swap `DebugRopeRules` for A's `RopeStateMachine`; reuse `RopeEffectRunner`, `tickReel()` in preStep, `findCutter()` in postStep
 - [x] E: add `flutter_localizations`, `intl`, `bloc_concurrency` — localisation, purchase droppable()
+- [ ] D: docs/04+05 — lever (arm origin = handle tip, hold motor, trigger tolerance), movement (constant speed, period = cycle, phase = fraction, no `once`), barrel trigger mass×approachSpeed, button release reverses links, target accepts + centre-in-rect, chain = 2-sided segments, electric onTicks default period/2, launcher id `launcher`, out-of-bounds destroys
+- [ ] D: World 3 — real pulley (Box2D v3 has none) and conveyor start/stop (needs forge2d tangent-speed setter or shape rebuild); ice melts in fire (post-MVP)
+- [ ] F: compose `WorldRules` before rope rules; feed `lastReport` to `WinEvaluator`; `entities.bodyOf` for `RopeEffectRunner`; camera from level world size
 - [ ] E: contract — add `Future<PlayerProgress?> spendCoins(int amount, String reason)` to `ProgressRepository` (paid hints, docs/09 §4)
 - [ ] E/F: cosmetics + settings reach the game — widen `HookItGameControllerFactory` or capture in F's factory closure
 - [ ] F: replace `placeholderGameControllerFactory` in `lib/main.dart`, delete `lib/app/placeholders/`
