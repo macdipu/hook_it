@@ -84,8 +84,8 @@ Rope-cut raycast mask (`kRopeCutRayMask`): `HAZARD_CUTTER`.
 | `kMaxRopeLength` | 12 m | Range and maximum joint length |
 | `kMinRopeLength` | 0.8 m | Reel stops here |
 | `kReelSpeed` | 4 m/s | Rate at which `maxLength` shrinks |
-| `kMaxReelableMass` | 3.0 kg | Heavier payloads can't be lifted, only dragged: `maxLength` never drops below the current distance − `kReelSlack`. Soft, because Box2D v3 joints have no force limit (ADR-0017) |
-| `kReelSlack` | 0.2 m | Allowed slack for heavy payloads |
+| `kMaxReelableMass` | 3.0 kg | Heavier payloads can't be lifted, only dragged. While reeling one, `maxLength` only takes in slack (never below the current distance), and the rope joint's motor reels at `kReelSpeed` with at most `kMaxReelForce` (ADR-0017) |
+| `kMaxReelForce` | 30 N (`kMaxReelableMass × kGravity`) | Force limit of the reel motor on heavy payloads: it drags them over a floor but can never lift them. The motor is on only while reeling a heavy payload and above the shortest allowed length |
 | `kAnchorAssistRadius` | 0.45 m | Aim magnetism toward anchors |
 | `kPayloadAssistRadius` | 0.25 m | Aim magnetism toward payloads |
 | `kRopeVisualSegments` | 14 | Verlet points |
