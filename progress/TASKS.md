@@ -60,7 +60,7 @@ Owns: `lib/simulation/{rope_state_machine,win_evaluator,command_log,command_queu
 Done when: check green; no Flutter/Flame/Forge2D imports (`tool/check_imports.dart`).
 
 ## B: Level pipeline
-**IN PROGRESS (agent-b, chowdhury, 2026-12-12)** · branch `wp/b-levels`
+**DONE (2026-12-12)** · merged `b31a6ba` · 64 level tests; validate_levels in CI
 Owns: `lib/levels/{level_parser,level_validator,asset_level_repository}.dart`, `tool/validate_levels.dart`, `assets/levels/manifest.json`, `assets/levels/sandbox.json`, `test/levels/**`
 - [ ] Parser with `schemaVersion` migration hook; degrees → radians
 - [ ] Validator L001–L008, L011, L012 (L009/L010 come with F); one failing fixture per rule
@@ -79,7 +79,7 @@ Owns: `lib/game/components/{hook,launcher,anchors}/**`, `lib/game/input/**`, `te
 Done when: check green; `test/spikes/adr_0008_rope_test.dart` deleted (its cases live in RopeController tests).
 
 ## D: Level factory and world components
-**READY (C0 models merged; start after B for sandbox.json)** · branch `wp/d-factory`
+**READY** (C0 models + B parser/sandbox.json merged; level models stay in DEGREES — the factory converts to radians) · branch `wp/d-factory`
 Owns: `lib/levels/level_factory.dart`, `lib/game/components/{payloads,targets,hazards,mechanisms,collectibles,solids,zones}/**`, `lib/game/debug/**`, matching tests
 - [ ] `LevelFactory.build(def, world)` in level-file order; collision filters per docs/04 §4; `userData = EntityRef`
 - [ ] Targets (sensor), gears, spikes/saw/fire, lever + gate (links), water/wind zones, boom barrel (post-step blast)
@@ -116,7 +116,10 @@ Owns: `art/**`, `tool/art/**`
 
 ## Requests (cross-lane changes for the integrator)
 Format: `- [ ] <WP>: <what> — <why>`
-- [ ] B: add `assets/levels/`, `assets/levels/w1/`, `assets/solutions/w1/` to pubspec assets — level loading
+- [x] B: add `assets/levels/`, `assets/levels/w1/`, `assets/solutions/w1/` to pubspec assets — level loading
+- [ ] B: docs/05 §4 — add L000 (file format/shape/id mismatch); spell out L003 extras (accepts refs, tag deliveries), L004 reference points only (edges inside), L006 winding = positive shoelace Σ(xᵢyᵢ₊₁−xᵢ₊₁yᵢ) in y-down
+- [ ] F: wire L009/L010 via `LevelValidator(extraChecks: …)` (codes `missingSolution`/`solutionFails` exist)
+- [ ] B: consider `args` + `path` dev deps so tool/validate_levels.dart can drop hand-rolled arg parsing
 - [ ] A: docs/03 §1.4 table — despawn on every hook hit; fire from anchored/mechanism → retargeting; fire/cut while retargeting; reel survives retarget, resets on release/cut
 - [ ] A: docs/03 §1.3/§1.5 — `CommandLog` (commands array) vs `Solution` (whole file); real `WinEvaluator(requirements, {requiredPayloads, payloadTags, settleTicks, settleSpeed})` signature
 - [ ] A: docs/05 §6 — `expect.result` may be `failed` (negative tests)
