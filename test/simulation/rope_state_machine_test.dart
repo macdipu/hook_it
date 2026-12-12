@@ -324,14 +324,17 @@ void main() {
       });
     });
 
-    test('reeling started while tethered stops when a new payload is hooked', () {
-      final m = tetheredMachine()
-        ..onCommand(const ReelStartCommand(2))
-        ..onCommand(fire2);
-      expect(m.state.reeling, isTrue);
-      m.onHookHit(hitP2);
-      expect(m.state, tethered.copyWith(endB: p2));
-    });
+    test(
+      'reeling started while tethered stops when a new payload is hooked',
+      () {
+        final m = tetheredMachine()
+          ..onCommand(const ReelStartCommand(2))
+          ..onCommand(fire2);
+        expect(m.state.reeling, isTrue);
+        m.onHookHit(hitP2);
+        expect(m.state, tethered.copyWith(endB: p2));
+      },
+    );
 
     group('anchored', () {
       late RopeStateMachine m;
