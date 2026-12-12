@@ -114,7 +114,7 @@ Owns: `art/**`, `tool/art/**`
 
 ---
 ## H: Art in the game
-**IN PROGRESS (agent-h, chowdhury, 2026-12-12)** · branch `wp/h-art-runtime`
+**DONE (2026-12-12)** · merged · atlas loader + tier by pixel density, payload sprites (rotation frames, shadow ray, hardLight shading), red aim line over held payload
 Owns: `lib/game/render/**`, render code in `lib/game/components/payloads/**`, `lib/game/components/hook/aim_preview.dart` (colour only), matching tests
 - [ ] Atlas loader (`hook_it_atlas/1`), tier by device pixel ratio
 - [ ] Payload sprites: rotation frames, shadow, shading (hardLight) layers; placeholder shapes as fallback
@@ -158,7 +158,9 @@ Format: `- [ ] <WP>: <what> — <why>`
 - [x] G: tool/README.md — add build_master_scene.py, build_models.py, build_all.sh; link tool/art/README.md
 - [ ] G: CI — run `validate_assets.py --skip-renders` on art changes (needs Blender in CI or a numpy-only path)
 - [ ] G: 1-day Rive part-rig spike with low-tier frame-time measurement (docs/14 §4)
-- [ ] Runtime: game still draws placeholder shapes — load atlases (tier by device), payload sprites with rotation frames + shadow/shading layers
+- [x] Runtime: game still draws placeholder shapes — load atlases (tier by device), payload sprites with rotation frames + shadow/shading layers
+- [ ] H: preload the common atlas on the level screen (features) so payloads don’t pop in; then let game/sandbox tests await `game.atlasLoaded`
+- [ ] H: tier from RAM + Settings → Graphics quality override (docs/14 §5)
 
 ## History
 - **M1 (DONE 2026-12-12):** `LevelWorld` fixed tick + `TickRules`; Box2D v3 rope spike → ADR-0017; payload specs; sandbox at `/debug/sandbox`.
