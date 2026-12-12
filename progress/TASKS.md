@@ -126,6 +126,20 @@ Owns: `docs/**`, `tool/README.md`
 - [ ] Every unticked docs request below, plus the reel-stops-on-retarget rule
 
 ---
+## I: World 1 levels 6–10
+**IN PROGRESS (agent-i, chowdhury, 2026-12-12)** · branch `wp/i-w1-levels`
+Owns: `assets/levels/w1/w1_006..010.json`, `assets/solutions/w1/w1_006..010.solution.json`, `assets/levels/manifest.json` (w1 list), `levels/briefs/w1_006..010.md` + status board
+- [ ] 5 levels per docs/07 W1 plan, validated, solutions recorded, fuzz 80–95 % (harder than 1–5)
+
+## J: Game wiring and economy
+**IN PROGRESS (agent-j, chowdhury, 2026-12-12)** · branch `wp/j-wiring`
+Owns: `lib/features/**`, `lib/app/**`, `lib/app_state/**`, `lib/main.dart`, `lib/game/game_controller.dart`, `lib/game/hook_it_game.dart` (atlas/cosmetic/settings hooks), `lib/game/render/**` (tier override), matching tests
+- [ ] Paid hints via `spendCoins` (first hint per level free)
+- [ ] Cosmetics + settings reach the game
+- [ ] Preload the atlas on the level screen; tests await `atlasLoaded`
+- [ ] Graphics quality override → art tier
+
+---
 
 ## Requests (cross-lane changes for the integrator)
 Format: `- [ ] <WP>: <what> — <why>`
