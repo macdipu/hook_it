@@ -1,0 +1,63 @@
+{
+  "schemaVersion": 1,
+  "id": "w1_010",
+  "worldId": "w1",
+  "index": 10,
+  "name": "The Workbench",
+  "world": { "width": 10, "height": 17.78, "gravity": [0, 10] },
+
+  "launcher": { "position": [1.4, 2.0], "minAngle": -30, "maxAngle": 120 },
+
+  "payloads": [
+    { "id": "p1", "kind": "woodBox", "position": [2.2, 11.6] }
+  ],
+
+  "anchors": [
+    { "id": "a1", "position": [4.2, 3.0] }
+  ],
+
+  "targets": [
+    { "id": "t1", "kind": "basket", "position": [7.55, 16.4], "size": [2.7, 1.6], "accepts": ["p1"] }
+  ],
+
+  "solids": [
+    { "id": "floor", "type": "box", "position": [5, 17.5], "size": [10, 0.6], "material": "wood" },
+    { "id": "wallL", "type": "box", "position": [0.15, 8.89], "size": [0.3, 17.78], "material": "wood" },
+    { "id": "wallR", "type": "box", "position": [9.85, 8.89], "size": [0.3, 17.78], "material": "wood" },
+    { "id": "shelf", "type": "box", "position": [1.8, 12.2], "size": [3.0, 0.4], "material": "wood" },
+    { "id": "wallTop", "type": "box", "position": [6.0, 3.65], "size": [0.4, 7.3], "material": "stone" },
+    { "id": "wallLow", "type": "box", "position": [6.0, 13.35], "size": [0.4, 7.7], "material": "stone" },
+    { "id": "roof", "type": "box", "position": [6.7, 11.2], "size": [1.0, 0.4], "material": "wood" },
+    { "id": "bumper", "type": "box", "position": [9.55, 13.0], "size": [0.3, 8.0], "material": "rubber" }
+  ],
+
+  "mechanisms": [
+    {
+      "id": "lever1", "kind": "lever",
+      "position": [5.2, 0.6], "handleLength": 1.0,
+      "restAngle": 90, "triggerAngle": 145,
+      "links": [{ "targetId": "gate1", "action": "open" }]
+    },
+    {
+      "id": "gate1", "kind": "gate",
+      "position": [6.0, 8.4], "size": [0.3, 2.2],
+      "openOffset": [0, -2.4], "speed": 3.0, "startsOpen": false
+    }
+  ],
+  "hazards": [
+    { "id": "h1", "kind": "spikes", "position": [3.1, 16.95], "size": [5.6, 0.5], "angle": 0 },
+    { "id": "h3", "kind": "spikes", "position": [9.15, 16.95], "size": [0.5, 0.5], "angle": 0 }
+  ],
+  "zones": [],
+  "gears": [
+    { "id": "g1", "position": [9.1, 10.5] }
+  ],
+
+  "deliveries": [
+    { "payloadId": "p1", "targetId": "t1" }
+  ],
+
+  "stars": { "maxMoves": 3 },
+
+  "tutorial": null
+}
