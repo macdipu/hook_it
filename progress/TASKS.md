@@ -39,7 +39,7 @@ Parallel lanes after C0: **A, B, C, E, G** at once; **D** after B's models; **F*
 ---
 
 ## C0: Contracts (types and interfaces only)
-**IN PROGRESS (claude-opus, chowdhury, 2026-12-12)** · branch `wp/c0-contracts` · gates A–F
+**DONE (2026-12-12)** · merged `d6ba4b9` · contract files below are now frozen
 Goal: freeze the types every lane codes against, with stub implementations that compile. No behaviour.
 Owns:
 - `lib/simulation/`: `entity_ref.dart` (EntityId, EntityKind, EntityRef), `commands.dart` (sealed GameCommand: Aim/Fire/Release/ReelStart/ReelStop, `quantiseAngle`), `game_events.dart` (sealed GameEvent per docs/03 §4.1, FailReason), `rope_state.dart` (RopePhase, RopeState, RopeEffect, RopeTransition, HitInfo/HitKind, CutReason), `win_status.dart` (WinStatus sealed, DeliveryRequirement), `contact_log.dart` (ContactEvent value types + ContactLog API)
@@ -47,10 +47,11 @@ Owns:
 - `lib/levels/level_repository.dart` (interface), `lib/data/repositories/{progress,settings}_repository.dart` (interfaces), `lib/data/models/` freezed `LevelResult`, `PlayerProgress`, `Settings`
 - `lib/game/hook_it_game_controller.dart`: public API of the bridge (docs/03 §4.1) as an abstract class
 - `pubspec.yaml`: nothing new expected (freezed/json already in)
-Done when: `bash scripts/check.sh` green; every type has a doc comment; one round-trip JSON test per freezed model.
+Frozen contract files: `lib/simulation/{entity_ref,commands,rope_state,win_status,game_events,contact_log}.dart`, `lib/levels/model/**`, `lib/levels/level_repository.dart`, `lib/data/models/**`, `lib/data/repositories/{progress,settings}_repository.dart`, `lib/game/hook_it_game_controller.dart`, `build.yaml`.
+Notes: angles in `lib/levels/model` are **degrees** as in the file (the factory converts); `ContactHit` carries approach speed (Box2D v3 has no impulse in hit events); `RopeRules`/`WinRules` are the interfaces A implements.
 
 ## A: Simulation core (pure Dart)
-**TODO (needs C0)** · branch `wp/a-simulation`
+**IN PROGRESS (agent-a, chowdhury, 2026-12-12)** · branch `wp/a-simulation`
 Owns: `lib/simulation/{rope_state_machine,win_evaluator,command_log,command_queue}.dart`, `test/simulation/**`
 - [ ] `RopeStateMachine`: every row of docs/03 §1.4 table; pure transitions returning `RopeTransition`
 - [ ] `WinEvaluator`: settle ticks/speed, all deliveries at once, reset on leave, out-of-bounds and destroyed → Failed
@@ -59,7 +60,7 @@ Owns: `lib/simulation/{rope_state_machine,win_evaluator,command_log,command_queu
 Done when: check green; no Flutter/Flame/Forge2D imports (`tool/check_imports.dart`).
 
 ## B: Level pipeline
-**TODO (needs C0)** · branch `wp/b-levels`
+**IN PROGRESS (agent-b, chowdhury, 2026-12-12)** · branch `wp/b-levels`
 Owns: `lib/levels/{level_parser,level_validator,asset_level_repository}.dart`, `tool/validate_levels.dart`, `assets/levels/manifest.json`, `assets/levels/sandbox.json`, `test/levels/**`
 - [ ] Parser with `schemaVersion` migration hook; degrees → radians
 - [ ] Validator L001–L008, L011, L012 (L009/L010 come with F); one failing fixture per rule
@@ -68,7 +69,7 @@ Owns: `lib/levels/{level_parser,level_validator,asset_level_repository}.dart`, `
 Requests: add `assets/levels/` paths to `pubspec.yaml` (integrator).
 
 ## C: Hook and rope runtime
-**TODO (needs C0; A's state machine can be stubbed)** · branch `wp/c-hook-rope`
+**IN PROGRESS (agent-c, chowdhury, 2026-12-12)** · branch `wp/c-hook-rope`
 Owns: `lib/game/components/{hook,launcher,anchors}/**`, `lib/game/input/**`, `test/game/components/{hook,launcher,anchors}/**`, `test/game/input/**`
 - [ ] `RopeController` on `ropeJointDef`/`setRopeMaxLength` (ADR-0017): attach, reel (mass limit), detach, rope-cut raycast
 - [ ] `HookProjectile` sweep raycast, anchor/payload assist radii (ADR-0013); aim preview uses the same function
@@ -78,7 +79,7 @@ Owns: `lib/game/components/{hook,launcher,anchors}/**`, `lib/game/input/**`, `te
 Done when: check green; `test/spikes/adr_0008_rope_test.dart` deleted (its cases live in RopeController tests).
 
 ## D: Level factory and world components
-**TODO (needs B's models from C0)** · branch `wp/d-factory`
+**READY (C0 models merged; start after B for sandbox.json)** · branch `wp/d-factory`
 Owns: `lib/levels/level_factory.dart`, `lib/game/components/{payloads,targets,hazards,mechanisms,collectibles,solids,zones}/**`, `lib/game/debug/**`, matching tests
 - [ ] `LevelFactory.build(def, world)` in level-file order; collision filters per docs/04 §4; `userData = EntityRef`
 - [ ] Targets (sensor), gears, spikes/saw/fire, lever + gate (links), water/wind zones, boom barrel (post-step blast)
@@ -86,7 +87,7 @@ Owns: `lib/levels/level_factory.dart`, `lib/game/components/{payloads,targets,ha
 - [ ] Movers are functions of tick (docs/04 §3)
 
 ## E: App shell and state
-**TODO (needs C0)** · branch `wp/e-app-shell`
+**IN PROGRESS (agent-e, chowdhury, 2026-12-12)** · branch `wp/e-app-shell`
 Owns: `lib/app/**`, `lib/main.dart`, `lib/app_state/**`, `lib/features/**`, `lib/data/repositories/prefs_*`, `lib/data/services/**`, `test/app/**`, `test/app_state/**`, `test/features/**`, `test/data/**`
 - [ ] Prefs repositories (one JSON blob each, `schemaVersion`, corrupt-backup, ADR-0010)
 - [ ] Cubits: App, Settings, Progress, Wallet, Cosmetics (ADR-0014) with bloc_test
