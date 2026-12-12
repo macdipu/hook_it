@@ -22,6 +22,13 @@ Only one currency: **Coins**. No premium currency for MVP.
 
 Rough income: 60 launch levels × (50 + 60 + 30) ≈ **8,400 coins** for a perfect run.
 
+**As built** (`calculateCoinReward` in `lib/app_state/coin_reward.dart`, constants in `lib/core/constants/economy_constants.dart`):
+- First completion: 50 (`kCoinsFirstCompletion`). Any later completion: 5 (`kCoinsReplay`).
+- Every star above the earlier best: 20 each (`kCoinsPerNewStar`), on first completion **and** on replays. A replay that earns new stars gets both the replay coins and the star coins.
+- Reaching ★★★ for the first time: +30 (`kCoinsPerfectBonus`), whether on the first completion or a later one.
+- `GameplayBloc` computes the `CoinReward` on `LevelWon` and pays it with `WalletCubit.earnReward`; the Level Complete screen lists each part.
+- Not wired yet: the rewarded-ad double (`kRewardedAdCoinMultiplier`) and daily login.
+
 ## 3. Sinks (Shop)
 
 | Item | Price | MVP count |
@@ -34,11 +41,15 @@ Rough income: 60 launch levels × (50 + 60 + 30) ≈ **8,400 coins** for a perfe
 
 A completionist should be able to afford about 60–70% of launch cosmetics through play alone.
 
+**As built:** the shop screen is not built yet (Home shows "coming soon"). The purchase path exists: `CosmeticsCubit.purchase` / `WalletCubit.spend(itemId, price)` → `ProgressRepository.purchase`, which spends and grants in one write.
+
 ## 4. Hints
 
 - The **first hint per level is free**.
 - Further hints on the same level: watch a rewarded ad, or pay 100 coins.
 - A hint shows the **next** step only (aim line + gesture), never the whole solution.
+
+**As built:** every hint is **free for now**. A hint shows the aim angle of the solution's next fire command for 3 s (03-low-level-design.md §5.2); `GameplayBloc` counts `hintsUsed` and logs extra hints as `free_extra`. `ProgressRepository.spendCoins(amount, reason)` exists for paid hints (`kHintCoinPrice` = 100, after `kFreeHintsPerLevel` = 1, reason `hint`) but is not called yet. Rewarded-ad hints are not wired either.
 
 ## 5. Ads
 
@@ -49,6 +60,8 @@ A completionist should be able to afford about 60–70% of launch cosmetics thro
 | Banner | None | Not used (clutters portrait gameplay) |
 
 Implementation: `google_mobile_ads`, behind an `AdsService` interface with a `NoopAdsService` used in debug and tests. UMP consent form is shown before ads initialise (GDPR/regional requirements).
+
+**As built:** the interstitial rules are a pure function, `canShowInterstitial(levelsCompleted:, completionsSinceLast:, sinceLast:, sessionAge:, afterFailOrReset:)` in `lib/app_state/interstitial_policy.dart` (constants `kInterstitialMin*`, `kInterstitialSessionGrace`). Nothing calls it yet, and only `NoopAdsService` exists: no ads show. The "after level 6" rule is read as "at least 6 distinct levels completed".
 
 ## 6. In-app purchases (optional, can ship post-MVP)
 
@@ -62,4 +75,4 @@ If IAP is deferred, the shop works fully with coins and the Remove Ads button is
 
 ## 7. Tuning levers
 
-Coin rewards, shop prices and ad frequency live in `assets/config/economy.json`, so they can be changed without touching code (remote config later).
+Planned: coin rewards, shop prices and ad frequency live in `assets/config/economy.json`, so they can be changed without touching code (remote config later). As built, they are Dart constants in `lib/core/constants/economy_constants.dart`; the JSON file does not exist yet.
