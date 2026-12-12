@@ -113,6 +113,19 @@ Owns: `art/**`, `tool/art/**`
 - [ ] 5 layered payload renders; Rive vs sprite-sheet spike for Hookie (docs/14 §4)
 
 ---
+## H: Art in the game
+**IN PROGRESS (agent-h, chowdhury, 2026-12-12)** · branch `wp/h-art-runtime`
+Owns: `lib/game/render/**`, render code in `lib/game/components/payloads/**`, `lib/game/components/hook/aim_preview.dart` (colour only), matching tests
+- [ ] Atlas loader (`hook_it_atlas/1`), tier by device pixel ratio
+- [ ] Payload sprites: rotation frames, shadow, shading (hardLight) layers; placeholder shapes as fallback
+- [ ] Aim line red when the shot would hit the held payload
+
+## DOC: Docs pass
+**IN PROGRESS (agent-doc, chowdhury, 2026-12-12)** · branch `wp/doc-pass`
+Owns: `docs/**`, `tool/README.md`
+- [ ] Every unticked docs request below, plus the reel-stops-on-retarget rule
+
+---
 
 ## Requests (cross-lane changes for the integrator)
 Format: `- [ ] <WP>: <what> — <why>`
