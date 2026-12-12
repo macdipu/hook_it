@@ -1,0 +1,155 @@
+import 'dart:math' as math;
+
+import 'package:flame_forge2d/flame_forge2d.dart';
+import 'package:hook_it/core/constants/collision_categories.dart';
+import 'package:hook_it/core/constants/gameplay_constants.dart';
+import 'package:hook_it/core/constants/physics_constants.dart';
+import 'package:hook_it/game/components/hook/rope_joint.dart';
+import 'package:hook_it/simulation/entity_ref.dart';
+
+/// The two ends and length of a rope, as the visual rope reads them.
+abstract interface class RopeEnds {
+  /// Whether a rope joint currently exists.
+  bool get isAttached;
+
+  /// The launcher or anchor end, in metres; only valid when attached.
+  Vector2 get endA;
+
+  /// The payload or handle end, in metres; only valid when attached.
+  Vector2 get endB;
+
+  /// The rope's maximum length in metres; 0 when detached.
+  double get maxLength;
+}
+
+/// Owns the single physics rope (ADR-0003, ADR-0017,
+/// docs/03-low-level-design.md §2.5).
+///
+/// The rope is one [DistanceJoint] built with [ropeJointDef]: a pure
+/// maximum-length constraint between the two body origins. Every method that
+/// changes the world must run inside a fixed tick (`applyCommands`,
+/// `preStep` or `postStep`), never in `update(dt)`.
+class RopeController implements RopeEnds {
+  /// Creates a controller for ropes in [world].
+  RopeController(this.world);
+
+  /// The physics world the rope joint lives in.
+  final World world;
+
+  DistanceJoint? _joint;
+
+  /// Whether the reel is pulling the rope in; [tickReel] reads it.
+  bool reeling = false;
+
+  /// The current rope joint, or `null` when detached.
+  ///
+  /// Destroying either end body destroys the joint too, so this also
+  /// returns `null` for a joint Box2D has already freed.
+  DistanceJoint? get joint {
+    final joint = _joint;
+    if (joint != null && !joint.isValid) _joint = null;
+    return _joint;
+  }
+
+  @override
+  bool get isAttached => joint != null;
+
+  @override
+  double get maxLength => joint?.maxLength ?? 0;
+
+  /// The launcher or anchor body, or `null` when detached.
+  Body? get bodyA => joint?.bodyA;
+
+  /// The payload or handle body, or `null` when detached.
+  Body? get bodyB => joint?.bodyB;
+
+  @override
+  Vector2 get endA => joint!.bodyA.position;
+
+  @override
+  Vector2 get endB => joint!.bodyB.position;
+
+  /// The straight-line distance between the rope ends, or 0 when detached.
+  double get currentDistance {
+    final j = joint;
+    if (j == null) return 0;
+    return (j.bodyB.position - j.bodyA.position).length;
+  }
+
+  /// Ties [a] (launcher or anchor) to [b] (payload or handle) with the
+  /// current distance between them as the maximum length.
+  ///
+  /// The length is clamped to `[kMinRopeLength, kMaxRopeLength]` by
+  /// [ropeJointDef]. Any existing rope is destroyed first, and [reeling]
+  /// is cleared.
+  DistanceJoint attach(Body a, Body b) {
+    detach();
+    final distance = (b.position - a.position).length;
+    final created = world.createDistanceJoint(
+      ropeJointDef(bodyA: a, bodyB: b, maxLength: distance),
+    );
+    _joint = created;
+    return created;
+  }
+
+  /// Destroys the rope joint, if any; the payload keeps its velocity.
+  void detach() {
+    final j = joint;
+    if (j != null) j.destroy();
+    _joint = null;
+    reeling = false;
+  }
+
+  /// Shortens the rope by one tick of reeling; call from `preStep`.
+  ///
+  /// Does nothing unless [reeling] and attached. The maximum length drops by
+  /// `kReelSpeed * kFixedDt` and stops at [kMinRopeLength]. A payload
+  /// heavier than [kMaxReelableMass] can only be dragged: the maximum length
+  /// never drops below the current distance minus [kReelSlack]. The payload
+  /// is woken so a sleeping body follows the shorter rope.
+  void tickReel() {
+    final j = joint;
+    if (!reeling || j == null) return;
+    final current = j.maxLength;
+    var next = math.max(current - kReelSpeed * kFixedDt, kMinRopeLength);
+    final payload = j.bodyB;
+    if (payload.mass > kMaxReelableMass) {
+      next = math.max(next, currentDistance - kReelSlack);
+    }
+    // Reeling never lets rope out.
+    if (next >= current) return;
+    setRopeMaxLength(j, next);
+    j.wakeBodies();
+  }
+
+  /// Returns the rope-cutting hazard that the straight rope crosses, or
+  /// `null` (docs/03-low-level-design.md §2.5).
+  ///
+  /// Ray casts from end A to end B against [kRopeCutRayMask]. The closest
+  /// cutter wins. A cutter shape without an [EntityRef] on the shape or its
+  /// body reports `EntityRef(EntityKind.hazard, '')`. Call from `postStep`.
+  EntityRef? findCutter() {
+    final j = joint;
+    if (j == null) return null;
+    final a = j.bodyA.position;
+    final b = j.bodyB.position;
+    final hit = world.castRayClosest(
+      a,
+      b - a,
+      filter: QueryFilter(
+        categoryBits: kQueryCategoryBits,
+        maskBits: kRopeCutRayMask,
+      ),
+    );
+    if (hit == null) return null;
+    return entityRefOf(hit.shape) ?? const EntityRef(EntityKind.hazard, '');
+  }
+}
+
+/// The [EntityRef] stored on [shape], or else on its body, or `null`.
+EntityRef? entityRefOf(Shape shape) {
+  final onShape = shape.userData;
+  if (onShape is EntityRef) return onShape;
+  final onBody = shape.body.userData;
+  return onBody is EntityRef ? onBody : null;
+}
