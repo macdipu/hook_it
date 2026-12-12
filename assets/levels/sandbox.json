@@ -1,0 +1,71 @@
+{
+  "schemaVersion": 1,
+  "id": "sandbox",
+  "worldId": "w1",
+  "index": 0,
+  "name": "Sandbox",
+  "world": { "width": 10, "height": 17.78, "gravity": [0, 10] },
+
+  "launcher": { "position": [1.2, 16.4], "minAngle": -170, "maxAngle": -10 },
+
+  "payloads": [
+    { "id": "p1", "kind": "rubberBall", "position": [2.0, 12.4], "tags": ["ball"] },
+    { "id": "p2", "kind": "ironBall", "position": [3.1, 12.4], "tags": ["ball", "heavy"] },
+    { "id": "p3", "kind": "woodBox", "position": [4.2, 12.4] },
+    { "id": "p4", "kind": "balloon", "position": [5.3, 12.4], "required": false },
+    { "id": "p5", "kind": "boomBarrel", "position": [6.4, 12.3], "required": false },
+    { "id": "p6", "kind": "iceBlock", "position": [7.5, 12.4] }
+  ],
+
+  "anchors": [
+    { "id": "a1", "position": [2.5, 3.0] },
+    { "id": "a2", "position": [5.0, 2.5] },
+    { "id": "a3", "position": [7.5, 3.0] }
+  ],
+
+  "targets": [
+    { "id": "t1", "kind": "basket", "position": [8.6, 16.6], "size": [1.2, 0.8], "accepts": ["p1", "tag:heavy"] }
+  ],
+
+  "solids": [
+    { "id": "floor", "type": "box", "position": [5, 17.5], "size": [10, 0.6], "material": "stone" },
+    { "id": "wallL", "type": "box", "position": [0.15, 8.89], "size": [0.3, 17.78], "material": "stone" },
+    { "id": "wallR", "type": "box", "position": [9.85, 8.89], "size": [0.3, 17.78], "material": "stone" },
+    { "id": "shelf", "type": "box", "position": [4.8, 13.0], "size": [6.6, 0.4], "material": "wood" },
+    { "id": "ramp", "type": "poly", "points": [[0.3, 10.0], [1.6, 10.8], [0.3, 10.8]], "material": "metal" }
+  ],
+
+  "mechanisms": [
+    {
+      "id": "lever1", "kind": "lever",
+      "position": [3.0, 6.5], "handleLength": 1.2,
+      "restAngle": -30, "triggerAngle": 30,
+      "links": [{ "targetId": "gate1", "action": "open" }]
+    },
+    {
+      "id": "gate1", "kind": "gate",
+      "position": [7.6, 15.9], "size": [0.3, 2.2],
+      "openOffset": [0, -2.4], "speed": 3.0, "startsOpen": false
+    }
+  ],
+
+  "hazards": [],
+
+  "zones": [
+    { "id": "water1", "kind": "water", "position": [4.5, 16.3], "size": [3.0, 1.8], "drag": 2 },
+    { "id": "wind1", "kind": "wind", "position": [8.5, 7.0], "size": [2.0, 5.0], "direction": -90, "strength": 6 }
+  ],
+
+  "gears": [
+    { "id": "g1", "position": [5.0, 7.5] }
+  ],
+
+  "deliveries": [
+    { "payloadId": "p1", "targetId": "t1" },
+    { "tag": "heavy", "targetId": "t1" }
+  ],
+
+  "stars": { "maxMoves": 5 },
+
+  "tutorial": null
+}
