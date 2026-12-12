@@ -1,0 +1,14 @@
+# Wooden box payload (docs/08 §3). Boxy payload => pre-rendered rotation
+# frames (lit) + a static shadow blob (docs/14 §3). Frame i is the body
+# rotated i * 360/N degrees clockwise on screen (physics angle convention).
+name: wood_box
+world: common
+category: payload
+atlas: common
+type: boxy
+payload_kind: woodBox
+source: art/payloads/wood_box.blend
+collection: wood_box
+depth: 0.8                      # metres along the view axis
+rotation_frames: 32
+layers: [lit, shadow]

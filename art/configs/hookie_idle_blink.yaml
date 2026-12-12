@@ -1,0 +1,13 @@
+# Hookie spike (docs/14 §4): a 12-frame idle + blink sprite-sheet proof.
+# Clip => one lit frame per scene frame. Packed into a spike atlas, not shipped.
+name: idle_blink
+world: common
+category: hookie
+atlas: hookie_spike
+atlas_dir: art/spikes/hookie_spike_atlas   # spike output, not shipped
+type: clip
+source: art/hookie/hookie_spike.blend
+collection: hookie_spike
+frame_range: [1, 11]
+fps: 24
+layers: [lit]

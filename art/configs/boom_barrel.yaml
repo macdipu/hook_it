@@ -1,0 +1,16 @@
+# Boom barrel payload (docs/08 §3). Boxy payload => pre-rendered rotation
+# frames (lit) + a static shadow blob (docs/14 §3). Frame i is the body
+# rotated i * 360/N degrees clockwise on screen (physics angle convention).
+name: boom_barrel
+world: common
+category: payload
+atlas: common
+type: boxy
+payload_kind: boomBarrel
+source: art/payloads/boom_barrel.blend
+collection: boom_barrel
+depth: 0.7                      # metres along the view axis
+rotation_frames: 32
+layers: [lit, shadow]
+# The fuse sticks out above the lid (projected metres).
+silhouette_extra: {top: 0.05}
