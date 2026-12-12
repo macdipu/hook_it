@@ -6,7 +6,7 @@
   "name": "Sandbox",
   "world": { "width": 10, "height": 17.78, "gravity": [0, 10] },
 
-  "launcher": { "position": [1.2, 16.4], "minAngle": -170, "maxAngle": -10 },
+  "launcher": { "position": [1.2, 9.4], "minAngle": -150, "maxAngle": 100 },
 
   "payloads": [
     { "id": "p1", "kind": "rubberBall", "position": [2.0, 12.4], "tags": ["ball"] },
@@ -32,7 +32,7 @@
     { "id": "wallL", "type": "box", "position": [0.15, 8.89], "size": [0.3, 17.78], "material": "stone" },
     { "id": "wallR", "type": "box", "position": [9.85, 8.89], "size": [0.3, 17.78], "material": "stone" },
     { "id": "shelf", "type": "box", "position": [4.8, 13.0], "size": [6.6, 0.4], "material": "wood" },
-    { "id": "ramp", "type": "poly", "points": [[0.3, 10.0], [1.6, 10.8], [0.3, 10.8]], "material": "metal" }
+    { "id": "ramp", "type": "poly", "points": [[0.3, 15.0], [1.4, 15.8], [0.3, 15.8]], "material": "metal" }
   ],
 
   "mechanisms": [
