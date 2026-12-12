@@ -147,6 +147,19 @@ Owns: `lib/game/input/**`, `lib/game/simulation_rules.dart`, `lib/game/hook_it_g
 - [ ] Sandbox: launcher can reach payloads/anchors (shelf blocks every shot today)
 
 ---
+## L: Physics fixes (lever, heavy reel, gates)
+**IN PROGRESS (agent-l, chowdhury, 2026-12-12)** · branch `wp/l-physics-fixes` · user approved re-recording solutions that break (2026-12-12)
+Owns: `lib/game/components/hook/**`, `lib/game/components/mechanisms/**`, `lib/game/simulation_rules.dart`, `lib/game/world_rules.dart`, `lib/core/constants/collision_categories.dart`, gameplay constants (values may change), `assets/solutions/**`, `assets/levels/w1/**` (only if a level must change), matching tests
+- [ ] Lever holds under a reeling rope
+- [ ] Heavy payloads drag only (taut rope)
+- [ ] Hook hits closed gates / platforms
+
+## DOC2: Docs for J and K
+**IN PROGRESS (agent-doc2, chowdhury, 2026-12-12)** · branch `wp/doc2`
+Owns: `docs/**` (not docs/04)
+- [ ] J and K requests
+
+---
 
 ## Requests (cross-lane changes for the integrator)
 Format: `- [ ] <WP>: <what> — <why>`
