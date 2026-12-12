@@ -122,9 +122,11 @@ abstract interface class AtlasProvider {
 /// Gives a game one common atlas, loaded once and kept for every level
 /// reset.
 ///
-/// Call [loadAtlasOnce] at the start of `onLoad`, before building the level.
-/// Loading runs alongside the build rather than blocking it, so the fixed
-/// tick simulation starts the same way with or without art.
+/// Either hand the game an atlas preloaded before it is mounted
+/// ([useAtlas], so sprites never pop in), or call [loadAtlasOnce] at the
+/// start of `onLoad`, before building the level. In the second case loading
+/// runs alongside the build rather than blocking it, so the fixed tick
+/// simulation starts the same way with or without art.
 mixin HasCommonAtlas on Game implements AtlasProvider {
   @override
   HookItAtlas? atlas;
@@ -136,23 +138,40 @@ mixin HasCommonAtlas on Game implements AtlasProvider {
   bool _done = false;
 
   /// Completes when the atlas has loaded or failed; `null` before
-  /// [loadAtlasOnce].
+  /// [loadAtlasOnce] or [useAtlas].
   Future<HookItAtlas?>? get atlasLoaded => _loading;
 
+  /// Uses [preloaded] (already loaded, or `null` when loading failed) as
+  /// the common atlas, so [loadAtlasOnce] does not load another one.
+  ///
+  /// Returns `false` and changes nothing when an atlas was already given or
+  /// is loading.
+  bool useAtlas(HookItAtlas? preloaded) {
+    if (_loading != null) return false;
+    atlas = preloaded;
+    _done = true;
+    _loading = Future.syncValue(preloaded);
+    return true;
+  }
+
   /// Starts loading the common atlas for a level of [worldSize] metres, at
-  /// the tier for the current canvas size; later calls return the same
-  /// future.
-  Future<HookItAtlas?> loadAtlasOnce(Vector2 worldSize, Images images) =>
-      _loading ??=
-          loadCommonAtlas(
-            images: images,
-            canvasSize: size,
-            worldSize: worldSize,
-          ).then((loaded) {
-            atlas = loaded;
-            _done = true;
-            return loaded;
-          });
+  /// the tier for the current canvas size (or at [tier] when given); later
+  /// calls, and calls after [useAtlas], return the same future.
+  Future<HookItAtlas?> loadAtlasOnce(
+    Vector2 worldSize,
+    Images images, {
+    ArtTier? tier,
+  }) => _loading ??=
+      loadCommonAtlas(
+        images: images,
+        canvasSize: size,
+        worldSize: worldSize,
+        tier: tier,
+      ).then((loaded) {
+        atlas = loaded;
+        _done = true;
+        return loaded;
+      });
 }
 
 /// Loads the common atlas at the tier that suits the current screen.
@@ -161,27 +180,30 @@ mixin HasCommonAtlas on Game implements AtlasProvider {
 /// of [canvasSize] logical pixels, so one metre is
 /// `min(canvas.x / world.x, canvas.y / world.y)` logical pixels; the tier
 /// comes from [ArtTier.select] with [devicePixelRatio] (by default the
-/// implicit view's). Returns `null` when loading fails.
+/// implicit view's), unless [tier] overrides it (the graphics-quality
+/// setting). Returns `null` when loading fails.
 Future<HookItAtlas?> loadCommonAtlas({
   required Images images,
   required Vector2 canvasSize,
   required Vector2 worldSize,
   double? devicePixelRatio,
+  ArtTier? tier,
   AssetTextReader? readText,
 }) {
   final logical = math.min(
     canvasSize.x / worldSize.x,
     canvasSize.y / worldSize.y,
   );
-  final tier = ArtTier.select(
+  final selected = ArtTier.select(
     devicePixelRatio:
         devicePixelRatio ??
         ui.PlatformDispatcher.instance.implicitView?.devicePixelRatio ??
         1,
     logicalPxPerMetre: logical,
+    override: tier,
   );
   return AtlasLoader(
     images: images,
     readText: readText,
-  ).tryLoad(kCommonAtlas, tier);
+  ).tryLoad(kCommonAtlas, selected);
 }

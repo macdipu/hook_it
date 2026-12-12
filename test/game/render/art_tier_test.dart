@@ -19,6 +19,27 @@ void main() {
       expect(pick(3, 108), ArtTier.high); // 1080 px wide phone = 324
     });
 
+    test('an override (graphics quality) wins over the density', () {
+      for (final tier in ArtTier.values) {
+        expect(
+          ArtTier.select(
+            devicePixelRatio: 3,
+            logicalPxPerMetre: 108,
+            override: tier,
+          ),
+          tier,
+        );
+      }
+      expect(
+        ArtTier.select(
+          devicePixelRatio: 1,
+          logicalPxPerMetre: 40,
+          override: ArtTier.high,
+        ),
+        ArtTier.high,
+      );
+    });
+
     test('falls back to low for bad input', () {
       expect(pick(0, 100), ArtTier.low);
       expect(pick(double.nan, 100), ArtTier.low);
