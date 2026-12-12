@@ -135,7 +135,8 @@ Format: `- [ ] <WP>: <what> — <why>`
 - [x] F: replace `placeholderGameControllerFactory` in `lib/main.dart`, delete `lib/app/placeholders/`
 - [ ] E: docs — no WorldMapBloc/LevelCompleteCubit (pure gating on ProgressState; route data); HUD reads bloc state, not `controller.hud`; hints free for now; interstitial policy/shop/language picker not wired
 - [ ] F: docs/03 §2.1/§4.1 real class names, reset = fresh world, async destroy, hint fallback; docs/05 §4 L010 replay in test/replay + `--require-solutions`; docs/10 §2 `replay()` API, fuzz under flutter test; docs/07 §3 fuzz jitters every command tick; launcher may sit high and aim down
-- [ ] Design: reeling persists across retarget-to-anchor (player holding reel winds payload up to anchor, w1_003) — hint in UI or rule change?
+- [x] Design: reeling stops on a successful retarget (anchor or new payload); a retarget miss keeps reeling. Decided 2026-12-12; replays unchanged
+- [ ] Design: aim line turns red when the shot would hit the held payload (rule kept: held payload blocks shots)
 - [ ] Design: payload held at min rope length blocks nearby shots (hook hits held payload = miss; w1_005 uses it)
 - [ ] Design: W1 1–5 fuzz 100 % — likely easy; playtest
 - [ ] E/F: hints still free — charge via `spendCoins` (100) after first free hint

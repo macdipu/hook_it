@@ -165,6 +165,9 @@ final class RopeStateMachine implements RopeRules {
     }
   }
 
+  /// Moves the rope to a new end. A successful retarget builds a new rope,
+  /// so reeling stops and the player must press reel again; a miss keeps
+  /// the old rope and its reeling.
   RopeTransition _retargetHit(HitInfo hit) {
     final held = _state.endB;
     switch (hit.kind) {
@@ -173,12 +176,7 @@ final class RopeStateMachine implements RopeRules {
         final anchor = _refOf(hit);
         if (anchor == _state.endA) return _retargetMiss();
         return _go(
-          RopeState(
-            phase: RopePhase.anchored,
-            endA: anchor,
-            endB: held,
-            reeling: _state.reeling,
-          ),
+          RopeState(phase: RopePhase.anchored, endA: anchor, endB: held),
           [
             const DespawnHook(),
             const DestroyJoint(),
@@ -189,12 +187,7 @@ final class RopeStateMachine implements RopeRules {
         final payload = _refOf(hit);
         if (payload == held) return _retargetMiss();
         return _go(
-          RopeState(
-            phase: RopePhase.tethered,
-            endA: launcher,
-            endB: payload,
-            reeling: _state.reeling,
-          ),
+          RopeState(phase: RopePhase.tethered, endA: launcher, endB: payload),
           [
             const DespawnHook(),
             const DestroyJoint(),

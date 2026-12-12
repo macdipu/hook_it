@@ -309,11 +309,11 @@ void main() {
         expect(m.onCommand(const FireCommand(3, 0.1)).isNone, isTrue);
       });
 
-      test('reeling can change and survives the retarget', () {
+      test('reeling can change while retargeting and stops on a hit', () {
         m.onCommand(const ReelStartCommand(3));
         expect(m.state.reeling, isTrue);
         m.onHookHit(hitA1);
-        expect(m.state, anchored.copyWith(reeling: true));
+        expect(m.state, anchored);
       });
 
       test('reeling survives a retarget miss', () {
@@ -324,13 +324,13 @@ void main() {
       });
     });
 
-    test('reeling started while tethered is kept by the retarget', () {
+    test('reeling started while tethered stops when a new payload is hooked', () {
       final m = tetheredMachine()
         ..onCommand(const ReelStartCommand(2))
         ..onCommand(fire2);
       expect(m.state.reeling, isTrue);
       m.onHookHit(hitP2);
-      expect(m.state, tethered.copyWith(endB: p2, reeling: true));
+      expect(m.state, tethered.copyWith(endB: p2));
     });
 
     group('anchored', () {
