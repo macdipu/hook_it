@@ -4,9 +4,13 @@ import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hook_it/app_state/coin_reward.dart';
 import 'package:hook_it/app_state/progress_cubit.dart';
+import 'package:hook_it/core/constants/economy_constants.dart';
 import 'package:hook_it/data/models/level_result.dart';
+import 'package:hook_it/data/services/ads_service.dart';
 import 'package:hook_it/data/services/analytics_service.dart';
 import 'package:hook_it/features/gameplay/bloc/gameplay_bloc.dart';
+import 'package:hook_it/game/render/art_tier.dart';
+import 'package:hook_it/game/render/game_presentation.dart';
 import 'package:hook_it/levels/model/level_definition.dart';
 import 'package:hook_it/simulation/game_events.dart';
 import 'package:hook_it/simulation/rope_state.dart';
@@ -23,7 +27,9 @@ void main() {
   late MockProgressCubit progress;
   late MockWalletCubit wallet;
   late MockAnalyticsService analytics;
+  late MockAdsService ads;
   late List<LevelDefinition> created;
+  late List<MockPresentableController> controllers;
   final now = DateTime.utc(2026, 12, 12);
 
   setUpAll(() {
@@ -38,7 +44,9 @@ void main() {
     progress = MockProgressCubit();
     wallet = MockWalletCubit();
     analytics = MockAnalyticsService();
+    ads = MockAdsService();
     created = [];
+    controllers = [];
 
     when(() => levels.load('w1_001')).thenAnswer((_) async => testLevel());
     when(() => controller.events).thenAnswer((_) => events.stream);
@@ -60,6 +68,7 @@ void main() {
     progress: progress,
     wallet: wallet,
     analytics: analytics,
+    ads: ads,
     now: () => now,
   );
 
@@ -131,6 +140,7 @@ void main() {
         progress: progress,
         wallet: wallet,
         analytics: analytics,
+        ads: ads,
       ),
       act: start,
       skip: 1,
@@ -340,6 +350,207 @@ void main() {
         ).called(1);
       },
     );
+
+    group('paid hints', () {
+      /// Starts the bloc and uses the free hint.
+      Future<void> startWithFreeHintUsed(GameplayBloc bloc) async {
+        await start(bloc);
+        bloc.add(const HintPressed());
+        await Future<void>.delayed(Duration.zero);
+      }
+
+      void verifyHintLogged(int index, String source) => verify(
+        () => analytics.log(AnalyticsEvents.hintUsed, {
+          'level_id': 'w1_001',
+          'hint_index': index,
+          'source': source,
+        }),
+      ).called(1);
+
+      blocTest<GameplayBloc, GameplayState>(
+        'the second hint spends coins when the balance allows',
+        setUp: () =>
+            when(() => wallet.spendCoins(kHintCoinPrice, kHintSpendReason))
+                .thenAnswer((_) async => true),
+        build: build,
+        act: (bloc) async {
+          await startWithFreeHintUsed(bloc);
+          bloc.add(const HintPressed());
+        },
+        skip: 3,
+        expect: () => [playing.copyWith(hintsUsed: 2)],
+        verify: (_) {
+          verify(controller.showHint).called(2);
+          verify(() => wallet.spendCoins(kHintCoinPrice, kHintSpendReason))
+              .called(1);
+          verifyHintLogged(1, 'free');
+          verifyHintLogged(2, 'coins');
+        },
+      );
+
+      blocTest<GameplayBloc, GameplayState>(
+        'the free hint never spends coins',
+        build: build,
+        act: (bloc) async {
+          await start(bloc);
+          bloc.add(const HintPressed());
+        },
+        verify: (_) => verifyNever(() => wallet.spendCoins(any(), any())),
+      );
+
+      blocTest<GameplayBloc, GameplayState>(
+        'too few coins asks for an ad instead of showing a hint',
+        setUp: () =>
+            when(() => wallet.spendCoins(any(), any()))
+                .thenAnswer((_) async => false),
+        build: build,
+        act: (bloc) async {
+          await startWithFreeHintUsed(bloc);
+          bloc.add(const HintPressed());
+          await Future<void>.delayed(Duration.zero);
+          // A second press while the prompt is open is ignored.
+          bloc.add(const HintPressed());
+        },
+        skip: 3,
+        expect: () => [
+          playing.copyWith(hintsUsed: 1, hintPrompt: HintPrompt.needCoinsOrAd),
+        ],
+        verify: (_) {
+          verify(controller.showHint).called(1);
+          verify(() => wallet.spendCoins(any(), any())).called(1);
+        },
+      );
+
+      blocTest<GameplayBloc, GameplayState>(
+        'a watched rewarded ad pays for the hint',
+        setUp: () {
+          when(() => wallet.spendCoins(any(), any()))
+              .thenAnswer((_) async => false);
+          when(() => ads.showRewarded(kHintAdPlacement))
+              .thenAnswer((_) async => AdResult.rewarded);
+        },
+        build: build,
+        act: (bloc) async {
+          await startWithFreeHintUsed(bloc);
+          bloc.add(const HintPressed());
+          await Future<void>.delayed(Duration.zero);
+          bloc.add(const HintAdRequested());
+        },
+        skip: 4,
+        expect: () => [
+          playing.copyWith(hintsUsed: 1),
+          playing.copyWith(hintsUsed: 2),
+        ],
+        verify: (_) {
+          verify(controller.showHint).called(2);
+          verify(() => ads.showRewarded(kHintAdPlacement)).called(1);
+          verifyHintLogged(2, 'ad');
+        },
+      );
+
+      blocTest<GameplayBloc, GameplayState>(
+        'an ad that is not shown gives no hint and says so',
+        setUp: () {
+          when(() => wallet.spendCoins(any(), any()))
+              .thenAnswer((_) async => false);
+          when(() => ads.showRewarded(any()))
+              .thenAnswer((_) async => AdResult.notShown);
+        },
+        build: build,
+        act: (bloc) async {
+          await startWithFreeHintUsed(bloc);
+          bloc.add(const HintPressed());
+          await Future<void>.delayed(Duration.zero);
+          bloc.add(const HintAdRequested());
+          await Future<void>.delayed(Duration.zero);
+          bloc.add(const HintPromptDismissed());
+        },
+        skip: 4,
+        expect: () => [
+          playing.copyWith(hintsUsed: 1, hintPrompt: HintPrompt.adUnavailable),
+          playing.copyWith(hintsUsed: 1),
+        ],
+        verify: (_) => verify(controller.showHint).called(1),
+      );
+
+      blocTest<GameplayBloc, GameplayState>(
+        'cancelling the prompt closes it without a hint or an ad',
+        setUp: () =>
+            when(() => wallet.spendCoins(any(), any()))
+                .thenAnswer((_) async => false),
+        build: build,
+        act: (bloc) async {
+          await startWithFreeHintUsed(bloc);
+          bloc.add(const HintPressed());
+          await Future<void>.delayed(Duration.zero);
+          bloc.add(const HintPromptDismissed());
+        },
+        skip: 4,
+        expect: () => [playing.copyWith(hintsUsed: 1)],
+        verify: (_) {
+          verify(controller.showHint).called(1);
+          verifyNever(() => ads.showRewarded(any()));
+        },
+      );
+
+      blocTest<GameplayBloc, GameplayState>(
+        'HintAdRequested without a prompt does nothing',
+        build: build,
+        act: (bloc) async {
+          await start(bloc);
+          bloc.add(const HintAdRequested());
+        },
+        skip: 2,
+        expect: () => <GameplayState>[],
+        verify: (_) => verifyNever(() => ads.showRewarded(any())),
+      );
+    });
+
+    group('PresentationChanged', () {
+      const presentation = GamePresentation(
+        artTier: ArtTier.low,
+        reduceMotion: true,
+      );
+
+      blocTest<GameplayBloc, GameplayState>(
+        'is applied to a controller that accepts it',
+        build: () => GameplayBloc(
+          levels: levels,
+          controllerFactory: (_) {
+            final presentable = MockPresentableController();
+            when(() => presentable.events).thenAnswer((_) => events.stream);
+            when(presentable.dispose).thenAnswer((_) => events.close());
+            controllers.add(presentable);
+            return presentable;
+          },
+          progress: progress,
+          wallet: wallet,
+          analytics: analytics,
+          ads: ads,
+        ),
+        act: (bloc) async {
+          await start(bloc);
+          bloc.add(const PresentationChanged(presentation));
+        },
+        skip: 2,
+        expect: () => <GameplayState>[],
+        verify: (_) =>
+            verify(() => controllers.single.applyPresentation(presentation))
+                .called(1),
+      );
+
+      blocTest<GameplayBloc, GameplayState>(
+        'is ignored by other controllers and before loading',
+        build: build,
+        act: (bloc) async {
+          bloc.add(const PresentationChanged(presentation));
+          await start(bloc);
+          bloc.add(const PresentationChanged(presentation));
+        },
+        skip: 2,
+        expect: () => <GameplayState>[],
+      );
+    });
 
     blocTest<GameplayBloc, GameplayState>(
       'PauseToggled pauses and resumes the controller',

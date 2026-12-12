@@ -99,5 +99,17 @@
   "languageEnglish": "English",
   "@languageEnglish": {"description": "The English language, in English."},
   "notFound": "Page not found.",
-  "@notFound": {"description": "Unknown route."}
+  "@notFound": {"description": "Unknown route."},
+  "hintPromptTitle": "Need another hint?",
+  "@hintPromptTitle": {"description": "Title of the dialog shown when a paid hint cannot be afforded."},
+  "hintPromptBody": "Extra hints cost {price} coins and you have {coins}. Watch a short ad for a free hint?",
+  "@hintPromptBody": {"description": "Body of the paid-hint dialog.", "placeholders": {"price": {"type": "int"}, "coins": {"type": "int"}}},
+  "hintWatchAd": "Watch ad",
+  "@hintWatchAd": {"description": "Button that plays a rewarded ad for a hint."},
+  "hintCancel": "Cancel",
+  "@hintCancel": {"description": "Button that closes the paid-hint dialog without a hint."},
+  "hintAdUnavailable": "No ad is available right now. Try again later.",
+  "@hintAdUnavailable": {"description": "Shown when the rewarded ad for a hint could not be shown."},
+  "hudHintPrice": "Hint ({price} coins)",
+  "@hudHintPrice": {"description": "HUD hint button tooltip when the next hint costs coins.", "placeholders": {"price": {"type": "int"}}}
 }

@@ -25,7 +25,8 @@ Future<void> main() async {
       progressRepository: PrefsProgressRepository(prefs),
       settingsRepository: PrefsSettingsRepository(prefs),
       levelRepository: levels,
-      controllerFactory: GameController.factory(levels: levels),
+      controllerFactory: (presentation) =>
+          GameController.factory(levels: levels, presentation: presentation),
       child: const HookItApp(),
     ),
   );

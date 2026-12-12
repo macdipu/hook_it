@@ -46,6 +46,16 @@ class WalletCubit extends Cubit<WalletState> {
     await earn(reward.replay, CoinSource.replay);
   }
 
+  /// Spends [amount] coins on [reason] (for example `hint`) in one write.
+  ///
+  /// Returns `false` without spending when the balance is too low.
+  Future<bool> spendCoins(int amount, String reason) async {
+    final progress = await _repository.spendCoins(amount, reason);
+    if (progress == null) return false;
+    emit(state.copyWith(coins: progress.coins));
+    return true;
+  }
+
   /// Spends [price] coins on cosmetic [itemId] and grants it in one write.
   ///
   /// Returns `false` without spending when the balance is too low or the

@@ -1,12 +1,19 @@
 import 'package:bloc_test/bloc_test.dart';
+import 'package:flame/game.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hook_it/app_state/coin_reward.dart';
 import 'package:hook_it/app_state/progress_cubit.dart';
+import 'package:hook_it/app_state/settings_cubit.dart';
+import 'package:hook_it/app_state/wallet_cubit.dart';
+import 'package:hook_it/data/models/settings.dart';
 import 'package:hook_it/features/gameplay/bloc/gameplay_bloc.dart';
 import 'package:hook_it/features/gameplay/view/gameplay_screen.dart';
 import 'package:hook_it/features/level_complete/models/level_complete_data.dart';
+import 'package:hook_it/game/render/art_tier.dart';
+import 'package:hook_it/game/render/game_presentation.dart';
+import 'package:hook_it/game/render/hook_it_atlas.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
 
@@ -35,6 +42,8 @@ void main() {
     WidgetTester tester,
     GameplayState state, {
     List<RouteBase> routes = const [],
+    SettingsCubit? settings,
+    WalletCubit? wallet,
   }) async {
     when(() => bloc.state).thenReturn(state);
     await tester.pumpRoutedApp(
@@ -49,6 +58,8 @@ void main() {
         ),
       ),
       routes: routes,
+      settings: settings,
+      wallet: wallet,
     );
   }
 
@@ -117,5 +128,118 @@ void main() {
       await tester.pumpAndSettle();
       verify(() => bloc.add(any(that: isA<ResetPressed>()))).called(1);
     });
+
+    group('hint prompt', () {
+      testWidgets('offers an ad when coins are short; Watch ad asks for it', (
+        tester,
+      ) async {
+        whenListen(
+          bloc,
+          Stream.value(playing.copyWith(hintPrompt: HintPrompt.needCoinsOrAd)),
+          initialState: playing,
+        );
+        await pump(
+          tester,
+          playing,
+          wallet: mockWallet(const WalletState(coins: 40)),
+        );
+        await tester.pumpAndSettle();
+        expect(find.byKey(const Key('hint_prompt')), findsOneWidget);
+        expect(find.textContaining('100 coins'), findsOneWidget);
+        expect(find.textContaining('you have 40'), findsOneWidget);
+
+        await tester.tap(find.byKey(const Key('hint_prompt_ad')));
+        await tester.pumpAndSettle();
+        expect(find.byKey(const Key('hint_prompt')), findsNothing);
+        verify(() => bloc.add(any(that: isA<HintAdRequested>()))).called(1);
+      });
+
+      testWidgets('Cancel dismisses the prompt', (tester) async {
+        whenListen(
+          bloc,
+          Stream.value(playing.copyWith(hintPrompt: HintPrompt.needCoinsOrAd)),
+          initialState: playing,
+        );
+        await pump(tester, playing);
+        await tester.pumpAndSettle();
+        await tester.tap(find.byKey(const Key('hint_prompt_cancel')));
+        await tester.pumpAndSettle();
+        verify(() => bloc.add(any(that: isA<HintPromptDismissed>()))).called(1);
+        verifyNever(() => bloc.add(any(that: isA<HintAdRequested>())));
+      });
+
+      testWidgets('an unavailable ad shows a message and dismisses', (
+        tester,
+      ) async {
+        whenListen(
+          bloc,
+          Stream.value(playing.copyWith(hintPrompt: HintPrompt.adUnavailable)),
+          initialState: playing,
+        );
+        await pump(tester, playing);
+        await tester.pump();
+        expect(find.byKey(const Key('hint_ad_unavailable')), findsOneWidget);
+        verify(() => bloc.add(any(that: isA<HintPromptDismissed>()))).called(1);
+      });
+    });
+
+    testWidgets('a settings change is sent to the game as a presentation', (
+      tester,
+    ) async {
+      final settings = MockSettingsCubit();
+      const changed = SettingsState(
+        settings: Settings(
+          reduceMotion: true,
+          graphicsQuality: GraphicsQuality.low,
+        ),
+      );
+      whenListen(
+        settings,
+        Stream.value(changed),
+        initialState: const SettingsState(),
+      );
+      await pump(tester, playing, settings: settings);
+      await tester.pump();
+      verify(
+        () => bloc.add(
+          any(
+            that: isA<PresentationChanged>().having(
+              (e) => e.presentation,
+              'presentation',
+              const GamePresentation(artTier: ArtTier.low, reduceMotion: true),
+            ),
+          ),
+        ),
+      ).called(1);
+    });
+
+    testWidgets('preloads the common atlas before mounting the game', (
+      tester,
+    ) async {
+      final game = _AtlasGame();
+      final controller = MockGameController();
+      when(() => controller.game).thenReturn(game);
+      when(() => controller.level).thenReturn(testLevel());
+      when(() => bloc.controller).thenReturn(controller);
+
+      await pump(tester, playing);
+      expect(game.atlasLoaded, isNull);
+      expect(find.byType(GameWidget<Game>), findsNothing);
+      expect(find.byType(CircularProgressIndicator), findsOneWidget);
+
+      // Asset reads and image decoding need real async time.
+      for (var i = 0; i < 50 && game.atlasLoaded == null; i++) {
+        await tester.runAsync(
+          () => Future<void>.delayed(const Duration(milliseconds: 20)),
+        );
+        await tester.pump();
+      }
+      expect(game.atlasLoaded, isNotNull);
+      expect(game.atlasPending, isFalse);
+      await tester.pump();
+      expect(find.byType(GameWidget<Game>), findsOneWidget);
+    });
   });
 }
+
+class _AtlasGame extends FlameGame with HasCommonAtlas;

@@ -1,3 +1,4 @@
+import 'package:hook_it/game/render/game_presentation.dart';
 import 'package:hook_it/simulation/game_events.dart';
 import 'package:meta/meta.dart';
 
@@ -45,6 +46,10 @@ final class ResetPressed extends GameplayEvent {
 }
 
 /// The player asked for a hint.
+///
+/// The first hint of the session is free (`kFreeHintsPerLevel`); later ones
+/// cost `kHintCoinPrice` coins, or a rewarded ad when the balance is too low
+/// (docs/09-economy-and-monetization.md §4).
 final class HintPressed extends GameplayEvent {
   /// Creates the event.
   const HintPressed();
@@ -54,4 +59,27 @@ final class HintPressed extends GameplayEvent {
 final class PauseToggled extends GameplayEvent {
   /// Creates the event.
   const PauseToggled();
+}
+
+/// The player chose to watch a rewarded ad for a hint they could not pay
+/// for (the prompt `GameplayState.hintPrompt` offered one).
+final class HintAdRequested extends GameplayEvent {
+  /// Creates the event.
+  const HintAdRequested();
+}
+
+/// The player closed the hint prompt (cancelled, or read the message).
+final class HintPromptDismissed extends GameplayEvent {
+  /// Creates the event.
+  const HintPromptDismissed();
+}
+
+/// The player's visual choices changed (settings or cosmetics); the game
+/// should draw with [presentation].
+final class PresentationChanged extends GameplayEvent {
+  /// Creates the event.
+  const PresentationChanged(this.presentation);
+
+  /// The new presentation.
+  final GamePresentation presentation;
 }

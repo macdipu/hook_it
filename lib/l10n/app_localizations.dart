@@ -395,6 +395,42 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Page not found.'**
   String get notFound;
+
+  /// Title of the dialog shown when a paid hint cannot be afforded.
+  ///
+  /// In en, this message translates to:
+  /// **'Need another hint?'**
+  String get hintPromptTitle;
+
+  /// Body of the paid-hint dialog.
+  ///
+  /// In en, this message translates to:
+  /// **'Extra hints cost {price} coins and you have {coins}. Watch a short ad for a free hint?'**
+  String hintPromptBody(int price, int coins);
+
+  /// Button that plays a rewarded ad for a hint.
+  ///
+  /// In en, this message translates to:
+  /// **'Watch ad'**
+  String get hintWatchAd;
+
+  /// Button that closes the paid-hint dialog without a hint.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get hintCancel;
+
+  /// Shown when the rewarded ad for a hint could not be shown.
+  ///
+  /// In en, this message translates to:
+  /// **'No ad is available right now. Try again later.'**
+  String get hintAdUnavailable;
+
+  /// HUD hint button tooltip when the next hint costs coins.
+  ///
+  /// In en, this message translates to:
+  /// **'Hint ({price} coins)'**
+  String hudHintPrice(int price);
 }
 
 class _AppLocalizationsDelegate

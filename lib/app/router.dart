@@ -69,6 +69,7 @@ GoRouter createRouter({
             progress: c.read(),
             wallet: c.read(),
             analytics: c.read(),
+            ads: c.read(),
           )..add(GameplayStarted(state.pathParameters['levelId']!)),
           child: const GameplayScreen(),
         ),

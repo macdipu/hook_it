@@ -7,10 +7,12 @@ import 'package:hook_it/app_state/progress_cubit.dart';
 import 'package:hook_it/app_state/wallet_cubit.dart';
 import 'package:hook_it/core/constants/economy_constants.dart';
 import 'package:hook_it/data/models/level_result.dart';
+import 'package:hook_it/data/services/ads_service.dart';
 import 'package:hook_it/data/services/analytics_service.dart';
 import 'package:hook_it/features/gameplay/bloc/gameplay_event.dart';
 import 'package:hook_it/features/gameplay/bloc/gameplay_state.dart';
 import 'package:hook_it/game/hook_it_game_controller.dart';
+import 'package:hook_it/game/render/game_presentation.dart';
 import 'package:hook_it/levels/level_repository.dart';
 import 'package:hook_it/simulation/game_events.dart';
 import 'package:hook_it/simulation/rope_state.dart';
@@ -25,6 +27,13 @@ export 'gameplay_state.dart';
 /// Owns the [HookItGameController]: UI intents go to the controller and
 /// the game reports back through its event stream. The bloc never touches
 /// physics.
+///
+/// **Hints** (docs/09-economy-and-monetization.md §4): the first
+/// [kFreeHintsPerLevel] hints of the session (this route, across resets) are
+/// free; later ones spend [kHintCoinPrice] coins through [WalletCubit]. When
+/// the balance is too low the state asks the player
+/// ([HintPrompt.needCoinsOrAd]); a watched rewarded ad then pays for the
+/// hint.
 class GameplayBloc extends Bloc<GameplayEvent, GameplayState> {
   /// Creates the bloc; [now] stamps results and is injectable for tests.
   GameplayBloc({
@@ -33,6 +42,7 @@ class GameplayBloc extends Bloc<GameplayEvent, GameplayState> {
     required this._progress,
     required this._wallet,
     required this._analytics,
+    required this._ads,
     DateTime Function()? now,
   }) : _now = now ?? DateTime.now,
        super(const GameplayState()) {
@@ -43,6 +53,9 @@ class GameplayBloc extends Bloc<GameplayEvent, GameplayState> {
     on<ResetPressed>(_onReset, transformer: droppable());
     on<HintPressed>(_onHint, transformer: droppable());
     on<PauseToggled>(_onPauseToggled);
+    on<HintAdRequested>(_onHintAd, transformer: droppable());
+    on<HintPromptDismissed>(_onHintPromptDismissed);
+    on<PresentationChanged>(_onPresentationChanged);
   }
 
   final LevelRepository _levels;
@@ -50,6 +63,7 @@ class GameplayBloc extends Bloc<GameplayEvent, GameplayState> {
   final ProgressCubit _progress;
   final WalletCubit _wallet;
   final AnalyticsService _analytics;
+  final AdsService _ads;
   final DateTime Function() _now;
 
   HookItGameController? _controller;
@@ -215,7 +229,49 @@ class GameplayBloc extends Bloc<GameplayEvent, GameplayState> {
 
   Future<void> _onHint(HintPressed event, Emitter<GameplayState> emit) async {
     final controller = _controller;
-    if (controller == null || state.status != GameplayStatus.playing) return;
+    if (controller == null ||
+        state.status != GameplayStatus.playing ||
+        state.hintPrompt != HintPrompt.none) {
+      return;
+    }
+    if (state.nextHintFree) {
+      await _giveHint(controller, emit, source: _HintSource.free);
+    } else if (await _wallet.spendCoins(kHintCoinPrice, kHintSpendReason)) {
+      await _giveHint(controller, emit, source: _HintSource.coins);
+    } else {
+      emit(state.copyWith(hintPrompt: HintPrompt.needCoinsOrAd));
+    }
+  }
+
+  Future<void> _onHintAd(
+    HintAdRequested event,
+    Emitter<GameplayState> emit,
+  ) async {
+    if (state.hintPrompt != HintPrompt.needCoinsOrAd) return;
+    final result = await _ads.showRewarded(kHintAdPlacement);
+    final controller = _controller;
+    if (result != AdResult.rewarded || controller == null) {
+      emit(state.copyWith(hintPrompt: HintPrompt.adUnavailable));
+      return;
+    }
+    emit(state.copyWith(hintPrompt: HintPrompt.none));
+    await _giveHint(controller, emit, source: _HintSource.ad);
+  }
+
+  void _onHintPromptDismissed(
+    HintPromptDismissed event,
+    Emitter<GameplayState> emit,
+  ) {
+    if (state.hintPrompt == HintPrompt.none) return;
+    emit(state.copyWith(hintPrompt: HintPrompt.none));
+  }
+
+  /// Shows the hint, counts it and logs where it came from.
+  Future<void> _giveHint(
+    HookItGameController controller,
+    Emitter<GameplayState> emit, {
+    required _HintSource source,
+  }) async {
     await controller.showHint();
     final hintIndex = state.hintsUsed + 1;
     emit(state.copyWith(hintsUsed: hintIndex));
@@ -223,11 +279,19 @@ class GameplayBloc extends Bloc<GameplayEvent, GameplayState> {
       _analytics.log(AnalyticsEvents.hintUsed, {
         'level_id': state.levelId,
         'hint_index': hintIndex,
-        // Paid hints need a coin-spend API (see the WP E report); until
-        // then every hint is free.
-        'source': hintIndex <= kFreeHintsPerLevel ? 'free' : 'free_extra',
+        'source': source.name,
       }),
     );
+  }
+
+  void _onPresentationChanged(
+    PresentationChanged event,
+    Emitter<GameplayState> emit,
+  ) {
+    // Only controllers that draw a real game take presentation changes.
+    if (_controller case final GamePresentationTarget target) {
+      target.applyPresentation(event.presentation);
+    }
   }
 
   void _onPauseToggled(PauseToggled event, Emitter<GameplayState> emit) {
@@ -255,3 +319,7 @@ class GameplayBloc extends Bloc<GameplayEvent, GameplayState> {
     return await super.close();
   }
 }
+
+/// Where a hint came from; the name is the analytics `source`
+/// (docs/12-analytics.md).
+enum _HintSource { free, coins, ad }

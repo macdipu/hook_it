@@ -1,6 +1,7 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
+import 'package:hook_it/app_state/cosmetics_cubit.dart';
 import 'package:hook_it/app_state/progress_cubit.dart';
 import 'package:hook_it/app_state/settings_cubit.dart';
 import 'package:hook_it/app_state/wallet_cubit.dart';
@@ -23,6 +24,12 @@ MockSettingsCubit mockSettings(SettingsState state) {
   return cubit;
 }
 
+MockCosmeticsCubit mockCosmetics(CosmeticsState state) {
+  final cubit = MockCosmeticsCubit();
+  when(() => cubit.state).thenReturn(state);
+  return cubit;
+}
+
 MockWalletCubit mockWallet(WalletState state) {
   final cubit = MockWalletCubit();
   when(() => cubit.state).thenReturn(state);
@@ -37,6 +44,7 @@ extension PumpApp on WidgetTester {
     ProgressCubit? progress,
     SettingsCubit? settings,
     WalletCubit? wallet,
+    CosmeticsCubit? cosmetics,
     List<RouteBase> routes = const [],
     double textScale = 1,
   }) async {
@@ -56,6 +64,9 @@ extension PumpApp on WidgetTester {
           ),
           BlocProvider<SettingsCubit>.value(
             value: settings ?? mockSettings(const SettingsState()),
+          ),
+          BlocProvider<CosmeticsCubit>.value(
+            value: cosmetics ?? mockCosmetics(const CosmeticsState()),
           ),
           BlocProvider<WalletCubit>.value(
             value: wallet ?? mockWallet(const WalletState()),

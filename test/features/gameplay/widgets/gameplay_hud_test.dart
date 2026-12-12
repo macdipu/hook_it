@@ -100,6 +100,23 @@ void main() {
       verify(() => bloc.add(any(that: isA<ResetPressed>()))).called(1);
     });
 
+    testWidgets('the hint tooltip shows the price once the free hint is used', (
+      tester,
+    ) async {
+      String? tooltip() => tester
+          .widget<IconButton>(
+            find.descendant(
+              of: find.byKey(const Key('hud_hint')),
+              matching: find.byType(IconButton),
+            ),
+          )
+          .tooltip;
+      await pumpHud(tester, playing);
+      expect(tooltip(), 'Hint');
+      await pumpHud(tester, playing.copyWith(hintsUsed: 1));
+      expect(tooltip(), 'Hint (100 coins)');
+    });
+
     testWidgets('left-hand mode moves the reel button to the left', (
       tester,
     ) async {
