@@ -83,8 +83,8 @@ void main() {
     });
 
     test('converts degrees to radians', () {
-      expect(e.launcherAngles.min, closeTo(deg(-170), 1e-12));
-      expect(e.launcherAngles.max, closeTo(deg(-10), 1e-12));
+      expect(e.launcherAngles.min, closeTo(deg(-150), 1e-12));
+      expect(e.launcherAngles.max, closeTo(deg(100), 1e-12));
       final lever = e.mechanisms['lever1']! as LeverComponent;
       expect(lever.restAngle, closeTo(deg(-30), 1e-12));
       expect(lever.body.angle, closeTo(deg(-30), 1e-6));

@@ -16,7 +16,9 @@ typedef AimListener = void Function(double? angleRad, {required bool clamped});
 /// - Drag aims from the launcher pivot toward the finger.
 /// - Lifting the finger after moving at least [kTapMaxMovePx] fires:
 ///   `FireCommand(currentTick + 1, angle)`.
-/// - Lifting within [kAimCancelRadius] metres of the launcher cancels.
+/// - Lifting within [kAimCancelRadius] metres of the launcher cancels, and
+///   so does a cancelled drag (the system took the pointer).
+/// - Only the first finger aims; one drag fires at most once.
 /// - A tap (moved under [kTapMaxMovePx] logical pixels and held under
 ///   [kTapMaxDurationMs]) while attached releases:
 ///   `ReleaseCommand(currentTick + 1)`.
@@ -70,7 +72,11 @@ class InputRouter extends PositionComponent
 
   final Duration Function() _elapsed;
 
-  bool _aiming = false;
+  /// The pointer of the drag that is aiming, or `null` when none is.
+  ///
+  /// Only this drag moves the aim and only its lift fires, so one gesture
+  /// enqueues at most one `FireCommand`, whatever other fingers do.
+  int? _aimPointer;
   Vector2 _dragStartCanvas = Vector2.zero();
   Vector2 _fingerCanvas = Vector2.zero();
   double _dragMovedPx = 0;
@@ -81,7 +87,7 @@ class InputRouter extends PositionComponent
   Duration _tapStartTime = Duration.zero;
 
   /// Whether a drag is aiming right now.
-  bool get isAiming => _aiming;
+  bool get isAiming => _aimPointer != null;
 
   static bool _always() => true;
 
@@ -93,8 +99,8 @@ class InputRouter extends PositionComponent
   @override
   void onDragStart(DragStartEvent event) {
     super.onDragStart(event);
-    if (!canAim()) return;
-    _aiming = true;
+    if (_aimPointer != null || !canAim()) return;
+    _aimPointer = event.pointerId;
     _dragStartCanvas = event.canvasPosition.clone();
     _fingerCanvas = event.canvasPosition.clone();
     _dragMovedPx = 0;
@@ -104,7 +110,7 @@ class InputRouter extends PositionComponent
   @override
   void onDragUpdate(DragUpdateEvent event) {
     super.onDragUpdate(event);
-    if (!_aiming) return;
+    if (event.pointerId != _aimPointer) return;
     // Track the finger by summing deltas: on Flame 1.38 the update event's
     // start/end positions are offset by one delta from the real finger.
     _fingerCanvas.add(event.canvasDelta);
@@ -116,8 +122,8 @@ class InputRouter extends PositionComponent
   @override
   void onDragEnd(DragEndEvent event) {
     super.onDragEnd(event);
-    if (!_aiming) return;
-    _aiming = false;
+    if (event.pointerId != _aimPointer) return;
+    _aimPointer = null;
     onAim?.call(null, clamped: false);
     final angle = _angle;
     // A press that barely moved is a tap (handled by onTapUp) or a held
@@ -129,10 +135,12 @@ class InputRouter extends PositionComponent
 
   @override
   void onDragCancel(DragCancelEvent event) {
+    // A cancelled drag never fires. Forget the aim first: the mixin's
+    // onDragCancel forwards to onDragEnd, which would otherwise fire.
+    final aiming = event.pointerId == _aimPointer;
+    if (aiming) _aimPointer = null;
     super.onDragCancel(event);
-    if (!_aiming) return;
-    _aiming = false;
-    onAim?.call(null, clamped: false);
+    if (aiming) onAim?.call(null, clamped: false);
   }
 
   @override

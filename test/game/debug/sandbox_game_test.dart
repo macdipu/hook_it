@@ -54,7 +54,8 @@ void main() {
       'the hook flies through the composed rules and counts a move',
       setUp: (game, _) => game.ready(),
       verify: (game, _) async {
-        // Straight up from the launcher: the ramp blocks the shot.
+        // Straight up from the launcher: nothing is in the way, so the hook
+        // flies out of range (12 m in 24 ticks) and misses.
         game.rules.enqueue(FireCommand(1, quantiseAngle(-math.pi / 2)));
         game.world
           ..stepOneTick()
