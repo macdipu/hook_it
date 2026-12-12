@@ -43,8 +43,8 @@ const String kSfxSnap = 'snap';
 /// * **Hook despawn.** Every hook hit despawns the hook projectile
 ///   ([DespawnHook]) before any joint effect.
 /// * **Reeling** can change in `tethered`, `anchored`, `mechanism` and
-///   `retargeting`, survives a retarget, and resets to `false` when the rope
-///   is released or cut.
+///   `retargeting`, survives a retarget miss, and resets to `false` when the
+///   rope retargets successfully, is released or is cut.
 final class RopeStateMachine implements RopeRules {
   /// Creates the machine in [RopeState.idle], with ropes starting at
   /// [launcher].

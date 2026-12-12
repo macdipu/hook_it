@@ -121,7 +121,7 @@ Owns: `lib/game/render/**`, render code in `lib/game/components/payloads/**`, `l
 - [ ] Aim line red when the shot would hit the held payload
 
 ## DOC: Docs pass
-**IN PROGRESS (agent-doc, chowdhury, 2026-12-12)** · branch `wp/doc-pass`
+**DONE (2026-12-12)** · merged · docs 02–14, ADR-0017 findings, tool/README
 Owns: `docs/**`, `tool/README.md`
 - [ ] Every unticked docs request below, plus the reel-stops-on-retarget rule
 
@@ -130,32 +130,32 @@ Owns: `docs/**`, `tool/README.md`
 ## Requests (cross-lane changes for the integrator)
 Format: `- [ ] <WP>: <what> — <why>`
 - [x] B: add `assets/levels/`, `assets/levels/w1/`, `assets/solutions/w1/` to pubspec assets — level loading
-- [ ] B: docs/05 §4 — add L000 (file format/shape/id mismatch); spell out L003 extras (accepts refs, tag deliveries), L004 reference points only (edges inside), L006 winding = positive shoelace Σ(xᵢyᵢ₊₁−xᵢ₊₁yᵢ) in y-down
+- [x] B: docs/05 §4 — add L000 (file format/shape/id mismatch); spell out L003 extras (accepts refs, tag deliveries), L004 reference points only (edges inside), L006 winding = positive shoelace Σ(xᵢyᵢ₊₁−xᵢ₊₁yᵢ) in y-down
 - [x] F: wire L009/L010 via `LevelValidator(extraChecks: …)` (codes `missingSolution`/`solutionFails` exist)
 - [ ] B: consider `args` + `path` dev deps so tool/validate_levels.dart can drop hand-rolled arg parsing
-- [ ] A: docs/03 §1.4 table — despawn on every hook hit; fire from anchored/mechanism → retargeting; fire/cut while retargeting; reel survives retarget, resets on release/cut
-- [ ] A: docs/03 §1.3/§1.5 — `CommandLog` (commands array) vs `Solution` (whole file); real `WinEvaluator(requirements, {requiredPayloads, payloadTags, settleTicks, settleSpeed})` signature
-- [ ] A: docs/05 §6 — `expect.result` may be `failed` (negative tests)
-- [ ] C: ADR-0017 note — ray queries need non-zero masks both ways (use `kCategoryQueryOnly` as mask for raycast-only shapes); rays hit sensors; destroying a body frees its joints (check `joint.isValid`); joint has no force limit, so heavy-payload "drag only" is soft — evaluate `maxMotorForce` reel
-- [ ] C: docs/03 §2.4 payload magnet measured from surface (±assist-radius side rays), tie order distance → solid → id; docs/06 press must move ≥ `kTapMaxMovePx` to fire
+- [x] A: docs/03 §1.4 table — despawn on every hook hit; fire from anchored/mechanism → retargeting; fire/cut while retargeting; reel survives retarget, resets on release/cut
+- [x] A: docs/03 §1.3/§1.5 — `CommandLog` (commands array) vs `Solution` (whole file); real `WinEvaluator(requirements, {requiredPayloads, payloadTags, settleTicks, settleSpeed})` signature
+- [x] A: docs/05 §6 — `expect.result` may be `failed` (negative tests)
+- [x] C: ADR-0017 note — ray queries need non-zero masks both ways (use `kCategoryQueryOnly` as mask for raycast-only shapes); rays hit sensors; destroying a body frees its joints (check `joint.isValid`); joint has no force limit, so heavy-payload "drag only" is soft — evaluate `maxMotorForce` reel
+- [x] C: docs/03 §2.4 payload magnet measured from surface (±assist-radius side rays), tie order distance → solid → id; docs/06 press must move ≥ `kTapMaxMovePx` to fire
 - [x] F: swap `DebugRopeRules` for A's `RopeStateMachine`; reuse `RopeEffectRunner`, `tickReel()` in preStep, `findCutter()` in postStep
 - [x] E: add `flutter_localizations`, `intl`, `bloc_concurrency` — localisation, purchase droppable()
-- [ ] D: docs/04+05 — lever (arm origin = handle tip, hold motor, trigger tolerance), movement (constant speed, period = cycle, phase = fraction, no `once`), barrel trigger mass×approachSpeed, button release reverses links, target accepts + centre-in-rect, chain = 2-sided segments, electric onTicks default period/2, launcher id `launcher`, out-of-bounds destroys
+- [x] D: docs/04+05 — lever (arm origin = handle tip, hold motor, trigger tolerance), movement (constant speed, period = cycle, phase = fraction, no `once`), barrel trigger mass×approachSpeed, button release reverses links, target accepts + centre-in-rect, chain = 2-sided segments, electric onTicks default period/2, launcher id `launcher`, out-of-bounds destroys
 - [ ] D: World 3 — real pulley (Box2D v3 has none) and conveyor start/stop (needs forge2d tangent-speed setter or shape rebuild); ice melts in fire (post-MVP)
 - [x] F: compose `WorldRules` before rope rules; feed `lastReport` to `WinEvaluator`; `entities.bodyOf` for `RopeEffectRunner`; camera from level world size
 - [x] E: contract — add `Future<PlayerProgress?> spendCoins(int amount, String reason)` to `ProgressRepository` (paid hints, docs/09 §4)
 - [ ] E/F: cosmetics + settings reach the game — widen `HookItGameControllerFactory` or capture in F's factory closure
 - [x] F: replace `placeholderGameControllerFactory` in `lib/main.dart`, delete `lib/app/placeholders/`
 - [ ] E: docs — no WorldMapBloc/LevelCompleteCubit (pure gating on ProgressState; route data); HUD reads bloc state, not `controller.hud`; hints free for now; interstitial policy/shop/language picker not wired
-- [ ] F: docs/03 §2.1/§4.1 real class names, reset = fresh world, async destroy, hint fallback; docs/05 §4 L010 replay in test/replay + `--require-solutions`; docs/10 §2 `replay()` API, fuzz under flutter test; docs/07 §3 fuzz jitters every command tick; launcher may sit high and aim down
+- [x] F: docs/03 §2.1/§4.1 real class names, reset = fresh world, async destroy, hint fallback; docs/05 §4 L010 replay in test/replay + `--require-solutions`; docs/10 §2 `replay()` API, fuzz under flutter test; docs/07 §3 fuzz jitters every command tick; launcher may sit high and aim down
 - [x] Design: reeling stops on a successful retarget (anchor or new payload); a retarget miss keeps reeling. Decided 2026-12-12; replays unchanged
-- [ ] Design: aim line turns red when the shot would hit the held payload (rule kept: held payload blocks shots)
+- [x] Design: aim line turns red when the shot would hit the held payload (rule kept: held payload blocks shots)
 - [ ] Design: payload held at min rope length blocks nearby shots (hook hits held payload = miss; w1_005 uses it)
 - [ ] Design: W1 1–5 fuzz 100 % — likely easy; playtest
 - [ ] E/F: hints still free — charge via `spendCoins` (100) after first free hint
 - [x] G: pubspec — `assets/images/common/{high,standard,low}/`
-- [ ] G: docs/14 — tier layout `assets/images/<atlas>/<tier>/<atlas>.atlas.{png,json}`, `hook_it_atlas/1` JSON, shading layer = hardLight over albedo, rotation frames i·360/32° clockwise, 2 px padding + bleed, YAML-subset configs, `-- --config <name>` CLI
-- [ ] G: tool/README.md — add build_master_scene.py, build_models.py, build_all.sh; link tool/art/README.md
+- [x] G: docs/14 — tier layout `assets/images/<atlas>/<tier>/<atlas>.atlas.{png,json}`, `hook_it_atlas/1` JSON, shading layer = hardLight over albedo, rotation frames i·360/32° clockwise, 2 px padding + bleed, YAML-subset configs, `-- --config <name>` CLI
+- [x] G: tool/README.md — add build_master_scene.py, build_models.py, build_all.sh; link tool/art/README.md
 - [ ] G: CI — run `validate_assets.py --skip-renders` on art changes (needs Blender in CI or a numpy-only path)
 - [ ] G: 1-day Rive part-rig spike with low-tier frame-time measurement (docs/14 §4)
 - [ ] Runtime: game still draws placeholder shapes — load atlases (tier by device), payload sprites with rotation frames + shadow/shading layers
