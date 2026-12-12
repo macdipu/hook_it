@@ -132,7 +132,7 @@ Owns: `assets/levels/w1/w1_006..010.json`, `assets/solutions/w1/w1_006..010.solu
 - [ ] 5 levels per docs/07 W1 plan, validated, solutions recorded, fuzz 80–95 % (harder than 1–5)
 
 ## J: Game wiring and economy
-**REVIEW (`wp/j-wiring`)**
+**DONE (2026-12-12)** · merged `2de1601` · paid hints (first free, then 100 coins or ad), GamePresentation (tier, reduce motion, left-handed, loadout), atlas preload, quality → tier
 Owns: `lib/features/**`, `lib/app/**`, `lib/app_state/**`, `lib/main.dart`, `lib/game/game_controller.dart`, `lib/game/hook_it_game.dart` (atlas/cosmetic/settings hooks), `lib/game/render/**` (tier override), matching tests
 - [x] Paid hints via `spendCoins` (first hint per level free)
 - [x] Cosmetics + settings reach the game
