@@ -255,4 +255,4 @@ Angles in solution files are in **radians**, quantised to 0.001. They're recorde
 | expect.moves | Moves the solution uses; must be ≤ `stars.maxMoves` |
 | commands[] | `{ "t": int ≥ 0, "type": "fire" \| "release" \| "reelStart" \| "reelStop", "angle": rad }`; `angle` only for `fire`. Ticks must not decrease |
 
-`Solution` in `lib/simulation/command_log.dart` reads and writes the whole file; `CommandLog` reads and writes only the `commands` array (03-low-level-design.md §1.3). Hand-edited angles are re-quantised on load, so `-1.134` replays exactly like the recorded value. Commands the rope rules ignore (for example a release while idle) are not counted as moves.
+`Solution` in `lib/simulation/command_log.dart` reads and writes the whole file; `CommandLog` reads and writes only the `commands` array (03-low-level-design.md §1.3). Hand-edited angles are re-quantised on load, so `-1.134` replays exactly like the recorded value. Commands the rope rules ignore (for example a fire while the hook is still flying) change nothing and are not counted as moves.
