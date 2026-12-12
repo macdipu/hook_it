@@ -1,12 +1,74 @@
+import 'dart:async';
+
 import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
 import 'package:hook_it/app/app.dart';
+import 'package:hook_it/app/app_scope.dart';
+import 'package:hook_it/app/placeholders/placeholder_game_controller_factory.dart';
+import 'package:hook_it/app/placeholders/placeholder_level_repository.dart';
+import 'package:hook_it/data/repositories/prefs_progress_repository.dart';
+import 'package:hook_it/data/repositories/prefs_settings_repository.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+Future<void> _pumpApp(WidgetTester tester) async {
+  SharedPreferences.setMockInitialValues({});
+  final prefs = await SharedPreferences.getInstance();
+  await tester.pumpWidget(
+    AppScope(
+      progressRepository: PrefsProgressRepository(prefs),
+      settingsRepository: PrefsSettingsRepository(prefs),
+      levelRepository: const PlaceholderLevelRepository(),
+      controllerFactory: placeholderGameControllerFactory,
+      child: const HookItApp(),
+    ),
+  );
+  await tester.pumpAndSettle();
+}
 
 void main() {
   testWidgets('boots to the Home screen', (tester) async {
-    await tester.pumpWidget(const HookItApp());
-    await tester.pumpAndSettle();
+    await _pumpApp(tester);
     expect(find.byKey(const Key('home_title')), findsOneWidget);
     expect(find.text('Hook It'), findsOneWidget);
+    expect(find.byKey(const Key('home_coins')), findsOneWidget);
+  });
+
+  testWidgets('Play opens the world map; the first world is open', (
+    tester,
+  ) async {
+    await _pumpApp(tester);
+    await tester.tap(find.byKey(const Key('home_play')));
+    await tester.pumpAndSettle();
+    expect(find.text('Worlds'), findsOneWidget);
+    expect(find.text('Workshop'), findsOneWidget);
+    expect(find.text('20 ★ to unlock'), findsOneWidget);
+  });
+
+  testWidgets('Settings opens from Home', (tester) async {
+    await _pumpApp(tester);
+    await tester.tap(find.byKey(const Key('home_settings')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('settings_left_handed')), findsOneWidget);
+  });
+
+  testWidgets('Shop shows a coming-soon message', (tester) async {
+    await _pumpApp(tester);
+    await tester.tap(find.byKey(const Key('home_shop')));
+    await tester.pump();
+    expect(find.text('The shop opens soon.'), findsOneWidget);
+  });
+
+  testWidgets('a level without a controller shows a friendly error', (
+    tester,
+  ) async {
+    await _pumpApp(tester);
+    final context = tester.element(find.byKey(const Key('home_title')));
+    unawaited(GoRouterHelper(context).push('/play/w1_001'));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('gameplay_error')), findsOneWidget);
+    await tester.tap(find.text('Back'));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('home_title')), findsOneWidget);
   });
 }
