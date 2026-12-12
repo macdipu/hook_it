@@ -51,7 +51,7 @@ Frozen contract files: `lib/simulation/{entity_ref,commands,rope_state,win_statu
 Notes: angles in `lib/levels/model` are **degrees** as in the file (the factory converts); `ContactHit` carries approach speed (Box2D v3 has no impulse in hit events); `RopeRules`/`WinRules` are the interfaces A implements.
 
 ## A: Simulation core (pure Dart)
-**IN PROGRESS (agent-a, chowdhury, 2026-12-12)** · branch `wp/a-simulation`
+**DONE (2026-12-12)** · merged `8f8acb1` · 132 simulation tests, >95 % line coverage
 Owns: `lib/simulation/{rope_state_machine,win_evaluator,command_log,command_queue}.dart`, `test/simulation/**`
 - [ ] `RopeStateMachine`: every row of docs/03 §1.4 table; pure transitions returning `RopeTransition`
 - [ ] `WinEvaluator`: settle ticks/speed, all deliveries at once, reset on leave, out-of-bounds and destroyed → Failed
@@ -117,6 +117,9 @@ Owns: `art/**`, `tool/art/**`
 ## Requests (cross-lane changes for the integrator)
 Format: `- [ ] <WP>: <what> — <why>`
 - [ ] B: add `assets/levels/`, `assets/levels/w1/`, `assets/solutions/w1/` to pubspec assets — level loading
+- [ ] A: docs/03 §1.4 table — despawn on every hook hit; fire from anchored/mechanism → retargeting; fire/cut while retargeting; reel survives retarget, resets on release/cut
+- [ ] A: docs/03 §1.3/§1.5 — `CommandLog` (commands array) vs `Solution` (whole file); real `WinEvaluator(requirements, {requiredPayloads, payloadTags, settleTicks, settleSpeed})` signature
+- [ ] A: docs/05 §6 — `expect.result` may be `failed` (negative tests)
 - [ ] E: add `flutter_localizations`, `intl`, `bloc_concurrency` — localisation, purchase droppable()
 
 ## History
