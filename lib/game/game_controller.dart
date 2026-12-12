@@ -1,0 +1,98 @@
+import 'dart:async';
+import 'dart:math' as math;
+
+import 'package:hook_it/game/hook_it_game.dart';
+import 'package:hook_it/game/hook_it_game_controller.dart';
+import 'package:hook_it/levels/level_repository.dart';
+import 'package:hook_it/levels/model/level_definition.dart';
+import 'package:hook_it/simulation/command_log.dart';
+import 'package:hook_it/simulation/commands.dart';
+import 'package:hook_it/simulation/game_events.dart';
+
+/// The [HookItGameController] that runs a real [HookItGame]
+/// (docs/03-low-level-design.md §4.1, ADR-0014).
+///
+/// UI intents become commands stamped for the next tick; the game's events
+/// are forwarded on [events] in tick order.
+///
+/// **Hints** use the MVP fallback of docs/03 §5.2: [showHint] loads the
+/// level's recorded solution through [levels] and shows the aim line at the
+/// angle of the solution's next fire command (the one after the moves made
+/// in this attempt, or the last one). No ghost simulation runs, and the
+/// player's game is not touched. Without a repository or a solution file,
+/// [showHint] does nothing.
+class GameController implements HookItGameController {
+  /// Creates a controller and its game for [level].
+  GameController(this.level, {this.levels}) {
+    _game = HookItGame(level: level, onEvent: _forward);
+  }
+
+  /// Returns a [HookItGameControllerFactory] whose controllers read hints
+  /// from [levels].
+  static HookItGameControllerFactory factory({LevelRepository? levels}) =>
+      (level) => GameController(level, levels: levels);
+
+  @override
+  final LevelDefinition level;
+
+  /// Where hint solutions come from; `null` disables hints.
+  final LevelRepository? levels;
+
+  late final HookItGame _game;
+  final StreamController<GameEvent> _events = StreamController.broadcast();
+  Future<Solution?>? _solution;
+
+  @override
+  HookItGame get game => _game;
+
+  @override
+  Stream<GameEvent> get events => _events.stream;
+
+  void _forward(GameEvent event) {
+    if (!_events.isClosed) _events.add(event);
+  }
+
+  @override
+  void reel({required bool on}) {
+    final tick = _game.tick + 1;
+    _game.enqueue(on ? ReelStartCommand(tick) : ReelStopCommand(tick));
+  }
+
+  @override
+  Future<void> reset() => _game.resetLevel();
+
+  @override
+  void pause() => _game.pauseEngine();
+
+  @override
+  void resume() => _game.resumeEngine();
+
+  @override
+  Future<void> showHint() async {
+    final solution = await (_solution ??= _loadSolution());
+    if (solution == null || _game.isDestroyed) return;
+    final fires = solution.commands.whereType<FireCommand>().toList();
+    if (fires.isEmpty) return;
+    final next = math.min(
+      _game.isBuilt ? _game.rules.moves : 0,
+      fires.length - 1,
+    );
+    _game.showAimHint(fires[next].angleRad);
+  }
+
+  Future<Solution?> _loadSolution() async {
+    final json = await levels?.loadSolution(level.id);
+    if (json == null) return null;
+    try {
+      return Solution.fromJson(json);
+    } on FormatException {
+      return null;
+    }
+  }
+
+  @override
+  Future<void> dispose() async {
+    await _game.destroy();
+    await _events.close();
+  }
+}
