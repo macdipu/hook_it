@@ -1,0 +1,12 @@
+# Balloon payload (docs/08 §3). Round payload => layered sprite.
+name: balloon
+world: common
+category: payload
+atlas: common
+type: round
+payload_kind: balloon
+source: art/payloads/balloon.blend
+collection: balloon
+layers: [albedo, shading, shadow]
+# Knot and string hang below the circle collider (projected metres).
+silhouette_extra: {bottom: 0.27}

@@ -1,0 +1,11 @@
+# Iron ball payload (docs/08 §3). Round payload => layered sprite:
+# albedo rotates with the body; shading and shadow do not (ADR-0015 §3).
+name: iron_ball
+world: common
+category: payload
+atlas: common
+type: round
+payload_kind: ironBall        # sizes come from kPayloadSpecs
+source: art/payloads/iron_ball.blend
+collection: iron_ball
+layers: [albedo, shading, shadow]

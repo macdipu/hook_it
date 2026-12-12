@@ -1,0 +1,11 @@
+# Rubber ball payload (docs/08 §3). Round payload => layered sprite:
+# albedo rotates with the body; shading and shadow do not (ADR-0015 §3).
+name: rubber_ball
+world: common
+category: payload
+atlas: common
+type: round
+payload_kind: rubberBall        # sizes come from kPayloadSpecs
+source: art/payloads/rubber_ball.blend
+collection: rubber_ball
+layers: [albedo, shading, shadow]

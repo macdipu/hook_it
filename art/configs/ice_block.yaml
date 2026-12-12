@@ -1,0 +1,14 @@
+# Ice block payload (W4) (docs/08 §3). Boxy payload => pre-rendered rotation
+# frames (lit) + a static shadow blob (docs/14 §3). Frame i is the body
+# rotated i * 360/N degrees clockwise on screen (physics angle convention).
+name: ice_block
+world: common
+category: payload
+atlas: common
+type: boxy
+payload_kind: iceBlock
+source: art/payloads/ice_block.blend
+collection: ice_block
+depth: 0.8                      # metres along the view axis
+rotation_frames: 32
+layers: [lit, shadow]
