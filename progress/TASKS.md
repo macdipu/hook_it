@@ -155,7 +155,7 @@ Owns: `lib/game/components/hook/**`, `lib/game/components/mechanisms/**`, `lib/g
 - [ ] Hook hits closed gates / platforms
 
 ## DOC2: Docs for J and K
-**IN PROGRESS (agent-doc2, chowdhury, 2026-12-12)** · branch `wp/doc2`
+**DONE (2026-12-12)** · merged · docs 03/06/07/08/09/10/14/15/16
 Owns: `docs/**` (not docs/04)
 - [ ] J and K requests
 
@@ -180,7 +180,7 @@ Format: `- [ ] <WP>: <what> — <why>`
 - [x] E: contract — add `Future<PlayerProgress?> spendCoins(int amount, String reason)` to `ProgressRepository` (paid hints, docs/09 §4)
 - [x] E/F: cosmetics + settings reach the game — captured in the factory closure (J; contract unchanged)
 - [x] F: replace `placeholderGameControllerFactory` in `lib/main.dart`, delete `lib/app/placeholders/`
-- [ ] E: docs — no WorldMapBloc/LevelCompleteCubit (pure gating on ProgressState; route data); HUD reads bloc state, not `controller.hud`; hints free for now; interstitial policy/shop/language picker not wired
+- [x] E: docs — no WorldMapBloc/LevelCompleteCubit (pure gating on ProgressState; route data); HUD reads bloc state, not `controller.hud`; hints free for now; interstitial policy/shop/language picker not wired
 - [x] F: docs/03 §2.1/§4.1 real class names, reset = fresh world, async destroy, hint fallback; docs/05 §4 L010 replay in test/replay + `--require-solutions`; docs/10 §2 `replay()` API, fuzz under flutter test; docs/07 §3 fuzz jitters every command tick; launcher may sit high and aim down
 - [x] Design: reeling stops on a successful retarget (anchor or new payload); a retarget miss keeps reeling. Decided 2026-12-12; replays unchanged
 - [x] Design: aim line turns red when the shot would hit the held payload (rule kept: held payload blocks shots)
@@ -192,12 +192,12 @@ Format: `- [ ] <WP>: <what> — <why>`
 - [x] G: tool/README.md — add build_master_scene.py, build_models.py, build_all.sh; link tool/art/README.md
 - [ ] G: CI — run `validate_assets.py --skip-renders` on art changes (needs Blender in CI or a numpy-only path)
 - [ ] G: 1-day Rive part-rig spike with low-tier frame-time measurement (docs/14 §4)
-- [ ] J: docs/09 §4 "As built" — first hint per session (route, across resets) free, then 100 coins via `WalletCubit.spendCoins(…, 'hint')`; too few coins → dialog: rewarded ad (`extra_hint`) or cancel; no ad → message; analytics `source` free/coins/ad. No confirm before spending (HUD tooltip shows the price)
-- [ ] J: docs/14 §5 runtime — `Settings.graphicsQuality` overrides `ArtTier.select` (auto = density); `GameplayScreen` preloads the common atlas and hands it over with `HasCommonAtlas.useAtlas`; `loadAtlasOnce` is the sandbox fallback; a tier change mid-level applies from the next level
-- [ ] J: docs/03 §4 / docs/16 §2 — `GamePresentation` (lib/game/render) is the game-side view of settings + loadout (lib/game may not import lib/data); `AppScope.controllerFactory` is now a builder `(presentation) => factory`; changes go UI → `PresentationChanged` → `GameplayBloc` → `GamePresentationTarget.applyPresentation`
-- [ ] J: docs/06 §3 / docs/08 — reduce motion reaches the game but nothing in-game uses it yet (no shake/hit-stop/flash exists); new effects must check `game.presentation.reduceMotion`. Cosmetic loadout also reaches the game but no skin art exists yet
+- [x] J: docs/09 §4 "As built" — first hint per session (route, across resets) free, then 100 coins via `WalletCubit.spendCoins(…, 'hint')`; too few coins → dialog: rewarded ad (`extra_hint`) or cancel; no ad → message; analytics `source` free/coins/ad. No confirm before spending (HUD tooltip shows the price)
+- [x] J: docs/14 §5 runtime — `Settings.graphicsQuality` overrides `ArtTier.select` (auto = density); `GameplayScreen` preloads the common atlas and hands it over with `HasCommonAtlas.useAtlas`; `loadAtlasOnce` is the sandbox fallback; a tier change mid-level applies from the next level
+- [x] J: docs/03 §4 / docs/16 §2 — `GamePresentation` (lib/game/render) is the game-side view of settings + loadout (lib/game may not import lib/data); `AppScope.controllerFactory` is now a builder `(presentation) => factory`; changes go UI → `PresentationChanged` → `GameplayBloc` → `GamePresentationTarget.applyPresentation`
+- [x] J: docs/06 §3 / docs/08 — reduce motion reaches the game but nothing in-game uses it yet (no shake/hit-stop/flash exists); new effects must check `game.presentation.reduceMotion`. Cosmetic loadout also reaches the game but no skin art exists yet
 - [x] Runtime: game still draws placeholder shapes — load atlases (tier by device), payload sprites with rotation frames + shadow/shading layers
-- [ ] H: preload the common atlas on the level screen (features) so payloads don’t pop in; then let game/sandbox tests await `game.atlasLoaded`
+- [x] H: preload the common atlas on the level screen (features) so payloads don’t pop in; then let game/sandbox tests await `game.atlasLoaded`
 - [ ] H: tier from RAM + Settings → Graphics quality override (docs/14 §5)
 - [ ] Physics: lever joint limit fails under a reeling rope (arm overshoots, spins loose after ~25 ticks) — stop reel when the lever fires or cap reel on handles
 - [ ] Physics: `kMaxReelableMass` ineffective when taut (`max(L-0.067, dist-0.2)` = L-0.067) — heavy payloads lift
@@ -206,6 +206,9 @@ Format: `- [ ] <WP>: <what> — <why>`
 - [ ] Physics: restitution mixes by max — rubber bounces on everything, settles slowly
 - [ ] Physics: reeling to min length orbits the payload round the launcher
 - [ ] Levels: w1_010 reuses w1_006 top half
+- [x] CI: checkout with `lfs: true` (atlas tests need real PNGs)
+- [ ] UX: Settings screen has no Graphics quality control (`SettingsCubit.setGraphicsQuality` exists)
+- [ ] Docs: update docs/07 §9 engine quirks after WP L merges
 
 ## History
 - **M1 (DONE 2026-12-12):** `LevelWorld` fixed tick + `TickRules`; Box2D v3 rope spike → ADR-0017; payload specs; sandbox at `/debug/sandbox`.
