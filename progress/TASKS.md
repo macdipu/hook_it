@@ -1,28 +1,123 @@
-# Task board (template)
+# Task board — Hook It
 
-Status words: TODO, IN PROGRESS (machine, date), BLOCKED (reason), DONE (date).
+Status words: TODO, READY (dependencies met, claimable), IN PROGRESS (agent, machine, date), BLOCKED (reason), REVIEW (branch), DONE (date).
+How agents claim, branch and hand off: **AGENTS.md → "Working in parallel"**. Milestones: docs/11-roadmap.md.
 
-## T0: Template base
-**DONE (2026-12-04)**
-- [x] Flutter + Flame app with placeholder tokens (new_game / New Game / NewGame / newGame)
-- [x] Harness: CLAUDE.md, AGENTS.md, progress/, scripts/, ADR-0001 (bloc + flame_bloc)
-- [x] Pure Dart engine package packages/game_engine with tests
-- [x] flutter-flame-games skill in .agents/skills (linked from .claude/skills)
-- [x] scripts/create_game.sh: copy, rename, fresh progress, checks, first commit
+## Dependency graph
 
-## T1: Shared pieces to add (port from Tint Tangle when needed)
-**TODO**
-- [ ] Service interfaces + fakes: AdsService (test ids), AnalyticsService, persistence (BlobStore)
-- [ ] Asset generator skeleton in tool/ (writePng art kit), golden test setup
-- [ ] Release basics: signing config from key.properties, R8 keep rules (Room/WorkManager), privacy policy site/ + Pages workflow
+```
+DONE: M0 setup · M1 LevelWorld + sandbox + rope spike (ADR-0017)
 
-## M0: Hook It project setup (docs/11-roadmap.md)
-**IN PROGRESS (2026-12-12)**
-- [x] Template renamed: package `hook_it`, app id `com.chowdhuryelab.hookit`, label "Hook It", portrait
-- [x] Template demo (Score, tap game) and `packages/game_engine` removed; rules live in `lib/simulation/`
-- [x] Dependencies added; `flame`, `flame_forge2d`, `forge2d`, `flame_bloc` pinned exactly
-- [x] App shell: `main.dart` boot, `MaterialApp.router` + go_router, theme, `AppBlocObserver`, Home screen
-- [x] Constants (`lib/core/constants/`), `TickClock`, `calculateStars` with tests
-- [x] `tool/check_imports.dart` + `.github/workflows/ci.yml`
-- [x] `git init` + Git LFS tracking (`.gitattributes`), first commit
-- [ ] Master Blender scene (art track)
+            ┌──────────────┐
+            │ C0 Contracts │  (one agent, serial, small; gates everything below)
+            └──────┬───────┘
+   ┌───────────┬───┴───────┬────────────┬─────────────┐
+   ▼           ▼           ▼            ▼             ▼
+ A Sim core  B Levels   C Hook/rope   E App shell   G Art pipeline (independent, can start now)
+   │           │           │            │
+   │           ▼           │            │
+   │       D Factory +     │            │
+   │       components      │            │
+   └─────┬─────┴───────────┘            │
+         ▼                              │
+   F Game integration + replay CI ◄─────┘ (E's GameplayBloc wires to F's controller)
+```
+
+Parallel lanes after C0: **A, B, C, E, G** at once; **D** after B's models; **F** last (integrator).
+
+## Shared files (single owner, everyone else asks)
+
+| Path | Owner | Others |
+|---|---|---|
+| `pubspec.yaml`, `pubspec.lock` | Integrator (F) | Add the package you need under **Requests** below; don't edit |
+| `lib/app/router.dart`, `lib/main.dart` | E | — |
+| `lib/core/constants/*.dart` | Any WP may **add** constants in its own block; **changing a value** needs a replay run and the integrator |
+| `docs/`, ADRs, `AGENTS.md`/`CLAUDE.md` | Integrator | Propose changes under **Requests**; new ADR text may ship in the WP branch |
+| Contract files from C0 (listed there) | Frozen after C0 | Change only via **Requests** + integrator |
+| `progress/TASKS.md` | Everyone, **own WP section + Requests only**, tiny commits on `main` |
+
+---
+
+## C0: Contracts (types and interfaces only)
+**READY** · branch `wp/c0-contracts` · gates A–F
+Goal: freeze the types every lane codes against, with stub implementations that compile. No behaviour.
+Owns:
+- `lib/simulation/`: `entity_ref.dart` (EntityId, EntityKind, EntityRef), `commands.dart` (sealed GameCommand: Aim/Fire/Release/ReelStart/ReelStop, `quantiseAngle`), `game_events.dart` (sealed GameEvent per docs/03 §4.1, FailReason), `rope_state.dart` (RopePhase, RopeState, RopeEffect, RopeTransition, HitInfo/HitKind, CutReason), `win_status.dart` (WinStatus sealed, DeliveryRequirement), `contact_log.dart` (ContactEvent value types + ContactLog API)
+- `lib/levels/model/` freezed `LevelDefinition` + all entity defs + `LevelManifest` (docs/05 §1–3), generated files committed
+- `lib/levels/level_repository.dart` (interface), `lib/data/repositories/{progress,settings}_repository.dart` (interfaces), `lib/data/models/` freezed `LevelResult`, `PlayerProgress`, `Settings`
+- `lib/game/hook_it_game_controller.dart`: public API of the bridge (docs/03 §4.1) as an abstract class
+- `pubspec.yaml`: nothing new expected (freezed/json already in)
+Done when: `bash scripts/check.sh` green; every type has a doc comment; one round-trip JSON test per freezed model.
+
+## A: Simulation core (pure Dart)
+**TODO (needs C0)** · branch `wp/a-simulation`
+Owns: `lib/simulation/{rope_state_machine,win_evaluator,command_log,command_queue}.dart`, `test/simulation/**`
+- [ ] `RopeStateMachine`: every row of docs/03 §1.4 table; pure transitions returning `RopeTransition`
+- [ ] `WinEvaluator`: settle ticks/speed, all deliveries at once, reset on leave, out-of-bounds and destroyed → Failed
+- [ ] `CommandLog` (+ solution JSON, docs/05 §6) and `CommandQueue` (drain by tick, always `tick + 1`)
+- [ ] docs/10 §3 unit checklist items for these; coverage ≥ 85 %
+Done when: check green; no Flutter/Flame/Forge2D imports (`tool/check_imports.dart`).
+
+## B: Level pipeline
+**TODO (needs C0)** · branch `wp/b-levels`
+Owns: `lib/levels/{level_parser,level_validator,asset_level_repository}.dart`, `tool/validate_levels.dart`, `assets/levels/manifest.json`, `assets/levels/sandbox.json`, `test/levels/**`
+- [ ] Parser with `schemaVersion` migration hook; degrees → radians
+- [ ] Validator L001–L008, L011, L012 (L009/L010 come with F); one failing fixture per rule
+- [ ] Asset repository: manifest first, lazy level files
+- [ ] `tool/validate_levels.dart` (CLI, exit code) and enable it in `.github/workflows/ci.yml`
+Requests: add `assets/levels/` paths to `pubspec.yaml` (integrator).
+
+## C: Hook and rope runtime
+**TODO (needs C0; A's state machine can be stubbed)** · branch `wp/c-hook-rope`
+Owns: `lib/game/components/{hook,launcher,anchors}/**`, `lib/game/input/**`, `test/game/components/{hook,launcher,anchors}/**`, `test/game/input/**`
+- [ ] `RopeController` on `ropeJointDef`/`setRopeMaxLength` (ADR-0017): attach, reel (mass limit), detach, rope-cut raycast
+- [ ] `HookProjectile` sweep raycast, anchor/payload assist radii (ADR-0013); aim preview uses the same function
+- [ ] `RopeRenderer` Verlet (visual only, may use frame dt) replacing the sandbox's `_RopeLine`
+- [ ] `LauncherComponent`, `AnchorComponent`, `InputRouter` (drag aim, lift fire, tap release, cancel radius)
+- [ ] Add hook + launcher to the sandbox to tune feel (sandbox file: coordinate with D)
+Done when: check green; `test/spikes/adr_0008_rope_test.dart` deleted (its cases live in RopeController tests).
+
+## D: Level factory and world components
+**TODO (needs B's models from C0)** · branch `wp/d-factory`
+Owns: `lib/levels/level_factory.dart`, `lib/game/components/{payloads,targets,hazards,mechanisms,collectibles,solids,zones}/**`, `lib/game/debug/**`, matching tests
+- [ ] `LevelFactory.build(def, world)` in level-file order; collision filters per docs/04 §4; `userData = EntityRef`
+- [ ] Targets (sensor), gears, spikes/saw/fire, lever + gate (links), water/wind zones, boom barrel (post-step blast)
+- [ ] Sandbox loads `assets/levels/sandbox.json` (from B) instead of hard-coded entities; constant sliders
+- [ ] Movers are functions of tick (docs/04 §3)
+
+## E: App shell and state
+**TODO (needs C0)** · branch `wp/e-app-shell`
+Owns: `lib/app/**`, `lib/main.dart`, `lib/app_state/**`, `lib/features/**`, `lib/data/repositories/prefs_*`, `lib/data/services/**`, `test/app/**`, `test/app_state/**`, `test/features/**`, `test/data/**`
+- [ ] Prefs repositories (one JSON blob each, `schemaVersion`, corrupt-backup, ADR-0010)
+- [ ] Cubits: App, Settings, Progress, Wallet, Cosmetics (ADR-0014) with bloc_test
+- [ ] Screens + routes: Home, World Map, Level Select, Settings, Level Complete sheet (docs/03 §4.2, docs/06)
+- [ ] `GameplayBloc` + HUD against the C0 controller interface, tested with a mocktail fake controller
+- [ ] ARB localisation setup (docs/02 §5)
+Requests: `flutter_localizations`, `intl`, `bloc_concurrency` (integrator).
+
+## F: Game integration and replay (integrator lane)
+**TODO (needs A, B, C, D; E for wiring)** · branch `wp/f-integration`
+Owns: `lib/game/hook_it_game.dart`, `lib/game/simulation_rules.dart` (TickRules impl), concrete `HookItGameController`, `lib/game/replay/**`, `test/replay/**`, `tool/fuzz_solution.dart`, `assets/solutions/**`, shared files above
+- [ ] `HookItGame` + `SimulationRules` (commands → rope SM → effects; postStep: ContactLog → hazards → gears → barrels → targets → win)
+- [ ] Reset by rebuilding from the definition; destroy native world on teardown
+- [ ] Headless replay harness (`stepOneTick`), `test/replay/all_levels_test.dart`, validator L009/L010
+- [ ] 5 playable W1 levels with briefs + solutions (M3 exit); fuzz tool ≥ 80 %
+- [ ] Merge and re-verify each lane; keep docs and ADR index current
+
+## G: Art pipeline (independent)
+**READY** · branch `wp/g-art` · no Dart dependencies
+Owns: `art/**`, `tool/art/**`
+- [ ] Master Blender scene per docs/14 §2 (Git LFS is set up)
+- [ ] `render_sprites.py`, `pack_atlases.py`, `validate_assets.py` (headless)
+- [ ] 5 layered payload renders; Rive vs sprite-sheet spike for Hookie (docs/14 §4)
+
+---
+
+## Requests (cross-lane changes for the integrator)
+Format: `- [ ] <WP>: <what> — <why>`
+- [ ] B: add `assets/levels/`, `assets/levels/w1/`, `assets/solutions/w1/` to pubspec assets — level loading
+- [ ] E: add `flutter_localizations`, `intl`, `bloc_concurrency` — localisation, purchase droppable()
+
+## History
+- **M1 (DONE 2026-12-12):** `LevelWorld` fixed tick + `TickRules`; Box2D v3 rope spike → ADR-0017; payload specs; sandbox at `/debug/sandbox`.
+- **M0 (DONE 2026-12-12):** template → Hook It (rename, deps pinned, app shell, constants, TickClock, stars, import check, CI, git + LFS). Open: master Blender scene → G.

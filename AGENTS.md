@@ -52,6 +52,15 @@ Installed from `flutter/skills` and `dart-lang/skills` into `.claude/skills/` (C
 | `tool/` CLI scripts | `dart-build-cli-app` |
 | Native / FFI | `dart-setup-ffi-assets`, `dart-use-ffigen` |
 
+## Working in parallel
+Several agents may work at once. `progress/TASKS.md` is the board: work packages (WPs), the paths each one owns, dependencies and the shared-file owners.
+1. **Claim:** pick a WP marked READY. On `main`, set it to `IN PROGRESS (<agent>, <machine>, <date>)` and commit only that line.
+2. **Isolate:** work in your own git worktree on branch `wp/<id>-<slug>` (Claude Code: `EnterWorktree`, or `git worktree add ../hook_it-<id> -b wp/<id>-<slug>`).
+3. **Stay in your lane:** edit only the paths your WP owns. Contract files from C0 are frozen. Need a change elsewhere (a package, a shared file, a contract)? Add a line under **Requests** in TASKS.md and stub around it; don't edit it.
+4. **Code against contracts, not branches:** depend on C0 types and interfaces; fake what isn't merged yet (mocktail).
+5. **Hand off:** rebase on `main`, run `bash scripts/check.sh` until green, tick your checklist, set the WP to `REVIEW (<branch>)`, and run `bash scripts/session.sh end "<summary>" "<next>"`.
+6. **Integrate:** only the integrator (WP F, or the user) merges to `main`, one branch at a time, re-running the checks after each merge, then marks the WP DONE and the next ones READY.
+
 ## Conventions
 - Dart 3, null safety, sealed classes for commands, events and states.
 - flutter_bloc (Cubit for simple state, Bloc for event flows), flame_bloc, go_router, freezed + json_serializable, feature-first folders (`bloc/ view/ widgets/`).

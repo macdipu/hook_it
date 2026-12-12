@@ -20,10 +20,10 @@ case "${1:-}" in
     fi
     echo
     echo "== In progress / blocked =="
-    grep -nE '^\*\*(IN PROGRESS|BLOCKED)' progress/TASKS.md || echo "(none)"
+    grep -nE '^\*\*(IN PROGRESS|BLOCKED|REVIEW)' -B1 progress/TASKS.md || echo "(none)"
     echo
-    echo "== Next TODO milestone =="
-    grep -nE '^\*\*TODO' -B1 progress/TASKS.md | head -2 || true
+    echo "== Claimable (READY) =="
+    grep -nE '^\*\*READY' -B1 progress/TASKS.md | grep '## ' || echo "(none)"
     echo
     echo "== Last 2 session log entries =="
     awk '/^### /{n++} {buf[n]=buf[n] $0 "\n"} END{for(i=(n>1?n-1:1);i<=n;i++) printf "%s", buf[i]}' progress/SESSION_LOG.md
