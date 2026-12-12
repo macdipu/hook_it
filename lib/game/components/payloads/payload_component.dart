@@ -1,29 +1,65 @@
 import 'package:flame_forge2d/flame_forge2d.dart';
+import 'package:hook_it/core/constants/collision_categories.dart';
 import 'package:hook_it/core/constants/payload_specs.dart';
+import 'package:hook_it/core/constants/world_constants.dart';
+import 'package:hook_it/game/prebuilt_body.dart';
+import 'package:hook_it/simulation/entity_ref.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// A deliverable object (docs/03-low-level-design.md §2.3, §2.7).
 ///
+/// A dynamic body with one shape in [kCategoryPayload], its material from
+/// [kPayloadSpecs]. The shape reports contact, hit and sensor events, so
+/// targets, gears, hazards, zones, springs and barrels can see it.
+///
 /// Renders its collider as a placeholder until the layered 3D-look sprites
 /// arrive (ADR-0015).
-class PayloadComponent extends BodyComponent {
+class PayloadComponent extends LevelBodyComponent {
+  /// Creates payload [id] of [kind] at [position] (metres), rotated by
+  /// [initialAngle] radians and moving at [initialVelocity] m/s.
   PayloadComponent({
     required this.id,
     required this.kind,
     required Vector2 position,
     this.initialAngle = 0,
+    Vector2? initialVelocity,
+    this.tags = const {},
+    this.isRequired = true,
   }) : spec = kPayloadSpecs[kind]!,
        _initialPosition = position.clone(),
+       _initialVelocity = initialVelocity?.clone() ?? Vector2.zero(),
        super(paint: Paint()..color = _colors[kind]!);
 
-  final String id;
+  /// The entity id from the level file.
+  final EntityId id;
+
+  /// The payload kind.
   final PayloadKind kind;
+
+  /// The material and gameplay flags of [kind].
   final PayloadSpec spec;
 
   /// Initial angle in radians.
   final double initialAngle;
 
+  /// The tags deliveries can match on.
+  final Set<String> tags;
+
+  /// Whether losing this payload fails the level.
+  final bool isRequired;
+
   final Vector2 _initialPosition;
+  final Vector2 _initialVelocity;
+
+  /// The reference stored as the body and shape `userData`.
+  EntityRef get ref => EntityRef(EntityKind.payload, id);
+
+  /// How strongly water lifts this payload, as a multiple of its weight.
+  double get buoyancy => spec.floats
+      ? kBuoyancyFloating
+      : spec.metallic
+      ? kBuoyancyMetallic
+      : kBuoyancyDefault;
 
   static const Map<PayloadKind, Color> _colors = {
     PayloadKind.rubberBall: Color(0xFFE04848),
@@ -35,15 +71,17 @@ class PayloadComponent extends BodyComponent {
   };
 
   @override
-  Body createBody() {
+  Body buildBody() {
     final body = world.createBody(
       BodyDef(
         type: BodyType.dynamic,
         position: _initialPosition,
         rotation: Rot.fromAngle(initialAngle),
+        linearVelocity: _initialVelocity,
         gravityScale: spec.gravityScale,
         linearDamping: spec.linearDamping,
         isBullet: spec.bullet,
+        userData: ref,
       ),
     );
     final geometry = switch (spec.shape) {
@@ -58,6 +96,11 @@ class PayloadComponent extends BodyComponent {
           friction: spec.friction,
           restitution: spec.restitution,
         ),
+        filter: Filter(categoryBits: kCategoryPayload, maskBits: kMaskPayload),
+        userData: ref,
+        enableSensorEvents: true,
+        enableContactEvents: true,
+        enableHitEvents: true,
       ),
     );
     return body;
