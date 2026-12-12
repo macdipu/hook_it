@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "id": "w1_008",
+  "worldId": "w1",
+  "index": 8,
+  "name": "Spiky Floor",
+  "world": { "width": 10, "height": 17.78, "gravity": [0, 10] },
+
+  "launcher": { "position": [1.4, 2.0], "minAngle": -30, "maxAngle": 120 },
+
+  "payloads": [
+    { "id": "p1", "kind": "woodBox", "position": [1.6, 11.6] }
+  ],
+
+  "anchors": [
+    { "id": "a1", "position": [4.2, 3.0] }
+  ],
+
+  "targets": [
+    { "id": "t1", "kind": "pad", "position": [8.9, 9.2], "size": [1.6, 1.2], "accepts": ["p1"] }
+  ],
+
+  "solids": [
+    { "id": "floor", "type": "box", "position": [5, 17.5], "size": [10, 0.6], "material": "wood" },
+    { "id": "wallL", "type": "box", "position": [0.15, 8.89], "size": [0.3, 17.78], "material": "wood" },
+    { "id": "wallR", "type": "box", "position": [9.85, 8.89], "size": [0.3, 17.78], "material": "wood" },
+    { "id": "shelf", "type": "box", "position": [1.5, 12.2], "size": [2.4, 0.4], "material": "wood" },
+    { "id": "pillar", "type": "box", "position": [4.2, 14.4], "size": [1.0, 5.6], "material": "stone" },
+    { "id": "ledge", "type": "box", "position": [8.9, 10.0], "size": [1.6, 0.4], "material": "wood" }
+  ],
+
+  "mechanisms": [],
+  "hazards": [
+    { "id": "h1", "kind": "spikes", "position": [5.0, 16.9], "size": [9.4, 0.6], "angle": 0 },
+    { "id": "h2", "kind": "spikes", "position": [4.2, 11.4], "size": [1.0, 0.4], "angle": 0 },
+    { "id": "h3", "kind": "spikes", "position": [9.5, 6.95], "size": [0.4, 2.9], "angle": 0 }
+  ],
+  "zones": [],
+  "gears": [
+    { "id": "g1", "position": [4.2, 8.4] }
+  ],
+
+  "deliveries": [
+    { "payloadId": "p1", "targetId": "t1" }
+  ],
+
+  "stars": { "maxMoves": 2 },
+
+  "tutorial": null
+}

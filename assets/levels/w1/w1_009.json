@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "id": "w1_009",
+  "worldId": "w1",
+  "index": 9,
+  "name": "Sorting Day",
+  "world": { "width": 10, "height": 17.78, "gravity": [0, 10] },
+
+  "launcher": { "position": [5.0, 2.0], "minAngle": -15, "maxAngle": 195 },
+
+  "payloads": [
+    { "id": "p1", "kind": "ironBall", "position": [9.1, 6.0], "tags": ["iron"] },
+    { "id": "p2", "kind": "woodBox", "position": [6.5, 9.6], "tags": ["crate"] }
+  ],
+
+  "anchors": [],
+
+  "targets": [
+    { "id": "t1", "kind": "basket", "position": [1.65, 16.4], "size": [2.5, 1.6], "accepts": ["tag:iron"] },
+    { "id": "t2", "kind": "basket", "position": [5.0, 16.4], "size": [1.9, 1.6], "accepts": ["tag:crate"] }
+  ],
+
+  "solids": [
+    { "id": "floor", "type": "box", "position": [5, 17.5], "size": [10, 0.6], "material": "wood" },
+    { "id": "wallL", "type": "box", "position": [0.15, 8.89], "size": [0.3, 17.78], "material": "wood" },
+    { "id": "wallR", "type": "box", "position": [9.85, 8.89], "size": [0.3, 17.78], "material": "wood" },
+    { "id": "ceiling", "type": "box", "position": [5, 0.5], "size": [10, 1.0], "material": "wood" },
+    { "id": "boxShelf", "type": "box", "position": [6.6, 10.2], "size": [1.2, 0.4], "material": "wood" },
+    { "id": "ironLedge", "type": "box", "position": [9.15, 6.6], "size": [1.1, 0.4], "material": "metal" },
+    { "id": "binWall", "type": "box", "position": [3.05, 16.1], "size": [0.3, 2.2], "material": "metal" },
+    { "id": "basketL", "type": "box", "position": [3.9, 16.1], "size": [0.3, 2.2], "material": "wood" },
+    { "id": "basketR", "type": "box", "position": [6.1, 16.1], "size": [0.3, 2.2], "material": "wood" }
+  ],
+
+  "mechanisms": [],
+  "hazards": [],
+  "zones": [],
+  "gears": [
+    { "id": "g1", "position": [1.9, 5.5] }
+  ],
+
+  "deliveries": [
+    { "tag": "iron", "targetId": "t1" },
+    { "tag": "crate", "targetId": "t2" }
+  ],
+
+  "stars": { "maxMoves": 2 },
+
+  "tutorial": null
+}
