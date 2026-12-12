@@ -44,17 +44,26 @@ All constants live in `lib/core/constants/physics_constants.dart` and `gameplay_
 |---|---|---|
 | SOLID | 0x0001 | PAYLOAD, MECHANISM |
 | PAYLOAD | 0x0002 | SOLID, PAYLOAD, MECHANISM, HAZARD, TARGET(sensor), COLLECTIBLE(sensor), ZONE(sensor) |
-| ANCHOR | 0x0004 | — (raycast only) |
-| HANDLE | 0x0008 | — (raycast only) |
+| ANCHOR | 0x0004 | — (raycast only; mask = QUERY_ONLY) |
+| HANDLE | 0x0008 | — (raycast only; mask = QUERY_ONLY) |
 | TARGET | 0x0010 | PAYLOAD (sensor) |
-| HAZARD | 0x0020 | PAYLOAD |
-| HAZARD_CUTTER | 0x0040 | — (rope raycast only) |
+| HAZARD (spikes, saw body) | 0x0020 | PAYLOAD (sensor) |
+| HAZARD_CUTTER (saw, electric) | 0x0040 | — (rope raycast only; mask = QUERY_ONLY) |
 | COLLECTIBLE | 0x0080 | PAYLOAD (sensor) |
-| MECHANISM | 0x0100 | SOLID, PAYLOAD, MECHANISM |
-| ZONE (water, wind, fire) | 0x0200 | PAYLOAD (sensor) |
+| MECHANISM | 0x0100 | SOLID, PAYLOAD, MECHANISM (button plates: PAYLOAD, sensor) |
+| ZONE (water, wind, low gravity, fire) | 0x0200 | PAYLOAD (sensor) |
+| QUERY_ONLY | 0x8000 | no shape carries it; used only as a mask |
 
-Hook raycast mask: `PAYLOAD | ANCHOR | HANDLE | SOLID` (solid blocks the shot).
-Rope-cut raycast mask: `HAZARD_CUTTER`.
+Values live in `lib/core/constants/collision_categories.dart`.
+
+Hook raycast mask (`kHookRayMask`): `PAYLOAD | ANCHOR | HANDLE | SOLID` (solid blocks the shot; the held payload is hookable too, so it blocks retargeting shots, 03-low-level-design.md §1.4).
+Rope-cut raycast mask (`kRopeCutRayMask`): `HAZARD_CUTTER`.
+
+**Query filter rule (Box2D v3).** A query finds a shape only when `shape.categoryBits & query.maskBits` **and** `shape.maskBits & query.categoryBits` are both non-zero. So:
+- Every gameplay query uses `categoryBits = kQueryCategoryBits` (all bits set) and one of the ray masks above.
+- A shape with `maskBits == 0` is invisible to rays. Shapes that must collide with nothing but still be found by rays (anchors, handles, cutters) use `kCategoryQueryOnly` as their mask: no shape carries that bit, so they never collide, yet queries still see them.
+- Rays also hit **sensor** shapes. Anchors are sensor circles; target, gear and zone sensors stay out of the ray masks.
+- An electric barrier switches off by changing its filter between steps, so the rope ray stops seeing it.
 
 ## 5. Material table (starting values — tune in the M2 sandbox)
 
@@ -65,7 +74,7 @@ Rope-cut raycast mask: `HAZARD_CUTTER`.
 | Wooden box | box | 0.8 × 0.8 | 0.6 | 0.8 | 0.15 | 1.0 | floats |
 | Balloon | circle | r 0.40 | 0.05 | 0.2 | 0.30 | −0.35 | linear damping 1.5; pops |
 | Boom barrel | box (rounded) | 0.7 × 0.9 | 1.2 | 0.6 | 0.10 | 1.0 | explosive |
-| Ice block | box | 0.8 × 0.8 | 0.9 | 0.02 | 0.05 | 1.0 | melts: scale −20%/s in fire |
+| Ice block | box | 0.8 × 0.8 | 0.9 | 0.02 | 0.05 | 1.0 | melts: scale −20%/s in fire (post-MVP; not built) |
 
 ## 6. Hook and rope constants
 
@@ -75,7 +84,7 @@ Rope-cut raycast mask: `HAZARD_CUTTER`.
 | `kMaxRopeLength` | 12 m | Range and maximum joint length |
 | `kMinRopeLength` | 0.8 m | Reel stops here |
 | `kReelSpeed` | 4 m/s | Rate at which `maxLength` shrinks |
-| `kMaxReelableMass` | 3.0 kg | Heavier payloads can't be lifted, only dragged |
+| `kMaxReelableMass` | 3.0 kg | Heavier payloads can't be lifted, only dragged: `maxLength` never drops below the current distance − `kReelSlack`. Soft, because Box2D v3 joints have no force limit (ADR-0017) |
 | `kReelSlack` | 0.2 m | Allowed slack for heavy payloads |
 | `kAnchorAssistRadius` | 0.45 m | Aim magnetism toward anchors |
 | `kPayloadAssistRadius` | 0.25 m | Aim magnetism toward payloads |
@@ -95,12 +104,37 @@ Rope-cut raycast mask: `HAZARD_CUTTER`.
 
 | Constant | Value |
 |---|---|
-| `kBarrelTriggerImpulse` | 6 N·s |
+| `kBarrelTriggerImpulse` | 6 N·s, compared with `mass × approachSpeed` of a Box2D hit event (v3 reports speed, not impulse) |
 | `kBlastRadius` | 3 m |
 | `kBlastImpulse` | 18 N·s at the centre, linear falloff |
 | Wind zone | constant force `strength × mass` in the zone direction; MVP 4–12 N/kg |
-| Water | buoyancy = submerged fraction × weight × material buoyancy factor; linear drag 2.0 |
-| Spring | on contact, impulse = `power` along the spring normal; cooldown 10 ticks |
+| Water | buoyancy = submerged fraction × weight × material buoyancy factor (floating 1.6, metallic 0.3, other 0.8); drag force `drag × mass × submerged fraction` against the velocity (zone `drag`, default 2.0) |
+| Low gravity zone | multiplies a payload's gravity scale by the zone's `gravityScale` while its centre is inside |
+| Spring | when a payload starts touching it, impulse = `power` along the pad normal; cooldown `kSpringCooldownTicks` (10) |
+| Fire | destroys flammable payloads (wood box, balloon) and ignites explosive ones (barrel). Ice does **not** melt yet (post-MVP) |
+| Spikes, saw | destroy any payload that enters the sensor |
+| Out of bounds | a payload whose centre is more than `kOutOfBoundsMargin` outside the world is destroyed and reported; a required one fails the level |
+
+### 8.1 Mechanisms (as built)
+
+All mechanism behaviour runs inside fixed ticks (`preStep` and `postStep` of `WorldRules`). Angles in level files are degrees, 0 = +x, positive = clockwise.
+
+| Mechanism | Physics | Behaviour |
+|---|---|---|
+| Lever | Dynamic arm on a revolute joint around `position`, limited to the range between `restAngle` and `triggerAngle`; `gravityScale` 0 | The arm's **body origin is the handle tip** (`handleLength` from the pivot), so a rope (attached at body origins) pulls at the tip. A weak motor at zero speed (`kLeverHoldTorque`) holds it until the rope pulls. Its links fire **once**, when the joint angle is within `kLeverTriggerTolerance` (0.05 rad) of, or past, `triggerAngle`. The handle is a small circle in HANDLE (ray only); the arm is MECHANISM |
+| Gate | Kinematic box | Moves between closed (`position`) and open (`position + openOffset`) at `speed` m/s, landing exactly on the goal. `open` / `close` / `toggle` change the goal |
+| Platform | Kinematic box | Follows its `movement` path (below). A `triggered` platform only counts ticks while started: `start` runs it, `stop` pauses it, `toggle` flips |
+| Movement (anchors, saws, platforms) | Kinematic | **Constant speed** along the polyline, a pure function of the tick. `period` (s) is one full cycle: `pingpong` goes first → last → first; `loop` goes through every point and back to the first along a closing segment. `phase` is a **fraction of the period** (0.5 = half a cycle in). Modes are `loop` and `pingpong` only; there is no `once` |
+| Seesaw | Dynamic plank on a revolute joint at the world point `pivot` | — |
+| Spring | Static pad `kSpringPadWidth × kSpringPadHeight`, rotated by `angle` | Impulse along the pad normal (up at angle 0), then cooldown |
+| Button | Static sensor rectangle (MECHANISM) | Pressed while the total mass of payloads on it is ≥ `massThreshold`. Pressing fires its links; **releasing fires the opposite actions** (`open` ↔ `close`, `start` ↔ `stop`, `toggle` again), so a gate stays open only while the plate is held down |
+| Conveyor | Static box with surface tangent speed `speed` m/s | `start` / `stop` links are **not supported yet**: the binding has no setter for a shape's tangent speed (fix: a forge2d setter, or rebuild the shape) |
+| Pulley | **Stub:** both platforms are static boxes | Box2D v3 has no pulley joint. Planned for World 3: two vertical prismatic joints coupled each tick by `ratio` |
+
+Hazards and targets:
+- **Electric barrier:** a segment in HAZARD_CUTTER. Without `period` it is always live. With `period` (s) it is live for the first `onTicks` ticks of every period; `onTicks` defaults to **half the period** in ticks.
+- **Target:** a static sensor rectangle. A payload counts only if the target **accepts** it (id or `tag:<tag>`; an empty `accepts` accepts all) and its **centre of mass** is inside the rectangle.
+- **Chain solids** are built from one **two-sided** segment per pair of points, so every listed segment is solid (Box2D's own chain shapes make the end segments one-sided ghosts).
 
 ## 9. Sandbox scene (milestone M1 deliverable)
 
