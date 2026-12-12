@@ -222,7 +222,7 @@ void main() {
       test('an open gate (moved away) no longer blocks', () {
         final gate = gateAt(Vector2(3, 0));
         payloadAt('p1', Vector2(5, 0));
-        gate.setTransform(Vector2(3, -3), Rot.identity());
+        gate.setTransform(Vector2(3, -3), const Rot.identity());
         final r = sweep.trace(origin, 0).result as HookHit;
         expect(r.hit, const HitInfo(HitKind.payload, 'p1'));
       });
