@@ -36,3 +36,15 @@ const int kSpringCooldownTicks = 10;
 const double kTapMaxMovePx = 12;
 const int kTapMaxDurationMs = 250;
 const double kAimCancelRadius = 1;
+
+// Rope visuals (cosmetic only; never touch bodies).
+
+/// Constraint passes per frame of the visual Verlet rope.
+const int kRopeVisualIterations = 3;
+
+/// Velocity kept per frame by the visual rope points (1 = no damping).
+const double kRopeVisualDamping = 0.98;
+
+/// The visual rope is drawn straight when the ends are within this many
+/// metres of the maximum length.
+const double kRopeVisualTautSlack = 0.02;
