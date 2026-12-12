@@ -70,20 +70,26 @@ lib/
 │   └── services/                   # ads, analytics, audio
 ├── features/                       # each feature: bloc/ · view/ · widgets/
 │   ├── home/
-│   ├── world_map/                  # WorldMapBloc
-│   ├── gameplay/                   # GameplayBloc, GameplayScreen, HUD, game_controller.dart
-│   ├── level_complete/             # LevelCompleteCubit
-│   ├── shop/                       # ShopBloc
+│   ├── world_map/                  # WorldMapScreen (gating via ProgressCubit; no bloc)
+│   ├── gameplay/                   # GameplayBloc, GameplayScreen, HUD
+│   ├── level_complete/             # LevelCompleteScreen (data via route extra; no cubit)
+│   ├── shop/                       # not built yet
 │   └── settings/                   # SettingsCubit
 ├── app_state/                      # app-wide cubits: AppCubit, WalletCubit, ProgressCubit, CosmeticsCubit
 ├── game/
-│   ├── hook_it_game.dart
+│   ├── hook_it_game.dart           # HookItGame (fresh LevelWorld per attempt)
+│   ├── hook_it_game_controller.dart # HookItGameController contract + factory typedef
+│   ├── game_controller.dart        # GameController (real controller, hints)
+│   ├── level_factory.dart          # LevelFactory → LevelEntities (needs Forge2D, so not in levels/)
+│   ├── simulation_rules.dart       # SimulationRules: commands, rope, WorldRules, win per tick
+│   ├── world_rules.dart            # WorldRules: movers, zones, contacts, hazards, targets
 │   ├── level_world.dart            # Forge2DWorld subclass, fixed step
 │   ├── camera/
 │   ├── input/                      # InputRouter, gesture → command
+│   ├── replay/                     # replay(), replaySolution(), fuzzSolution() (headless)
 │   ├── components/
 │   │   ├── launcher/
-│   │   ├── hook/                   # HookProjectile, RopeComponent, RopeRenderer
+│   │   ├── hook/                   # HookProjectile, HookSweep, RopeController, RopeEffectRunner, RopeRenderer, AimPreview
 │   │   ├── payloads/
 │   │   ├── anchors/
 │   │   ├── targets/
@@ -105,7 +111,6 @@ lib/
     ├── model/                      # freezed LevelDefinition + entity defs
     ├── level_parser.dart
     ├── level_validator.dart
-    ├── level_factory.dart
     └── level_repository.dart
 assets/
 ├── levels/manifest.json
