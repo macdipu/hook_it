@@ -87,7 +87,7 @@ Owns: `lib/levels/level_factory.dart`, `lib/game/components/{payloads,targets,ha
 - [ ] Movers are functions of tick (docs/04 §3)
 
 ## E: App shell and state
-**IN PROGRESS (agent-e, chowdhury, 2026-12-12)** · branch `wp/e-app-shell`
+**DONE (2026-12-12)** · merged · prefs repos, services, cubits, GameplayBloc, screens/routes/HUD, l10n; `AssetLevelRepository` wired in `main.dart`; controller factory still a placeholder (F)
 Owns: `lib/app/**`, `lib/main.dart`, `lib/app_state/**`, `lib/features/**`, `lib/data/repositories/prefs_*`, `lib/data/services/**`, `test/app/**`, `test/app_state/**`, `test/features/**`, `test/data/**`
 - [ ] Prefs repositories (one JSON blob each, `schemaVersion`, corrupt-backup, ADR-0010)
 - [ ] Cubits: App, Settings, Progress, Wallet, Cosmetics (ADR-0014) with bloc_test
@@ -126,7 +126,11 @@ Format: `- [ ] <WP>: <what> — <why>`
 - [ ] C: ADR-0017 note — ray queries need non-zero masks both ways (use `kCategoryQueryOnly` as mask for raycast-only shapes); rays hit sensors; destroying a body frees its joints (check `joint.isValid`); joint has no force limit, so heavy-payload "drag only" is soft — evaluate `maxMotorForce` reel
 - [ ] C: docs/03 §2.4 payload magnet measured from surface (±assist-radius side rays), tie order distance → solid → id; docs/06 press must move ≥ `kTapMaxMovePx` to fire
 - [ ] F: swap `DebugRopeRules` for A's `RopeStateMachine`; reuse `RopeEffectRunner`, `tickReel()` in preStep, `findCutter()` in postStep
-- [ ] E: add `flutter_localizations`, `intl`, `bloc_concurrency` — localisation, purchase droppable()
+- [x] E: add `flutter_localizations`, `intl`, `bloc_concurrency` — localisation, purchase droppable()
+- [ ] E: contract — add `Future<PlayerProgress?> spendCoins(int amount, String reason)` to `ProgressRepository` (paid hints, docs/09 §4)
+- [ ] E/F: cosmetics + settings reach the game — widen `HookItGameControllerFactory` or capture in F's factory closure
+- [ ] F: replace `placeholderGameControllerFactory` in `lib/main.dart`, delete `lib/app/placeholders/`
+- [ ] E: docs — no WorldMapBloc/LevelCompleteCubit (pure gating on ProgressState; route data); HUD reads bloc state, not `controller.hud`; hints free for now; interstitial policy/shop/language picker not wired
 
 ## History
 - **M1 (DONE 2026-12-12):** `LevelWorld` fixed tick + `TickRules`; Box2D v3 rope spike → ADR-0017; payload specs; sandbox at `/debug/sandbox`.
