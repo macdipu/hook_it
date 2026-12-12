@@ -97,7 +97,7 @@ Owns: `lib/app/**`, `lib/main.dart`, `lib/app_state/**`, `lib/features/**`, `lib
 Requests: `flutter_localizations`, `intl`, `bloc_concurrency` (integrator).
 
 ## F: Game integration and replay (integrator lane)
-**TODO (needs A, B, C, D; E for wiring)** · branch `wp/f-integration`
+**IN PROGRESS (agent-f, chowdhury, 2026-12-12)** · branch `wp/f-integration`
 Owns: `lib/game/hook_it_game.dart`, `lib/game/simulation_rules.dart` (TickRules impl), concrete `HookItGameController`, `lib/game/replay/**`, `test/replay/**`, `tool/fuzz_solution.dart`, `assets/solutions/**`, shared files above
 - [ ] `HookItGame` + `SimulationRules` (commands → rope SM → effects; postStep: ContactLog → hazards → gears → barrels → targets → win)
 - [ ] Reset by rebuilding from the definition; destroy native world on teardown
