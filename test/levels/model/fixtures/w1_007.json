@@ -1,0 +1,44 @@
+{
+  "schemaVersion": 1,
+  "id": "w1_007",
+  "worldId": "w1",
+  "index": 7,
+  "name": "Gatekeeper",
+  "world": { "width": 10, "height": 17.78, "gravity": [0, 10] },
+  "launcher": { "position": [1.5, 15.5], "minAngle": -170, "maxAngle": -10 },
+  "payloads": [
+    { "id": "p1", "kind": "rubberBall", "position": [2.5, 12.0], "tags": ["main"] }
+  ],
+  "anchors": [{ "id": "a1", "position": [5.0, 4.0] }],
+  "targets": [
+    { "id": "t1", "kind": "basket", "position": [8.2, 14.6], "size": [1.4, 1.0], "accepts": ["p1"] }
+  ],
+  "solids": [
+    { "id": "floor", "type": "box", "position": [5, 17.5], "size": [10, 0.6], "angle": 0, "material": "wood" },
+    { "id": "ledge", "type": "poly", "points": [[6.5, 10], [10, 10], [10, 10.4], [6.5, 10.4]], "material": "metal" }
+  ],
+  "mechanisms": [
+    {
+      "id": "lever1", "kind": "lever",
+      "position": [3.0, 6.0], "handleLength": 1.2,
+      "restAngle": -30, "triggerAngle": 30,
+      "links": [{ "targetId": "gate1", "action": "open" }]
+    },
+    {
+      "id": "gate1", "kind": "gate",
+      "position": [7.2, 13.5], "size": [0.3, 2.5],
+      "openOffset": [0, -2.6], "speed": 3.0, "startsOpen": false
+    }
+  ],
+  "hazards": [
+    { "id": "h1", "kind": "spikes", "position": [5.0, 17.0], "size": [3.0, 0.4], "angle": 0 }
+  ],
+  "zones": [],
+  "gears": [
+    { "id": "g1", "position": [5.0, 8.0] },
+    { "id": "g2", "position": [6.8, 11.5] }
+  ],
+  "deliveries": [{ "payloadId": "p1", "targetId": "t1" }],
+  "stars": { "maxMoves": 3 },
+  "tutorial": null
+}

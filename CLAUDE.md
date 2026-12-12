@@ -72,7 +72,7 @@ Several agents may work at once. `progress/TASKS.md` is the board: work packages
 ## Commands
 ```bash
 flutter pub get
-dart run build_runner build --delete-conflicting-outputs
+dart run build_runner build
 dart format .
 flutter analyze
 flutter test                         # all
