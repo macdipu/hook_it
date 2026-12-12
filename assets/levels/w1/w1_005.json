@@ -1,0 +1,48 @@
+{
+  "schemaVersion": 1,
+  "id": "w1_005",
+  "worldId": "w1",
+  "index": 5,
+  "name": "Two-Step",
+  "world": { "width": 10, "height": 17.78, "gravity": [0, 10] },
+
+  "launcher": { "position": [1.6, 2.0], "minAngle": -10, "maxAngle": 120 },
+
+  "payloads": [
+    { "id": "p1", "kind": "woodBox", "position": [7.5, 11.6] },
+    { "id": "p2", "kind": "woodBox", "position": [8.6, 1.1] }
+  ],
+
+  "anchors": [],
+
+  "targets": [
+    { "id": "t1", "kind": "basket", "position": [1.7, 16.4], "size": [2.8, 1.6], "accepts": ["p1", "p2"] }
+  ],
+
+  "solids": [
+    { "id": "floor", "type": "box", "position": [5, 17.5], "size": [10, 0.6], "material": "wood" },
+    { "id": "wallL", "type": "box", "position": [0.15, 8.89], "size": [0.3, 17.78], "material": "wood" },
+    { "id": "wallR", "type": "box", "position": [9.85, 8.89], "size": [0.3, 17.78], "material": "wood" },
+    { "id": "pitFloor", "type": "box", "position": [7.1, 12.2], "size": [5.2, 0.4], "material": "wood" },
+    { "id": "pitWall", "type": "box", "position": [4.65, 11.2], "size": [0.3, 1.6], "material": "wood" },
+    { "id": "shelf", "type": "box", "position": [8.2, 1.7], "size": [3.0, 0.4], "material": "wood" },
+    { "id": "basketWall", "type": "box", "position": [3.25, 16.1], "size": [0.3, 2.2], "material": "wood" }
+  ],
+
+  "mechanisms": [],
+  "hazards": [],
+  "zones": [],
+  "gears": [
+    { "id": "g1", "position": [3.3, 9.1] },
+    { "id": "g2", "position": [4.0, 3.0] }
+  ],
+
+  "deliveries": [
+    { "payloadId": "p1", "targetId": "t1" },
+    { "payloadId": "p2", "targetId": "t1" }
+  ],
+
+  "stars": { "maxMoves": 2 },
+
+  "tutorial": null
+}
