@@ -10,6 +10,7 @@ import 'package:hook_it/game/input/input_router.dart';
 import 'package:hook_it/game/level_entities.dart';
 import 'package:hook_it/game/level_factory.dart';
 import 'package:hook_it/game/level_world.dart';
+import 'package:hook_it/game/render/hook_it_atlas.dart';
 import 'package:hook_it/game/simulation_rules.dart';
 import 'package:hook_it/game/tick_rules.dart';
 import 'package:hook_it/levels/model/level_definition.dart';
@@ -30,7 +31,7 @@ import 'package:material_ui/material_ui.dart';
 /// Every attempt gets a fresh `LevelWorld` with its own native Box2D world
 /// ([resetLevel]); the old one is destroyed once Flame has removed it. Call
 /// [destroy] when the game is gone for good.
-class HookItGame extends Forge2DGame<LevelWorld> {
+class HookItGame extends Forge2DGame<LevelWorld> with HasCommonAtlas {
   /// Creates the game for [level]; events go to [onEvent].
   HookItGame({required this.level, this.onEvent})
     : super(
@@ -83,6 +84,9 @@ class HookItGame extends Forge2DGame<LevelWorld> {
     camera.viewfinder
       ..anchor = Anchor.topLeft
       ..position = Vector2.zero();
+    unawaited(
+      loadAtlasOnce(Vector2(level.world.width, level.world.height), images),
+    );
     _build(world);
   }
 
@@ -179,7 +183,11 @@ class HookItGame extends Forge2DGame<LevelWorld> {
     final launcher = entities.launcher;
     final pivot = launcher.pivot;
     final rope = rules.ropeRules;
-    aimPreview = AimPreview(sweep: rules.sweep, origin: pivot);
+    aimPreview = AimPreview(
+      sweep: rules.sweep,
+      origin: pivot,
+      ropeState: () => rope.state,
+    );
     input = InputRouter(
       enqueue: (command) => rules.enqueue(command),
       currentTick: () => target.clock.tick,

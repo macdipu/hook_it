@@ -1,6 +1,42 @@
 import 'package:flame/components.dart';
+import 'package:hook_it/core/constants/render_constants.dart';
 import 'package:hook_it/game/components/hook/hook_sweep.dart';
+import 'package:hook_it/simulation/entity_ref.dart';
+import 'package:hook_it/simulation/rope_state.dart';
 import 'package:material_ui/material_ui.dart';
+
+/// How the aim line is coloured.
+enum AimTone {
+  /// The normal white line.
+  normal,
+
+  /// Grey: the requested angle is past the launcher limits.
+  clamped,
+
+  /// Red: the hook would hit the payload the rope already holds.
+  heldPayload,
+}
+
+/// Picks the aim line tone for a trace that snaps to [snapTarget] while
+/// the rope is in [rope].
+///
+/// [AimTone.clamped] wins when [clamped] is true. Otherwise the line is
+/// [AimTone.heldPayload] when [snapTarget] is the payload at the rope's
+/// held end ([RopeState.endB] of an attached rope), else
+/// [AimTone.normal].
+AimTone aimToneFor({
+  required EntityRef? snapTarget,
+  required RopeState? rope,
+  bool clamped = false,
+}) {
+  if (clamped) return AimTone.clamped;
+  final held = rope != null && rope.isAttached ? rope.endB : null;
+  return snapTarget != null &&
+          snapTarget.kind == EntityKind.payload &&
+          snapTarget == held
+      ? AimTone.heldPayload
+      : AimTone.normal;
+}
 
 /// The dotted aim line (docs/06-controls-and-ux.md §1, "Aim details").
 ///
@@ -9,8 +45,14 @@ import 'package:material_ui/material_ui.dart';
 /// the anchor or payload the hook will snap to.
 class AimPreview extends Component {
   /// Creates a hidden preview for hooks fired from [origin].
-  AimPreview({required this.sweep, required Vector2 origin})
+  ///
+  /// [ropeState], when given, reports the current rope so the line can turn
+  /// red over the payload the rope already holds.
+  AimPreview({required this.sweep, required Vector2 origin, this.ropeState})
     : origin = origin.clone();
+
+  /// Reads the current rope state, or `null` to never show the red tone.
+  final RopeState Function()? ropeState;
 
   /// The shared sweep resolver.
   final HookSweep sweep;
@@ -46,6 +88,13 @@ class AimPreview extends Component {
     if (a != null) _trace = sweep.trace(origin, a);
   }
 
+  /// The tone the line is drawn in now.
+  AimTone get tone => aimToneFor(
+    snapTarget: _trace?.snapTarget,
+    rope: ropeState?.call(),
+    clamped: clamped,
+  );
+
   /// Length of one dash and of one gap, in metres (cosmetic).
   static const double dash = 0.2;
 
@@ -58,6 +107,9 @@ class AimPreview extends Component {
   static final Paint _greyPaint = Paint()
     ..color = const Color(0x88909090)
     ..strokeWidth = 0.05;
+  static final Paint _heldPaint = Paint()
+    ..color = kAimHeldPayloadColor
+    ..strokeWidth = 0.05;
   static final Paint _glowPaint = Paint()
     ..color = const Color(0xAAFFE27A)
     ..style = PaintingStyle.stroke
@@ -67,7 +119,11 @@ class AimPreview extends Component {
   void render(Canvas canvas) {
     final t = _trace;
     if (t == null) return;
-    final paint = clamped ? _greyPaint : _linePaint;
+    final paint = switch (tone) {
+      AimTone.normal => _linePaint,
+      AimTone.clamped => _greyPaint,
+      AimTone.heldPayload => _heldPaint,
+    };
     final delta = t.end - t.origin;
     final length = delta.length;
     if (length > 0) {
@@ -78,7 +134,7 @@ class AimPreview extends Component {
         canvas.drawLine(a.toOffset(), b.toOffset(), paint);
       }
     }
-    if (t.snapTarget != null && !clamped) {
+    if (t.snapTarget != null && paint == _linePaint) {
       canvas.drawCircle(t.end.toOffset(), glowRadius, _glowPaint);
     }
   }

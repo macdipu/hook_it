@@ -16,6 +16,7 @@ import 'package:hook_it/game/input/input_router.dart';
 import 'package:hook_it/game/level_entities.dart';
 import 'package:hook_it/game/level_factory.dart';
 import 'package:hook_it/game/level_world.dart';
+import 'package:hook_it/game/render/hook_it_atlas.dart';
 import 'package:hook_it/game/world_rules.dart';
 import 'package:hook_it/levels/level_parser.dart';
 import 'package:hook_it/levels/model/level_definition.dart';
@@ -33,7 +34,7 @@ const String kSandboxLevelAsset = 'assets/levels/sandbox.json';
 /// of each kind, three anchors, a lever and gate, water and wind zones, a
 /// target and a gear. Drag to aim, lift to fire, tap to release, hold the
 /// REEL button to reel in.
-class SandboxGame extends Forge2DGame<LevelWorld> {
+class SandboxGame extends Forge2DGame<LevelWorld> with HasCommonAtlas {
   /// Creates the sandbox for a parsed level, or for [kSandboxLevelAsset]
   /// when none is given.
   SandboxGame([this._level])
@@ -97,6 +98,7 @@ class SandboxGame extends Forge2DGame<LevelWorld> {
         ),
       ),
     );
+    unawaited(loadAtlasOnce(Vector2(_defaultWidth, _defaultHeight), images));
     await _build();
   }
 
@@ -141,7 +143,11 @@ class SandboxGame extends Forge2DGame<LevelWorld> {
     // World rules first: they destroy bodies the rope rules react to.
     world.rules = CompositeRules([worldRules, rules]);
 
-    final preview = AimPreview(sweep: sweep, origin: pivot);
+    final preview = AimPreview(
+      sweep: sweep,
+      origin: pivot,
+      ropeState: () => ropeRules.state,
+    );
     input = InputRouter(
       enqueue: rules.enqueue,
       currentTick: () => world.clock.tick,

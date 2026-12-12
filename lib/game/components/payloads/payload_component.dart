@@ -2,6 +2,7 @@ import 'package:flame_forge2d/flame_forge2d.dart';
 import 'package:hook_it/core/constants/collision_categories.dart';
 import 'package:hook_it/core/constants/payload_specs.dart';
 import 'package:hook_it/core/constants/world_constants.dart';
+import 'package:hook_it/game/components/payloads/payload_art_rendering.dart';
 import 'package:hook_it/game/prebuilt_body.dart';
 import 'package:hook_it/simulation/entity_ref.dart';
 import 'package:material_ui/material_ui.dart';
@@ -12,9 +13,9 @@ import 'package:material_ui/material_ui.dart';
 /// [kPayloadSpecs]. The shape reports contact, hit and sensor events, so
 /// targets, gears, hazards, zones, springs and barrels can see it.
 ///
-/// Renders its collider as a placeholder until the layered 3D-look sprites
-/// arrive (ADR-0015).
-class PayloadComponent extends LevelBodyComponent {
+/// Draws its atlas sprites ([PayloadArtRendering], ADR-0015), or its
+/// collider as a placeholder when the atlas has none.
+class PayloadComponent extends LevelBodyComponent with PayloadArtRendering {
   /// Creates payload [id] of [kind] at [position] (metres), rotated by
   /// [initialAngle] radians and moving at [initialVelocity] m/s.
   PayloadComponent({
@@ -34,6 +35,7 @@ class PayloadComponent extends LevelBodyComponent {
   final EntityId id;
 
   /// The payload kind.
+  @override
   final PayloadKind kind;
 
   /// The material and gameplay flags of [kind].
@@ -52,6 +54,7 @@ class PayloadComponent extends LevelBodyComponent {
   final Vector2 _initialVelocity;
 
   /// The reference stored as the body and shape `userData`.
+  @override
   EntityRef get ref => EntityRef(EntityKind.payload, id);
 
   /// How strongly water lifts this payload, as a multiple of its weight.
