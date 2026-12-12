@@ -13,9 +13,11 @@
 |---|---|---|
 | `lib/simulation/` | `dart:*`, `vector_math`, `meta`, `lib/core/constants` | Flutter, Flame, Forge2D, Bloc |
 | `lib/levels/` | simulation, core, freezed/json | Flame components, Bloc |
-| `lib/game/` | Flame, Forge2D, simulation, levels, core; `flame_bloc` and `lib/app_state/` cubits **only** in visual components | features, go_router |
-| `lib/features/` | Bloc, go_router, data, `game/` public API (controller) | Forge2D bodies directly |
+| `lib/game/` | Flame, Forge2D, simulation, levels, core; `flame_bloc` and `lib/app_state/` cubits **only** in visual components | features, go_router, data |
+| `lib/features/` | Bloc, go_router, data, `game/` public API (controller, `GamePresentation`) | Forge2D bodies directly |
 | `lib/data/` | core, platform plugins | features, game |
+
+`lib/game/` → `lib/data/` is not checked by the tool yet; keep it by review. When the game needs something the app stores (settings, cosmetics), define a game-side value type in `lib/game/` and map to it in `lib/features/`. Example: `GamePresentation` and `GameLoadout` (`lib/game/render/`) mirror `Settings` and `CosmeticLoadout`; `lib/features/gameplay/models/game_presentation_mapping.dart` builds them (03-low-level-design.md §4.1).
 
 ## 3. Bloc conventions
 - One feature = `bloc/` (`x_bloc.dart`, `x_event.dart`, `x_state.dart`, or a single `x_cubit.dart`) + `view/` + `widgets/`.

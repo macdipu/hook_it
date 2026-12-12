@@ -77,6 +77,8 @@ Delivered either as layered sprite sheets or as a Rive/Spine rig built from rend
 Sound · particles · squash/stretch · camera shake · hit-stop (2–4 frames) · flash/glow · Hookie reaction · haptic.
 Reduce-motion mode turns off shake, hit-stop and large flashes.
 
+**As built:** the setting reaches the game as `GamePresentation.reduceMotion` (03-low-level-design.md §4.1), but no in-game effect uses it yet, because none of shake, hit-stop or flash exists. Every new effect of that kind must check `game.presentation.reduceMotion` and skip or soften itself. Outside the game, the Level Complete stars appear without animation when it is on. The equipped cosmetics (`GamePresentation.loadout`) also reach the game, but there is no skin art yet.
+
 ## 7. Audio
 
 | Category | Items |

@@ -49,7 +49,11 @@ A completionist should be able to afford about 60–70% of launch cosmetics thro
 - Further hints on the same level: watch a rewarded ad, or pay 100 coins.
 - A hint shows the **next** step only (aim line + gesture), never the whole solution.
 
-**As built:** every hint is **free for now**. A hint shows the aim angle of the solution's next fire command for 3 s (03-low-level-design.md §5.2); `GameplayBloc` counts `hintsUsed` and logs extra hints as `free_extra`. `ProgressRepository.spendCoins(amount, reason)` exists for paid hints (`kHintCoinPrice` = 100, after `kFreeHintsPerLevel` = 1, reason `hint`) but is not called yet. Rewarded-ad hints are not wired either.
+**As built** (`GameplayBloc`, 03-low-level-design.md §4.1). A hint shows the aim angle of the solution's next fire command for 3 s (03-low-level-design.md §5.2).
+1. The **first hint per session** is free (`kFreeHintsPerLevel` = 1). A session is one visit to the gameplay route, so resets don't give a new free hint, but leaving and reopening the level does.
+2. Later hints cost **100 coins** (`kHintCoinPrice`), spent through `WalletCubit.spendCoins(100, 'hint')` → `ProgressRepository.spendCoins`. There is **no confirmation** before spending; the HUD Hint tooltip shows the price ("Hint (100 coins)").
+3. With too few coins, a dialog offers a **rewarded ad** (placement `extra_hint`) or **Cancel**. A watched ad gives the hint. If no ad is shown or it isn't watched to the end, a message says so and no hint is given.
+4. Every hint given logs `hint_used` with `source` = `free`, `coins` or `ad` (12-analytics.md).
 
 ## 5. Ads
 

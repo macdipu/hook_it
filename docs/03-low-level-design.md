@@ -387,15 +387,19 @@ Iteration order must be deterministic: `ContactLog.drain()` sorts events by even
 class InputRouter extends PositionComponent with DragCallbacks, TapCallbacks {
   InputRouter({required enqueue, required currentTick, required isAttached, required launcherPivot,
                required minAngle, required maxAngle, canAim, onAim, …});
-  void onDragStart(e)  { if (!canAim()) return; aiming = true; aimAt(e.canvasPosition); }
-  void onDragUpdate(e) { finger += e.canvasDelta; movedPx = max(movedPx, |finger - start|); aimAt(finger); }
-  void onDragEnd(e)    { if (aiming && movedPx >= kTapMaxMovePx && !cancelled) enqueue(FireCommand(currentTick() + 1, angle)); }
+  void onDragStart(e)  { if (aimPointer != null || !canAim()) return; aimPointer = e.pointerId; aimAt(e.canvasPosition); }
+  void onDragUpdate(e) { if (e.pointerId != aimPointer) return; finger += e.canvasDelta; movedPx = max(movedPx, |finger - start|); aimAt(finger); }
+  void onDragEnd(e)    { if (e.pointerId != aimPointer) return; aimPointer = null;
+                         if (movedPx >= kTapMaxMovePx && !cancelled) enqueue(FireCommand(currentTick() + 1, angle)); }
+  void onDragCancel(e) { if (e.pointerId == aimPointer) aimPointer = null; super.onDragCancel(e); } // never fires
   void onTapUp(e)      { if (isTap && isAttached()) enqueue(ReleaseCommand(currentTick() + 1)); }
 }
 ```
 
 - Dragging aims, even while the rope is attached (that's how you retarget). `HookItGame` passes `canAim` = attempt in progress and no hook in flight (not `firing` or `retargeting`).
 - A drag fires only if the finger moved at least `kTapMaxMovePx` (12 logical px) from where it went down; a press that barely moved never fires. Lifting within `kAimCancelRadius` (1 m) of the launcher cancels.
+- **Only the first finger aims.** The router remembers the pointer of the drag that started aiming. Other fingers' drags are ignored, and only that pointer's lift can fire, so one drag enqueues at most one `FireCommand`.
+- **A cancelled drag never fires** (the system took the pointer, e.g. the notification shade). Flame's `DragCallbacks.onDragCancel` forwards to `onDragEnd`, so the router forgets the aiming pointer *before* calling `super`, and hides the aim line. (Before this fix a cancel plus a new touch counted two moves for one swipe.)
 - A **tap** (moved under `kTapMaxMovePx` and held under `kTapMaxDurationMs` = 250 ms) releases while the rope is attached (`retargeting` counts as attached).
 - `aimAt` converts the finger to world metres through the camera, clamps the angle to the launcher arc, quantises it and reports it with `onAim(angle, clamped:)`; `HookItGame` updates `AimPreview`, the launcher turret and emits `AimChanged`.
 - The reel button is a Flutter widget in the HUD: `GameplayBloc` calls `controller.reel(on: true/false)`.
@@ -476,11 +480,19 @@ abstract interface class HookItGameController {
 }
 typedef HookItGameControllerFactory = HookItGameController Function(LevelDefinition level);
 
+// lib/game/render/game_presentation.dart — the game-side view of settings + cosmetics
+@immutable class GamePresentation { ArtTier? artTier; bool reduceMotion; bool leftHanded; GameLoadout loadout; }
+abstract interface class GamePresentationTarget { void applyPresentation(GamePresentation presentation); }
+
 // lib/game/game_controller.dart — the real implementation
-class GameController implements HookItGameController {
-  GameController(this.level, {this.levels});            // levels: where hint solutions come from
-  static HookItGameControllerFactory factory({LevelRepository? levels});
+class GameController implements HookItGameController, GamePresentationTarget {
+  GameController(this.level, {this.levels, GamePresentation presentation = const GamePresentation()});
+  static HookItGameControllerFactory factory({LevelRepository? levels, GamePresentation Function()? presentation});
 }
+
+// lib/app/app_scope.dart
+typedef GameControllerFactoryBuilder =
+    HookItGameControllerFactory Function(GamePresentation Function() presentation);
 
 // lib/simulation/game_events.dart
 sealed class GameEvent {}
@@ -494,7 +506,7 @@ final class LevelFailed extends GameEvent { final FailReason reason; final Entit
 final class LevelReset extends GameEvent {}
 ```
 
-`main.dart` registers `GameController.factory(levels: …)` as the `HookItGameControllerFactory`; tests inject a fake. The controller has no HUD notifier: the HUD reads only `GameplayState`.
+`main.dart` gives `AppScope.controllerFactory` a `GameControllerFactoryBuilder`: `(presentation) => GameController.factory(levels: levels, presentation: presentation)`. `AppScope` calls it once with a reader that maps the current `SettingsCubit` and `CosmeticsCubit` state through `gamePresentationFrom` (`lib/features/gameplay/models/game_presentation_mapping.dart`), and provides the resulting `HookItGameControllerFactory`. Each controller reads the presentation when it is created. Tests inject a fake factory. The controller has no HUD notifier: the HUD reads only `GameplayState`.
 
 A route-scoped `GameplayBloc` owns the controller for the life of the gameplay route (ADR-0014):
 
@@ -508,6 +520,9 @@ final class ReelReleased extends GameplayEvent {}
 final class ResetPressed extends GameplayEvent {}
 final class HintPressed extends GameplayEvent {}
 final class PauseToggled extends GameplayEvent {}
+final class HintAdRequested extends GameplayEvent {}      // the player chose the rewarded ad in the hint prompt
+final class HintPromptDismissed extends GameplayEvent {}  // cancel, or read the "no ad" message
+final class PresentationChanged extends GameplayEvent { final GamePresentation presentation; }
 
 // state (freezed)
 enum GameplayStatus { loading, playing, paused, won, failed, error }
@@ -519,25 +534,32 @@ abstract class GameplayState with _$GameplayState {
     @Default(RopePhase.idle) RopePhase rope,
     @Default(0) int moves, @Default(0) int maxMoves,
     @Default(0) int gears, @Default(0) int gearsTotal,
-    @Default(1) int attempt, @Default(0) int hintsUsed,
+    @Default(1) int attempt, @Default(0) int hintsUsed,   // per route; kept across resets
+    @Default(HintPrompt.none) HintPrompt hintPrompt,       // none | needCoinsOrAd | adUnavailable
     LevelResult? result, @Default(0) int previousStars,
     @Default(CoinReward.none) CoinReward reward, String? error,
   }) = _GameplayState;
   bool get withinMoveLimit;              // moves <= maxMoves
   bool get canReel;                      // playing and rope is tethered | anchored | mechanism
+  bool get nextHintFree;                 // hintsUsed < kFreeHintsPerLevel (1)
 }
 
 class GameplayBloc extends Bloc<GameplayEvent, GameplayState> {
   GameplayBloc({required LevelRepository levels, required HookItGameControllerFactory controllerFactory,
                 required ProgressCubit progress, required WalletCubit wallet, required AnalyticsService analytics,
-                DateTime Function()? now});
+                required AdsService ads, DateTime Function()? now});
   // GameplayStarted (droppable): load level, create controller, subscribe to controller.events
   // GameEventReceived (sequential): MoveMade → moves, GearCollected → gears, RopeChanged → rope,
   //   LevelWon → stars + LevelResult + CoinReward, ProgressCubit.recordResult, WalletCubit.earnReward → won,
   //   LevelFailed → failed, LevelReset → attempt + 1, counters cleared, playing
   // ReelPressed → controller.reel(on: true) only if state.canReel; ReelReleased → reel(on: false)
   // ResetPressed (droppable): resume if paused, await controller.reset(); state changes on LevelReset
-  // HintPressed (droppable): controller.showHint(), hintsUsed + 1 (every hint is free for now; 09 §4)
+  // HintPressed (droppable): only while playing and no prompt is open. Free if nextHintFree, else
+  //   WalletCubit.spendCoins(kHintCoinPrice, 'hint'); too few coins → hintPrompt = needCoinsOrAd (09 §4)
+  // HintAdRequested (droppable): AdsService.showRewarded('extra_hint'); rewarded → hint, else adUnavailable
+  // HintPromptDismissed: hintPrompt = none
+  // PresentationChanged: if the controller is a GamePresentationTarget → applyPresentation(presentation)
+  // every hint given: controller.showHint(), hintsUsed + 1, analytics hint_used {source: free | coins | ad}
   // PauseToggled: controller.pause()/resume()
   HookItGameController? get controller;  // null until loaded
 }
@@ -546,7 +568,9 @@ class GameplayBloc extends Bloc<GameplayEvent, GameplayState> {
 Rules:
 - The bloc **sends commands to** the game; it never changes bodies.
 - HUD widgets use `BlocSelector` on `GameplayState` for fine-grained rebuilds (moves, gears and rope phase change often). They never read the controller or the game directly.
-- Cosmetics and settings don't reach the game yet (the factory takes only the level); see the open request in `progress/TASKS.md`.
+- **Settings and cosmetics reach the game** as a `GamePresentation` (art tier from Graphics quality, reduce motion, left-handed, the equipped `GameLoadout`). `lib/game` may not import `lib/data` (16-coding-standards.md §2), so the mapping from `Settings` and `CosmeticLoadout` lives in `lib/features/gameplay/models/game_presentation_mapping.dart`. The controller gets the presentation when it is created (factory builder above).
+- Later changes go UI → `PresentationChanged` → `GameplayBloc` → `GamePresentationTarget.applyPresentation` → `HookItGame.presentation`. `GameplayScreen` listens to `SettingsCubit` and `CosmeticsCubit` and adds the event. `GamePresentationTarget` is kept apart from the frozen controller contract; the bloc checks for it with `is`.
+- Only visual code reads the presentation, so replays don't depend on it. A changed art tier applies from the next level (the loaded atlas is kept). Nothing in the game reads `reduceMotion` or the loadout yet: there is no shake, hit-stop or flash, and no skin art.
 - Planned: inside `HookItGame`, a `FlameMultiBlocProvider` component (holding `CosmeticsCubit` and `SettingsCubit`) wraps only the **visual layer**. `RopeRenderer`, the `LauncherSkin` and `ScreenShake` read them with `FlameBlocListenable`/`FlameBlocReader`. Physics components are added outside this provider (see 15-project-setup.md §7). Not built yet: no game component uses `flame_bloc` so far.
 
 **Blocs and cubits as built.** App-wide: `AppCubit`, `SettingsCubit`, `WalletCubit`, `ProgressCubit`, `CosmeticsCubit` (`lib/app_state/`). Route-scoped: only `GameplayBloc`. There is **no `WorldMapBloc`, `LevelCompleteCubit` or `ShopBloc`** (ADR-0014's catalogue planned them):
@@ -632,7 +656,7 @@ Player      InputRouter     CommandQueue   LevelWorld(tick)   RopeSM      RopeCo
 
 (MVP fallback: show the first command's aim angle directly from the solution file. No ghost simulation needed.)
 
-**As built (fallback):** `GameController.showHint()` loads the solution once through `LevelRepository.loadSolution` and parses it with `Solution.fromJson`. It takes the fire command after the moves made in this attempt (`fires[min(moves, fires.length - 1)]`) and calls `HookItGame.showAimHint(angle)`, which shows the aim line for `kHintDisplaySeconds` (3 s) or until the player aims. No ghost game, no hand animation, and no ad: every hint is free for now (09-economy-and-monetization.md §4). Without a repository, a solution file or a fire command, it does nothing.
+**As built (fallback):** `GameController.showHint()` loads the solution once through `LevelRepository.loadSolution` and parses it with `Solution.fromJson`. It takes the fire command after the moves made in this attempt (`fires[min(moves, fires.length - 1)]`) and calls `HookItGame.showAimHint(angle)`, which shows the aim line for `kHintDisplaySeconds` (3 s) or until the player aims. No ghost game and no hand animation. Paying for the hint (first free, then coins or a rewarded ad) happens in `GameplayBloc` before it calls `showHint()` (§4.1, 09-economy-and-monetization.md §4). Without a repository, a solution file or a fire command, it does nothing.
 
 ---
 
@@ -653,3 +677,4 @@ Player      InputRouter     CommandQueue   LevelWorld(tick)   RopeSM      RopeCo
 - **Record solution:** saves the current `CommandLog` as `<levelId>.solution.json` to app documents. Share it with adb pull.
 - **Level editor:** drag entities, edit properties, snap to a 0.25 m grid, export JSON to the clipboard or a file.
 - Slow motion (0.25×) and single-tick step buttons. These change only how many ticks run per frame, never `kFixedDt`.
+- **Sandbox** (`/debug/sandbox`, `assets/levels/sandbox.json`, 10 × 17.78 m): every payload kind (p1–p6), three anchors, a lever and gate, a basket and a gear. The launcher sits mid-left at (1.2, 9.4) and aims −150..100° (up at the anchors, down at the shelf), so it has clear shots at p1–p5, a1–a3 and the lever handle.
