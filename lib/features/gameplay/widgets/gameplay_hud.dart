@@ -1,6 +1,7 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:hook_it/app/theme.dart';
 import 'package:hook_it/app_state/settings_cubit.dart';
+import 'package:hook_it/core/constants/economy_constants.dart';
 import 'package:hook_it/features/gameplay/bloc/gameplay_bloc.dart';
 import 'package:hook_it/features/gameplay/widgets/reel_button.dart';
 import 'package:hook_it/l10n/app_localizations.dart';
@@ -23,12 +24,17 @@ class GameplayHud extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       spacing: 8,
       children: [
-        _HudIconButton(
-          key: const Key('hud_hint'),
-          icon: Icons.lightbulb_outline,
-          tooltip: AppLocalizations.of(context).hudHint,
-          onPressed: () =>
-              context.read<GameplayBloc>().add(const HintPressed()),
+        BlocSelector<GameplayBloc, GameplayState, bool>(
+          selector: (s) => s.nextHintFree,
+          builder: (context, free) => _HudIconButton(
+            key: const Key('hud_hint'),
+            icon: Icons.lightbulb_outline,
+            tooltip: free
+                ? AppLocalizations.of(context).hudHint
+                : AppLocalizations.of(context).hudHintPrice(kHintCoinPrice),
+            onPressed: () =>
+                context.read<GameplayBloc>().add(const HintPressed()),
+          ),
         ),
         _HudIconButton(
           key: const Key('hud_reset'),

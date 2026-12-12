@@ -24,7 +24,7 @@ Future<void> _pumpApp(WidgetTester tester) async {
       progressRepository: PrefsProgressRepository(prefs),
       settingsRepository: PrefsSettingsRepository(prefs),
       levelRepository: AssetLevelRepository(),
-      controllerFactory: _failingControllerFactory,
+      controllerFactory: (_) => _failingControllerFactory,
       child: const HookItApp(),
     ),
   );

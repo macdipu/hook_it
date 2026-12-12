@@ -192,4 +192,27 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get notFound => 'Page not found.';
+
+  @override
+  String get hintPromptTitle => 'Need another hint?';
+
+  @override
+  String hintPromptBody(int price, int coins) {
+    return 'Extra hints cost $price coins and you have $coins. Watch a short ad for a free hint?';
+  }
+
+  @override
+  String get hintWatchAd => 'Watch ad';
+
+  @override
+  String get hintCancel => 'Cancel';
+
+  @override
+  String get hintAdUnavailable =>
+      'No ad is available right now. Try again later.';
+
+  @override
+  String hudHintPrice(int price) {
+    return 'Hint ($price coins)';
+  }
 }

@@ -29,10 +29,15 @@ enum ArtTier {
   /// density, so sprites are never magnified; denser screens than [high]
   /// get [high], and [low] is the floor. Non-finite or non-positive input
   /// selects [low].
+  ///
+  /// A non-null [override] (the player's graphics-quality choice) wins over
+  /// the density formula; `null` means auto.
   static ArtTier select({
     required double devicePixelRatio,
     required double logicalPxPerMetre,
+    ArtTier? override,
   }) {
+    if (override != null) return override;
     final density = devicePixelRatio * logicalPxPerMetre;
     if (!density.isFinite || density <= 0) return low;
     for (final tier in values) {

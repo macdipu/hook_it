@@ -132,12 +132,12 @@ Owns: `assets/levels/w1/w1_006..010.json`, `assets/solutions/w1/w1_006..010.solu
 - [ ] 5 levels per docs/07 W1 plan, validated, solutions recorded, fuzz 80–95 % (harder than 1–5)
 
 ## J: Game wiring and economy
-**IN PROGRESS (agent-j, chowdhury, 2026-12-12)** · branch `wp/j-wiring`
+**REVIEW (`wp/j-wiring`)**
 Owns: `lib/features/**`, `lib/app/**`, `lib/app_state/**`, `lib/main.dart`, `lib/game/game_controller.dart`, `lib/game/hook_it_game.dart` (atlas/cosmetic/settings hooks), `lib/game/render/**` (tier override), matching tests
-- [ ] Paid hints via `spendCoins` (first hint per level free)
-- [ ] Cosmetics + settings reach the game
-- [ ] Preload the atlas on the level screen; tests await `atlasLoaded`
-- [ ] Graphics quality override → art tier
+- [x] Paid hints via `spendCoins` (first hint per level free)
+- [x] Cosmetics + settings reach the game
+- [x] Preload the atlas on the level screen; tests await `atlasLoaded`
+- [x] Graphics quality override → art tier
 
 ---
 
@@ -158,7 +158,7 @@ Format: `- [ ] <WP>: <what> — <why>`
 - [ ] D: World 3 — real pulley (Box2D v3 has none) and conveyor start/stop (needs forge2d tangent-speed setter or shape rebuild); ice melts in fire (post-MVP)
 - [x] F: compose `WorldRules` before rope rules; feed `lastReport` to `WinEvaluator`; `entities.bodyOf` for `RopeEffectRunner`; camera from level world size
 - [x] E: contract — add `Future<PlayerProgress?> spendCoins(int amount, String reason)` to `ProgressRepository` (paid hints, docs/09 §4)
-- [ ] E/F: cosmetics + settings reach the game — widen `HookItGameControllerFactory` or capture in F's factory closure
+- [x] E/F: cosmetics + settings reach the game — captured in the factory closure (J; contract unchanged)
 - [x] F: replace `placeholderGameControllerFactory` in `lib/main.dart`, delete `lib/app/placeholders/`
 - [ ] E: docs — no WorldMapBloc/LevelCompleteCubit (pure gating on ProgressState; route data); HUD reads bloc state, not `controller.hud`; hints free for now; interstitial policy/shop/language picker not wired
 - [x] F: docs/03 §2.1/§4.1 real class names, reset = fresh world, async destroy, hint fallback; docs/05 §4 L010 replay in test/replay + `--require-solutions`; docs/10 §2 `replay()` API, fuzz under flutter test; docs/07 §3 fuzz jitters every command tick; launcher may sit high and aim down
@@ -166,12 +166,16 @@ Format: `- [ ] <WP>: <what> — <why>`
 - [x] Design: aim line turns red when the shot would hit the held payload (rule kept: held payload blocks shots)
 - [ ] Design: payload held at min rope length blocks nearby shots (hook hits held payload = miss; w1_005 uses it)
 - [ ] Design: W1 1–5 fuzz 100 % — likely easy; playtest
-- [ ] E/F: hints still free — charge via `spendCoins` (100) after first free hint
+- [x] E/F: hints still free — charge via `spendCoins` (100) after first free hint (J)
 - [x] G: pubspec — `assets/images/common/{high,standard,low}/`
 - [x] G: docs/14 — tier layout `assets/images/<atlas>/<tier>/<atlas>.atlas.{png,json}`, `hook_it_atlas/1` JSON, shading layer = hardLight over albedo, rotation frames i·360/32° clockwise, 2 px padding + bleed, YAML-subset configs, `-- --config <name>` CLI
 - [x] G: tool/README.md — add build_master_scene.py, build_models.py, build_all.sh; link tool/art/README.md
 - [ ] G: CI — run `validate_assets.py --skip-renders` on art changes (needs Blender in CI or a numpy-only path)
 - [ ] G: 1-day Rive part-rig spike with low-tier frame-time measurement (docs/14 §4)
+- [ ] J: docs/09 §4 "As built" — first hint per session (route, across resets) free, then 100 coins via `WalletCubit.spendCoins(…, 'hint')`; too few coins → dialog: rewarded ad (`extra_hint`) or cancel; no ad → message; analytics `source` free/coins/ad. No confirm before spending (HUD tooltip shows the price)
+- [ ] J: docs/14 §5 runtime — `Settings.graphicsQuality` overrides `ArtTier.select` (auto = density); `GameplayScreen` preloads the common atlas and hands it over with `HasCommonAtlas.useAtlas`; `loadAtlasOnce` is the sandbox fallback; a tier change mid-level applies from the next level
+- [ ] J: docs/03 §4 / docs/16 §2 — `GamePresentation` (lib/game/render) is the game-side view of settings + loadout (lib/game may not import lib/data); `AppScope.controllerFactory` is now a builder `(presentation) => factory`; changes go UI → `PresentationChanged` → `GameplayBloc` → `GamePresentationTarget.applyPresentation`
+- [ ] J: docs/06 §3 / docs/08 — reduce motion reaches the game but nothing in-game uses it yet (no shake/hit-stop/flash exists); new effects must check `game.presentation.reduceMotion`. Cosmetic loadout also reaches the game but no skin art exists yet
 - [x] Runtime: game still draws placeholder shapes — load atlases (tier by device), payload sprites with rotation frames + shadow/shading layers
 - [ ] H: preload the common atlas on the level screen (features) so payloads don’t pop in; then let game/sandbox tests await `game.atlasLoaded`
 - [ ] H: tier from RAM + Settings → Graphics quality override (docs/14 §5)

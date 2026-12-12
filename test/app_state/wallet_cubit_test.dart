@@ -83,5 +83,25 @@ void main() {
       act: (c) async => expect(await c.spend('hook', 80), isFalse),
       expect: () => <WalletState>[],
     );
+
+    blocTest<WalletCubit, WalletState>(
+      'spendCoins returns true and emits the new balance',
+      setUp: () =>
+          when(() => repo.spendCoins(100, 'hint'))
+              .thenAnswer((_) async => const PlayerProgress(coins: 30)),
+      build: () => WalletCubit(repo),
+      act: (c) async => expect(await c.spendCoins(100, 'hint'), isTrue),
+      expect: () => [const WalletState(coins: 30)],
+    );
+
+    blocTest<WalletCubit, WalletState>(
+      'spendCoins returns false when the balance is too low',
+      setUp: () =>
+          when(() => repo.spendCoins(100, 'hint'))
+              .thenAnswer((_) async => null),
+      build: () => WalletCubit(repo),
+      act: (c) async => expect(await c.spendCoins(100, 'hint'), isFalse),
+      expect: () => <WalletState>[],
+    );
   });
 }

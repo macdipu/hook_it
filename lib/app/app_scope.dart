@@ -10,7 +10,9 @@ import 'package:hook_it/data/repositories/progress_repository.dart';
 import 'package:hook_it/data/repositories/settings_repository.dart';
 import 'package:hook_it/data/services/ads_service.dart';
 import 'package:hook_it/data/services/analytics_service.dart';
+import 'package:hook_it/features/gameplay/models/game_presentation_mapping.dart';
 import 'package:hook_it/game/hook_it_game_controller.dart';
+import 'package:hook_it/game/render/game_presentation.dart';
 import 'package:hook_it/levels/level_repository.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -38,8 +40,12 @@ class AppScope extends StatelessWidget {
   /// Levels and the manifest.
   final LevelRepository levelRepository;
 
-  /// Creates a game controller per gameplay route.
-  final HookItGameControllerFactory controllerFactory;
+  /// Builds the factory that creates a game controller per gameplay route.
+  ///
+  /// It gets a function that reads the player's current
+  /// [GamePresentation] (settings and equipped cosmetics), to capture in the
+  /// factory closure.
+  final GameControllerFactoryBuilder controllerFactory;
 
   /// Analytics sink.
   final AnalyticsService analytics;
@@ -57,9 +63,6 @@ class AppScope extends StatelessWidget {
         RepositoryProvider<ProgressRepository>.value(value: progressRepository),
         RepositoryProvider<SettingsRepository>.value(value: settingsRepository),
         RepositoryProvider<LevelRepository>.value(value: levelRepository),
-        RepositoryProvider<HookItGameControllerFactory>.value(
-          value: controllerFactory,
-        ),
         RepositoryProvider<AnalyticsService>.value(value: analytics),
         RepositoryProvider<AdsService>.value(value: ads),
       ],
@@ -96,7 +99,19 @@ class AppScope extends StatelessWidget {
             ),
           ),
         ],
-        child: child,
+        child: RepositoryProvider<HookItGameControllerFactory>(
+          create: (c) {
+            final settings = c.read<SettingsCubit>();
+            final cosmetics = c.read<CosmeticsCubit>();
+            return controllerFactory(
+              () => gamePresentationFrom(
+                settings: settings.state.settings,
+                loadout: cosmetics.state.loadout,
+              ),
+            );
+          },
+          child: child,
+        ),
       ),
     );
   }
@@ -107,3 +122,9 @@ T _started<T>(T cubit, Future<void> Function(T) start) {
   unawaited(start(cubit));
   return cubit;
 }
+
+/// Builds a [HookItGameControllerFactory] whose controllers read the
+/// player's visual choices from [presentation] when they are created.
+typedef GameControllerFactoryBuilder = HookItGameControllerFactory Function(
+  GamePresentation Function() presentation,
+);

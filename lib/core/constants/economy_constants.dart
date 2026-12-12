@@ -45,3 +45,9 @@ const Duration kInterstitialMinInterval = Duration(minutes: 4);
 
 /// No interstitial during the first part of a session.
 const Duration kInterstitialSessionGrace = Duration(minutes: 3);
+
+/// The `spendCoins` reason logged for a paid hint.
+const String kHintSpendReason = 'hint';
+
+/// The rewarded-ad placement that pays for a hint.
+const String kHintAdPlacement = 'extra_hint';

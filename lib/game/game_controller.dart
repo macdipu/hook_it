@@ -3,6 +3,7 @@ import 'dart:math' as math;
 
 import 'package:hook_it/game/hook_it_game.dart';
 import 'package:hook_it/game/hook_it_game_controller.dart';
+import 'package:hook_it/game/render/game_presentation.dart';
 import 'package:hook_it/levels/level_repository.dart';
 import 'package:hook_it/levels/model/level_definition.dart';
 import 'package:hook_it/simulation/command_log.dart';
@@ -21,16 +22,39 @@ import 'package:hook_it/simulation/game_events.dart';
 /// in this attempt, or the last one). No ghost simulation runs, and the
 /// player's game is not touched. Without a repository or a solution file,
 /// [showHint] does nothing.
-class GameController implements HookItGameController {
-  /// Creates a controller and its game for [level].
-  GameController(this.level, {this.levels}) {
-    _game = HookItGame(level: level, onEvent: _forward);
+///
+/// **Presentation**: the game gets the player's visual choices
+/// ([GamePresentation]) when it is created and again through
+/// [applyPresentation]. They never reach physics.
+class GameController implements HookItGameController, GamePresentationTarget {
+  /// Creates a controller and its game for [level], drawn with
+  /// [presentation].
+  GameController(
+    this.level, {
+    this.levels,
+    GamePresentation presentation = const GamePresentation(),
+  }) {
+    _game = HookItGame(
+      level: level,
+      onEvent: _forward,
+      presentation: presentation,
+    );
   }
 
   /// Returns a [HookItGameControllerFactory] whose controllers read hints
   /// from [levels].
-  static HookItGameControllerFactory factory({LevelRepository? levels}) =>
-      (level) => GameController(level, levels: levels);
+  ///
+  /// [presentation] is read once per controller, when it is created, so
+  /// every level starts with the player's current settings and cosmetics.
+  static HookItGameControllerFactory factory({
+    LevelRepository? levels,
+    GamePresentation Function()? presentation,
+  }) =>
+      (level) => GameController(
+        level,
+        levels: levels,
+        presentation: presentation?.call() ?? const GamePresentation(),
+      );
 
   @override
   final LevelDefinition level;
@@ -94,5 +118,14 @@ class GameController implements HookItGameController {
   Future<void> dispose() async {
     await _game.destroy();
     await _events.close();
+  }
+
+  /// Replaces the game's [GamePresentation]; visual components see it from
+  /// the next frame. A different art tier applies from the next level (the
+  /// loaded atlas is kept).
+  @override
+  void applyPresentation(GamePresentation presentation) {
+    if (_game.isDestroyed) return;
+    _game.presentation = presentation;
   }
 }

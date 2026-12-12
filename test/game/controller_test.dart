@@ -5,6 +5,8 @@ import 'package:flame_forge2d/flame_forge2d.dart';
 import 'package:flame_test/flame_test.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hook_it/game/game_controller.dart';
+import 'package:hook_it/game/render/art_tier.dart';
+import 'package:hook_it/game/render/game_presentation.dart';
 import 'package:hook_it/levels/level_repository.dart';
 import 'package:hook_it/simulation/command_log.dart';
 import 'package:hook_it/simulation/commands.dart';
@@ -40,6 +42,8 @@ void main() {
       level,
       levels: withRepository ? levels : null,
     );
+    // No art in unit tests: skip the atlas load (it needs the binding).
+    controller.game.useAtlas(null);
     await initializeGame(() => controller.game);
     await controller.game.ready();
     return controller;
@@ -50,6 +54,40 @@ void main() {
     expect(controller, isA<GameController>());
     expect(controller.level, same(level));
     await controller.dispose();
+  });
+
+  test('the factory reads the presentation for each controller', () async {
+    var presentation = const GamePresentation(reduceMotion: true);
+    final factory = GameController.factory(
+      levels: levels,
+      presentation: () => presentation,
+    );
+    final first = factory(level) as GameController;
+    presentation = const GamePresentation(artTier: ArtTier.low);
+    final second = factory(level) as GameController;
+    expect(first.game.presentation, const GamePresentation(reduceMotion: true));
+    expect(
+      second.game.presentation,
+      const GamePresentation(artTier: ArtTier.low),
+    );
+    await first.dispose();
+    await second.dispose();
+  });
+
+  test('applyPresentation replaces the game presentation', () async {
+    final controller = GameController(level)
+      ..applyPresentation(const GamePresentation(leftHanded: true));
+    expect(
+      controller.game.presentation,
+      const GamePresentation(leftHanded: true),
+    );
+    await controller.dispose();
+    // Ignored once the game is gone.
+    controller.applyPresentation(const GamePresentation());
+    expect(
+      controller.game.presentation,
+      const GamePresentation(leftHanded: true),
+    );
   });
 
   test('events are forwarded; reel goes to the next tick', () async {

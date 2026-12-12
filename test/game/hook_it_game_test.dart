@@ -10,6 +10,8 @@ import 'package:hook_it/game/components/hook/rope_renderer.dart';
 import 'package:hook_it/game/components/payloads/payload_component.dart';
 import 'package:hook_it/game/hook_it_game.dart';
 import 'package:hook_it/game/input/input_router.dart';
+import 'package:hook_it/game/render/art_tier.dart';
+import 'package:hook_it/game/render/game_presentation.dart';
 import 'package:hook_it/game/simulation_rules.dart';
 import 'package:hook_it/levels/model/level_definition.dart';
 import 'package:hook_it/simulation/commands.dart';
@@ -57,6 +59,39 @@ void main() {
       expect(game.tick, greaterThan(0));
       // destroy() waits a real event-loop turn.
       await tester.runAsync(game.destroy);
+    },
+  );
+
+  testWithGame(
+    'a preloaded atlas settles payload art before the first frame',
+    // The gameplay screen preloads the atlas; `null` = failed or no art.
+    () => create()..useAtlas(null),
+    (game) async {
+      await game.ready();
+      expect(await game.atlasLoaded, isNull);
+      expect(game.atlasPending, isFalse);
+      final payload = game.world.children.whereType<PayloadComponent>().single;
+      expect(payload.artResolved, isTrue);
+      await game.destroy();
+    },
+  );
+
+  testWithGame(
+    'keeps its presentation for visual code only',
+    () {
+      return HookItGame(
+        level: loadLevelFile('assets/levels/w1/w1_002.json'),
+        presentation: const GamePresentation(reduceMotion: true),
+      );
+    },
+    (game) async {
+      await game.ready();
+      // Loading without a preload still works (sandbox-style fallback).
+      await game.atlasLoaded;
+      expect(game.presentation.reduceMotion, isTrue);
+      game.presentation = const GamePresentation(artTier: ArtTier.low);
+      expect(game.presentation.artTier, ArtTier.low);
+      await game.destroy();
     },
   );
 
