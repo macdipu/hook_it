@@ -141,7 +141,7 @@ Owns: `lib/features/**`, `lib/app/**`, `lib/app_state/**`, `lib/main.dart`, `lib
 
 ---
 ## K: Play-test fixes
-**IN PROGRESS (agent-k, chowdhury, 2026-12-12)** · branch `wp/k-playtest-fixes`
+**DONE (2026-12-12)** · merged · cancelled drag no longer fires (one fire per aiming drag); sandbox launcher at (1.2, 9.4) reaches p1–p5, a1–a3, lever handle
 Owns: `lib/game/input/**`, `lib/game/simulation_rules.dart`, `lib/game/hook_it_game.dart`, `lib/features/gameplay/**`, `assets/levels/sandbox.json`, matching tests
 - [ ] Emulator run: first drag in w1_001 (after a Hint tap) counted 2 moves; not reproduced after Reset — find cause, regression test
 - [ ] Sandbox: launcher can reach payloads/anchors (shelf blocks every shot today)
