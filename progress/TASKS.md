@@ -127,7 +127,7 @@ Owns: `docs/**`, `tool/README.md`
 
 ---
 ## I: World 1 levels 6–10
-**IN PROGRESS (agent-i, chowdhury, 2026-12-12)** · branch `wp/i-w1-levels`
+**DONE (2026-12-12)** · merged · w1_006–010 (fuzz 85–94 %), briefs, manifest
 Owns: `assets/levels/w1/w1_006..010.json`, `assets/solutions/w1/w1_006..010.solution.json`, `assets/levels/manifest.json` (w1 list), `levels/briefs/w1_006..010.md` + status board
 - [ ] 5 levels per docs/07 W1 plan, validated, solutions recorded, fuzz 80–95 % (harder than 1–5)
 
@@ -186,6 +186,13 @@ Format: `- [ ] <WP>: <what> — <why>`
 - [x] Runtime: game still draws placeholder shapes — load atlases (tier by device), payload sprites with rotation frames + shadow/shading layers
 - [ ] H: preload the common atlas on the level screen (features) so payloads don’t pop in; then let game/sandbox tests await `game.atlasLoaded`
 - [ ] H: tier from RAM + Settings → Graphics quality override (docs/14 §5)
+- [ ] Physics: lever joint limit fails under a reeling rope (arm overshoots, spins loose after ~25 ticks) — stop reel when the lever fires or cap reel on handles
+- [ ] Physics: `kMaxReelableMass` ineffective when taut (`max(L-0.067, dist-0.2)` = L-0.067) — heavy payloads lift
+- [ ] Physics: MECHANISM (gates/platforms) not in `kHookRayMask` — hook passes through a closed gate
+- [ ] UX: target `accepts` / payload tags not drawn — player cannot tell which bin takes which payload
+- [ ] Physics: restitution mixes by max — rubber bounces on everything, settles slowly
+- [ ] Physics: reeling to min length orbits the payload round the launcher
+- [ ] Levels: w1_010 reuses w1_006 top half
 
 ## History
 - **M1 (DONE 2026-12-12):** `LevelWorld` fixed tick + `TickRules`; Box2D v3 rope spike → ADR-0017; payload specs; sandbox at `/debug/sandbox`.
