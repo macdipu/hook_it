@@ -10,6 +10,7 @@ import 'package:hook_it/game/input/input_router.dart';
 import 'package:hook_it/game/level_entities.dart';
 import 'package:hook_it/game/level_factory.dart';
 import 'package:hook_it/game/level_world.dart';
+import 'package:hook_it/game/render/game_presentation.dart';
 import 'package:hook_it/game/render/hook_it_atlas.dart';
 import 'package:hook_it/game/simulation_rules.dart';
 import 'package:hook_it/game/tick_rules.dart';
@@ -33,18 +34,34 @@ import 'package:material_ui/material_ui.dart';
 /// [destroy] when the game is gone for good.
 class HookItGame extends Forge2DGame<LevelWorld> with HasCommonAtlas {
   /// Creates the game for [level]; events go to [onEvent].
-  HookItGame({required this.level, this.onEvent})
-    : super(
-        world: LevelWorld(),
-        metersToPixels: 1,
-        camera: CameraComponent.withFixedResolution(
-          width: level.world.width,
-          height: level.world.height,
-        ),
-      );
+  ///
+  /// [presentation] holds the player's visual choices at creation; the
+  /// controller replaces it when they change.
+  HookItGame({
+    required this.level,
+    this.onEvent,
+    this.presentation = const GamePresentation(),
+  }) : super(
+         world: LevelWorld(),
+         metersToPixels: 1,
+         camera: CameraComponent.withFixedResolution(
+           width: level.world.width,
+           height: level.world.height,
+         ),
+       );
 
   /// The level being played.
   final LevelDefinition level;
+
+  /// The player's visual choices (art tier, reduce motion, left-hand mode,
+  /// cosmetics).
+  ///
+  /// Visual-only: physics, rules and input never read it, so replays do
+  /// not depend on it. The art tier is used once, when the atlas loads;
+  /// later changes apply from the next level. No in-game effect honours
+  /// [GamePresentation.reduceMotion] yet, because the game has no camera
+  /// shake, hit-stop or flash; new effects must check it.
+  GamePresentation presentation;
 
   /// Receives every event of every attempt.
   final GameEventListener? onEvent;
@@ -85,7 +102,11 @@ class HookItGame extends Forge2DGame<LevelWorld> with HasCommonAtlas {
       ..anchor = Anchor.topLeft
       ..position = Vector2.zero();
     unawaited(
-      loadAtlasOnce(Vector2(level.world.width, level.world.height), images),
+      loadAtlasOnce(
+        Vector2(level.world.width, level.world.height),
+        images,
+        tier: presentation.artTier,
+      ),
     );
     _build(world);
   }
