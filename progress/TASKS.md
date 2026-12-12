@@ -39,7 +39,7 @@ Parallel lanes after C0: **A, B, C, E, G** at once; **D** after B's models; **F*
 ---
 
 ## C0: Contracts (types and interfaces only)
-**READY** · branch `wp/c0-contracts` · gates A–F
+**IN PROGRESS (claude-opus, chowdhury, 2026-12-12)** · branch `wp/c0-contracts` · gates A–F
 Goal: freeze the types every lane codes against, with stub implementations that compile. No behaviour.
 Owns:
 - `lib/simulation/`: `entity_ref.dart` (EntityId, EntityKind, EntityRef), `commands.dart` (sealed GameCommand: Aim/Fire/Release/ReelStart/ReelStop, `quantiseAngle`), `game_events.dart` (sealed GameEvent per docs/03 §4.1, FailReason), `rope_state.dart` (RopePhase, RopeState, RopeEffect, RopeTransition, HitInfo/HitKind, CutReason), `win_status.dart` (WinStatus sealed, DeliveryRequirement), `contact_log.dart` (ContactEvent value types + ContactLog API)
