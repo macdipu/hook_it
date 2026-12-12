@@ -76,6 +76,9 @@ flutter:
     - assets/levels/
     - assets/levels/w1/
     - assets/solutions/w1/
+    - assets/images/common/high/
+    - assets/images/common/standard/
+    - assets/images/common/low/
 
   # To add assets to your application, add an assets section, like this:
   # assets:

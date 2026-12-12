@@ -106,7 +106,7 @@ Owns: `lib/game/hook_it_game.dart`, `lib/game/simulation_rules.dart` (TickRules 
 - [ ] Merge and re-verify each lane; keep docs and ADR index current
 
 ## G: Art pipeline (independent)
-**IN PROGRESS (agent-g, chowdhury, 2026-12-12)** · branch `wp/g-art` · no Dart dependencies
+**DONE (2026-12-12)** · merged · scripted master scene, render/pack/validate (Blender Python), 6 payload atlases × 3 tiers, Hookie spike → keep hybrid plan
 Owns: `art/**`, `tool/art/**`
 - [ ] Master Blender scene per docs/14 §2 (Git LFS is set up)
 - [ ] `render_sprites.py`, `pack_atlases.py`, `validate_assets.py` (headless)
@@ -139,6 +139,12 @@ Format: `- [ ] <WP>: <what> — <why>`
 - [ ] Design: payload held at min rope length blocks nearby shots (hook hits held payload = miss; w1_005 uses it)
 - [ ] Design: W1 1–5 fuzz 100 % — likely easy; playtest
 - [ ] E/F: hints still free — charge via `spendCoins` (100) after first free hint
+- [x] G: pubspec — `assets/images/common/{high,standard,low}/`
+- [ ] G: docs/14 — tier layout `assets/images/<atlas>/<tier>/<atlas>.atlas.{png,json}`, `hook_it_atlas/1` JSON, shading layer = hardLight over albedo, rotation frames i·360/32° clockwise, 2 px padding + bleed, YAML-subset configs, `-- --config <name>` CLI
+- [ ] G: tool/README.md — add build_master_scene.py, build_models.py, build_all.sh; link tool/art/README.md
+- [ ] G: CI — run `validate_assets.py --skip-renders` on art changes (needs Blender in CI or a numpy-only path)
+- [ ] G: 1-day Rive part-rig spike with low-tier frame-time measurement (docs/14 §4)
+- [ ] Runtime: game still draws placeholder shapes — load atlases (tier by device), payload sprites with rotation frames + shadow/shading layers
 
 ## History
 - **M1 (DONE 2026-12-12):** `LevelWorld` fixed tick + `TickRules`; Box2D v3 rope spike → ADR-0017; payload specs; sandbox at `/debug/sandbox`.
