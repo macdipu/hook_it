@@ -1,0 +1,14 @@
+# Solid material tile, metal (docs/08 §3, docs/14 §3 "solids are 9-slice").
+# A 1 m x 1 m face, 0.3 m deep. Drawn 9-slice at runtime: the corners keep
+# their size, edges and centre repeat along the solid (SolidArt in
+# lib/game/render/solid_art.dart).
+name: tile_metal
+world: common
+category: solid
+atlas: common
+type: static
+source: art/props/tile_metal.blend
+collection: tile_metal
+layers: [lit]
+# 1 m wide; 1 m * cos 15° + 0.3 m * sin 15° tall (front face + top).
+size_m: [1.0, 1.044]

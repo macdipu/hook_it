@@ -1,0 +1,11 @@
+# Gear collectible (docs/08 §3: shiny golden cog), face-on to the camera,
+# spun at runtime (one sprite, rotated). Radius kGearRadius = 0.3 m.
+name: gear
+world: common
+category: collectible
+atlas: common
+type: static
+source: art/props/gear_cog.blend
+collection: gear_cog
+layers: [lit]
+size_m: [0.60, 0.60]

@@ -1,0 +1,11 @@
+# Anchor (docs/08 §3: brass ring on a bolt), face-on to the camera.
+# Matches the 0.15 m sensor radius of AnchorComponent.
+name: ring
+world: common
+category: anchor
+atlas: common
+type: static
+source: art/props/anchor_ring.blend
+collection: anchor_ring
+layers: [lit]
+size_m: [0.30, 0.30]

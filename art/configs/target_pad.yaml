@@ -1,0 +1,12 @@
+# Target kind 'pad' (TargetKind.pad, docs/05 §3.4, docs/08 §3). Rendered at a
+# nominal size and drawn 9-slice over the target rectangle (TargetArt).
+name: pad
+world: common
+category: target
+atlas: common
+type: static
+source: art/props/target_pad.blend
+collection: target_pad
+layers: [lit]
+# 1.4 x 0.2 x 0.8 m plinth, seen 15° down.
+size_m: [1.41, 0.39]
