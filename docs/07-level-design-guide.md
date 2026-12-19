@@ -115,6 +115,6 @@ Launchers: (1.4, 2) or (1.6, 2) top left, except w1_009 at (5, 2), aiming −15.
 Engine behaviour these levels rely on or work around (WP L, 2026-12-19, fixed the lever, heavy-reel and gate issues; see 04-physics-spec.md §4, §6, §8.1):
 - **Lever under a reeling rope:** the reel never drives the arm past its limit (reel floor), so holding reel after the trigger is safe.
 - **Closed gates and platforms block the hook** and the aim line; open gates do not.
-- **Restitution mixes by max:** rubber bounces on everything and settles slowly, so w1_007 uses a V-shaped cup; its win comes about 10 s after release.
+- **Restitution mixes by max** (WP V, docs/04 §5.1): a pair bounces like the bouncier surface. Rubber solids (0.70) are the bouncy surfaces for every payload, a wooden box included (w1_010). The rubber ball (0.45) bounces moderately off wood, stone and metal and settles in about 2 s; before WP V it bounced at 0.80 on everything, which is why w1_007 uses a V-shaped cup.
 - **Heavy payloads are dragged, never lifted** (reel motor capped at `kMaxReelForce`); w1_009 was re-recorded for this.
 - **Targets and payload tags aren't drawn yet (WP M):** in w1_009 the player reads the bins only from the payload kinds.

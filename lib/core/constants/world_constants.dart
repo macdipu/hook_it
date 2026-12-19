@@ -30,6 +30,9 @@ const double kStoneRestitution = 0;
 const double kRubberFriction = 0.9;
 
 /// Restitution of `rubber` solids.
+///
+/// Box2D v3 mixes restitution by max, so every payload bounces at least this
+/// much on rubber: rubber solids are the bouncy surfaces (docs/04 §5.1).
 const double kRubberRestitution = 0.7;
 
 /// Friction of `ice` solids.

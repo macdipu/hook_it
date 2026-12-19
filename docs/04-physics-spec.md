@@ -69,12 +69,28 @@ Rope-cut raycast mask (`kRopeCutRayMask`): `HAZARD_CUTTER`.
 
 | Payload | Shape | Size (m) | Density | Friction | Restitution | Gravity scale | Notes |
 |---|---|---|---|---|---|---|---|
-| Rubber ball | circle | r 0.35 | 1.0 | 0.6 | 0.80 | 1.0 | bullet |
+| Rubber ball | circle | r 0.35 | 1.0 | 0.6 | 0.45 | 1.0 | bullet; bounces 0.70 on rubber solids (§5.1) |
 | Iron ball | circle | r 0.40 | 7.5 | 0.5 | 0.10 | 1.0 | metallic; mass above reel limit |
 | Wooden box | box | 0.8 × 0.8 | 0.6 | 0.8 | 0.15 | 1.0 | floats |
 | Balloon | circle | r 0.40 | 0.05 | 0.2 | 0.30 | −0.35 | linear damping 1.5; pops |
 | Boom barrel | box (rounded) | 0.7 × 0.9 | 1.2 | 0.6 | 0.10 | 1.0 | explosive |
 | Ice block | box | 0.8 × 0.8 | 0.9 | 0.02 | 0.05 | 1.0 | melts: scale −20%/s in fire (post-MVP; not built) |
+
+### 5.1 Restitution mixing
+
+Box2D v3 mixes the restitution of a contact by **max**: a pair bounces like the bouncier of its two surfaces. The game keeps that rule and chooses the per-shape values for it (ADR-0017 findings). Each value means "the least this surface bounces on anything":
+- **Rubber solids** (`kRubberRestitution` 0.70) are the bouncy surfaces. Every payload bounces off them at 0.70 or more, including a wooden box (the w1_010 bank shot).
+- **The rubber ball** (0.45) bounces moderately off hard surfaces (wood, stone, metal, ice): it rises to about 20 % of its drop height and settles within about 2 s. On a rubber solid it bounces at 0.70 (about 50 %).
+- **Hard pairs** (wood, metal, stone, ice with a non-rubber payload) keep the payload's own small value (≤ 0.15) and barely bounce.
+
+| Pair restitution (max) | wood 0.10 | metal 0.05 | stone 0 | ice 0.02 | rubber 0.70 |
+|---|---|---|---|---|---|
+| Rubber ball 0.45 | 0.45 | 0.45 | 0.45 | 0.45 | 0.70 |
+| Wooden box 0.15 | 0.15 | 0.15 | 0.15 | 0.15 | 0.70 |
+| Iron ball 0.10 | 0.10 | 0.10 | 0.10 | 0.10 | 0.70 |
+| Balloon 0.30 | 0.30 | 0.30 | 0.30 | 0.30 | 0.70 |
+
+Impacts slower than `WorldDef.restitutionThreshold` (1 m/s, the Box2D default) never bounce. Rejected rules: geometric mean √(a·b) makes a wooden box nearly dead on rubber (0.32) and a rubber ball dead on stone (0); min makes rubber solids dead for every hard payload. Both need a world restitution callback, which forge2d 0.15.3 does not expose (ADR-0017 findings).
 
 ## 6. Hook and rope constants
 
