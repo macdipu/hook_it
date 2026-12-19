@@ -21,6 +21,7 @@ ADRs record **why** a significant decision was made. They are immutable once Acc
 | [0015](0015-3d-look-visual-pipeline.md) | 3D-rendered look on 2D physics (2.5D) | Accepted |
 | [0016](0016-content-scale.md) | Content scale: 60 levels at launch, 200+ planned | Accepted |
 | [0017](0017-box2d-v3-rope-distance-joint.md) | Native Box2D v3 backend; rope as a limited distance joint | Accepted |
+| [0018](0018-visual-event-channel.md) | Read-only visual event channel from the tick to visual components | Accepted |
 
 ## Template
 

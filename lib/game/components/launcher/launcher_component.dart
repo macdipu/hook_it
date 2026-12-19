@@ -4,6 +4,8 @@ import 'dart:math' as math;
 import 'package:flame_forge2d/flame_forge2d.dart';
 import 'package:hook_it/core/constants/render_constants.dart';
 import 'package:hook_it/game/components/launcher/aim_math.dart';
+import 'package:hook_it/game/events/listens_to_visual_events.dart';
+import 'package:hook_it/game/events/visual_event.dart';
 import 'package:hook_it/game/fx/fx_probe.dart';
 import 'package:hook_it/game/fx/launcher_recoil.dart';
 import 'package:hook_it/game/fx/steam_puff_effect.dart';
@@ -20,11 +22,12 @@ import 'package:material_ui/material_ui.dart';
 /// [aimAngle]; that is visual only. With the common atlas loaded it draws
 /// the rendered base and turret ([LauncherArt]), otherwise a placeholder.
 ///
-/// Each accepted fire (the attempt's move count going up, read through
-/// [FxProbe]) kicks the turret back along the barrel ([recoil]) and puffs
-/// steam at the muzzle ([SteamPuffEffect]); see [onFired]. Both are
-/// cosmetic and never touch the body.
-class LauncherComponent extends BodyComponent with SceneArtRendering {
+/// Each accepted fire (a [HookFired] visual event, ADR-0018) kicks the
+/// turret back along the barrel ([recoil]) and puffs steam at the muzzle
+/// ([SteamPuffEffect]); see [onFired]. Both are cosmetic and never touch
+/// the body.
+class LauncherComponent extends BodyComponent
+    with SceneArtRendering, ListensToVisualEvents {
   /// Creates a launcher [id] at [position] (metres) that can aim between
   /// [minAngle] and [maxAngle] (radians, clockwise from +x).
   ///
@@ -85,23 +88,21 @@ class LauncherComponent extends BodyComponent with SceneArtRendering {
   /// The turret's cosmetic recoil.
   final LauncherRecoil recoil = LauncherRecoil();
 
-  int? _seenMoves;
-
   @override
   void update(double dt) {
     super.update(dt);
     recoil.update(dt);
-    final moves = FxProbe.movesOf(this);
-    if (moves == null) return;
-    final seen = _seenMoves;
-    _seenMoves = moves;
-    if (seen != null && moves > seen) onFired();
+  }
+
+  @override
+  void onVisualEvent(VisualEvent event) {
+    if (event is HookFired) onFired();
   }
 
   /// Plays the fire feedback: the turret recoils (skipped with reduced
   /// motion) and a steam puff appears at the muzzle.
   ///
-  /// Called when the attempt's move count goes up; visual only.
+  /// Called on each [HookFired] event; visual only.
   void onFired() {
     if (!FxProbe.reduceMotion(this)) recoil.kick();
     final p = parent;

@@ -4,6 +4,9 @@ import 'package:hook_it/game/components/hook/hook_sweep.dart';
 import 'package:hook_it/game/components/hook/rope_controller.dart';
 import 'package:hook_it/game/components/hook/rope_effect_runner.dart';
 import 'package:hook_it/game/components/mechanisms/lever_component.dart';
+import 'package:hook_it/game/events/rope_visual_events.dart';
+import 'package:hook_it/game/events/visual_event.dart';
+import 'package:hook_it/game/events/visual_event_bus.dart';
 import 'package:hook_it/game/level_entities.dart';
 import 'package:hook_it/game/tick_rules.dart';
 import 'package:hook_it/game/world_rules.dart';
@@ -38,7 +41,7 @@ typedef GameEventListener = void Function(GameEvent event);
 /// 3. [postStep] runs the [worldRules] first (contacts, hazards, gears,
 ///    barrels, out of bounds, targets), then cuts the rope when an end body
 ///    was destroyed or a cutter crosses it, then updates the [win]
-///    evaluator.
+///    evaluator. Last, it flushes the tick's [visualEvents] (ADR-0018).
 ///
 /// One instance serves one attempt: a reset builds a new world, new
 /// entities and new rules, so there is nothing to clear.
@@ -110,6 +113,14 @@ class SimulationRules implements TickRules {
   /// The accepted commands of this attempt, for recording a solution.
   final CommandLog log = CommandLog();
 
+  /// The read-only visual event channel of this attempt (ADR-0018).
+  ///
+  /// Events are recorded during a tick and flushed at the end of
+  /// [postStep]. Nothing here reads them back, so they never change the
+  /// simulation.
+  final VisualEventBus visualEvents = VisualEventBus();
+
+  int _tick = 0;
   int _moves = 0;
   int _gears = 0;
   int? _endTick;
@@ -135,6 +146,7 @@ class SimulationRules implements TickRules {
 
   @override
   void applyCommands(int tick) {
+    _tick = tick;
     final commands = queue.drain(tick);
     if (status is! InProgress) return;
     for (final command in commands) {
@@ -148,6 +160,7 @@ class SimulationRules implements TickRules {
 
   @override
   void preStep(int tick) {
+    _tick = tick;
     worldRules.preStep(tick);
     rope.tickReel();
     switch (hook.preStep(tick)) {
@@ -162,10 +175,17 @@ class SimulationRules implements TickRules {
 
   @override
   void postStep(int tick) {
+    _tick = tick;
+    _postStep(tick);
+    visualEvents.flush();
+  }
+
+  void _postStep(int tick) {
     worldRules.postStep(tick);
     final report = worldRules.lastReport;
 
-    for (final _ in report.gearsCollected) {
+    for (final id in report.gearsCollected) {
+      visualEvents.record(GearPickedUp(tick, id));
       _gears++;
       _emit(GearCollected(_gears, entities.gears.length));
     }
@@ -219,6 +239,9 @@ class SimulationRules implements TickRules {
   void _run(RopeTransition transition) {
     if (transition.isNone) return;
     _effects.run(transition);
+    if (visualEvents.hasListeners) {
+      visualEvents.recordAll(ropeVisualEvents(transition, _tick));
+    }
     if (transition.from.phase != transition.to.phase) {
       _emit(RopeChanged(transition.to.phase));
     }

@@ -165,3 +165,10 @@ const double kGearSparkleRadius = 0.06;
 
 /// Sparkle colour.
 const Color kGearSparkleColor = Color(0xFFFFF1B0);
+
+/// How long an anchor ring spins when a rope is tied to it, in seconds.
+const double kAnchorSpinSeconds = 0.45;
+
+/// How far the anchor ring turns when a rope is tied to it, in full turns
+/// (clockwise; eased out).
+const double kAnchorSpinTurns = 1;
