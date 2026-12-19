@@ -196,7 +196,7 @@ Owns: `assets/levels/w1/w1_010.json`, `assets/solutions/w1_010*`, `levels/briefs
 
 ---
 ## R: Visual events (fire / attach) + anchor spin
-**IN PROGRESS (agent-r, chowdhury, 2026-12-20)** · branch `wp/r-visual-events`
+**DONE (2026-12-20)** · merged · VisualEventBus (ADR-0018), launcher/anchor fx on events, anchor spin
 Owns: `lib/game/components/hook/**` (event emission only), `lib/game/simulation_rules.dart` (events only), new `lib/game/events/**`, `lib/game/fx/{fx_probe,launcher_recoil,anchor_glow}.dart`, rendering in `lib/game/components/{launcher,anchors}/**`, matching tests
 - [ ] Read-only visual event stream (fired, hooked, retargeted, released, missed, gear collected); fx use it instead of polling
 - [ ] Anchor spin on attach
@@ -266,8 +266,10 @@ Format: `- [ ] <WP>: <what> — <why>`
 - [x] N: target art must leave room for the accepts marker row above targets
 - [x] Docs: docs/14 §1 `art/props/`, §3 tiled vs stretched 9-slice, §5 `LauncherArt`/`SpriteArt`/`SolidArt`/`TargetArt`/`NineSlice`/`SceneArtRendering`, atlas sizes; docs/08 target kinds basket/pad/pipe (not cup/zone)
 - [x] Art: launcher recoil/steam, anchor glow pulse, gear magnet pop, chain solid art
-- [ ] Hook: explicit fire/attach events for visual code (P polls move count and rope state)
+- [x] Hook: explicit fire/attach events for visual code (P polls move count and rope state)
 - [ ] Art: rendered steam-puff/sparkle sprites; anchor spin on attach
+- [ ] Docs: docs/03 §2.2/§4 visual event channel (ADR-0018); docs/08 §6 fx triggers + anchor spin as built
+- [ ] Gear pop could trigger from `GearPickedUp` (optional)
 
 ## History
 - **M1 (DONE 2026-12-12):** `LevelWorld` fixed tick + `TickRules`; Box2D v3 rope spike → ADR-0017; payload specs; sandbox at `/debug/sandbox`.
