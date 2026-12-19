@@ -297,7 +297,7 @@ Collision categories and masks are listed in [04-physics-spec.md](04-physics-spe
 
 ### 2.4 Hook projectile (sweep raycast)
 
-The hook is **not** a physics body. `HookProjectile.preStep` calls `HookSweep.step(from, direction, travelled)` once per tick, which returns `HookFlying`, `HookHit(HitInfo)` or `HookMissed`. Each tick sweeps one segment of `kHookSpeed * kFixedDt` (shortened to the remaining range) and resolves it with ray casts using mask `kHookRayMask` (`PAYLOAD | ANCHOR | HANDLE | SOLID`). The first candidate in the segment wins:
+The hook is **not** a physics body. `HookProjectile.preStep` calls `HookSweep.step(from, direction, travelled)` once per tick, which returns `HookFlying`, `HookHit(HitInfo)` or `HookMissed`. Each tick sweeps one segment of `kHookSpeed * kFixedDt` (shortened to the remaining range) and resolves it with ray casts using mask `kHookRayMask` (`PAYLOAD | ANCHOR | HANDLE | SOLID | MECHANISM`). Solid mechanism parts (closed gates, platforms, seesaw planks) block like solids; mechanism sensors (button plates) and lever arms are skipped, so only a lever's handle is hookable. An open gate has moved aside and blocks nothing. The first candidate in the segment wins:
 
 1. **Centre ray:** every shape it hits. Nothing past the first solid on the centre ray counts.
 2. **Payload magnet:** two extra rays offset by `kPayloadAssistRadius` (0.25 m) to each side of the centre ray. A payload one of them hits counts, unless a solid on that same side ray comes first. The magnet is therefore measured from the payload's **surface**, not its centre.
@@ -328,7 +328,7 @@ class RopeController implements RopeEnds {
 }
 ```
 
-The pinned backend (native Box2D v3) has no `RopeJoint`. The rope is one `DistanceJoint` built by `ropeJointDef` with `enableSpring: true`, `hertz: 0`, `enableLimit: true` and range `[0, maxLength]`, attached at both body origins; `setRopeMaxLength` calls `setLengthRange(min: 0, max: next)` and sets `length = next` (ADR-0017). Reeling never lets rope out and wakes both bodies. Box2D v3 joints have no force limit, so the heavy-payload "drag only" rule is soft (ADR-0017, findings).
+The pinned backend (native Box2D v3) has no `RopeJoint`. The rope is one `DistanceJoint` built by `ropeJointDef` with `enableSpring: true`, `hertz: 0`, `enableLimit: true` and range `[0, maxLength]`, attached at both body origins; `setRopeMaxLength` calls `setLengthRange(min: 0, max: next)` and sets `length = next` (ADR-0017). Reeling never lets rope out and wakes both bodies. For a payload heavier than `kMaxReelableMass` the length limit only takes in slack (never below the current distance); the joint's motor reels instead (`motorSpeed = -kReelSpeed`, `maxMotorForce = kMaxReelForce`), so it drags the payload over a floor but never lifts it. The motor runs only while reeling and above the shortest allowed length (04-physics-spec.md §6, ADR-0017).
 
 `RopeEffectRunner` (`lib/game/components/hook/rope_effect_runner.dart`) applies a `RopeTransition`'s effects in order: `SpawnHook` → `hook.launch(launcherPivot, angle)`, `DespawnHook` → `hook.despawn()`, `CreateJoint` → `rope.attach(bodyOf(endA), bodyOf(endB))` (skipped if either body is gone), `DestroyJoint` → `rope.detach()`; `CountMove` and `PlaySfx` go to `onOtherEffect`. Afterwards it sets `rope.reeling = rope.isAttached && transition.to.reeling`.
 

@@ -19,7 +19,7 @@ One finger on the play field, plus one HUD button for reeling. Only the first fi
 
 ### Aim details
 - The aim direction runs from the launcher pivot toward the finger's **current** position. The finger doesn't need to start at the launcher.
-- The aim line length is `kMaxRopeLength`. It ends early at the first solid it hits, so the player sees what the hook will hit.
+- The aim line length is `kMaxRopeLength`. It ends early at the first solid it hits (closed gates and platforms count as solid; open gates do not), so the player sees what the hook will hit.
 - When the line passes within the assist radius of an anchor or payload, it **snaps** and the target glows. That glow confirms "you'll hit this".
 - The angle is clamped to the launcher's `minAngle`/`maxAngle`. Past the clamp, the line turns grey.
 - The line comes from `HookSweep.trace`, the same resolver the hook uses, so it shows exactly what the hook will hit if nothing moves.
@@ -30,7 +30,7 @@ One finger on the play field, plus one HUD button for reeling. Only the first fi
 - It is enabled only while the rope is Tethered, Anchored or Mechanism and the level is playing. Pressing it while the hook is in flight (Retargeting) does nothing; letting go always sends stop.
 - **A successful retarget stops reeling** (to an anchor or to a new payload): the new rope starts at its current length. To reel the new rope, lift the finger and press Reel again. A retarget **miss** keeps the old rope and keeps reeling.
 - Release and rope cuts also stop reeling.
-- Reeling stops at `kMinRopeLength` (0.8 m). Payloads heavier than `kMaxReelableMass` (3 kg) are only dragged, never lifted.
+- Reeling stops at `kMinRopeLength` (0.8 m). Payloads heavier than `kMaxReelableMass` (3 kg) are only dragged, never lifted: a force-capped reel motor (`kMaxReelForce`) pulls them (04-physics-spec.md §6).
 
 ### Hints
 - The Hint button's tooltip says "Hint" while the next hint is free and "Hint (100 coins)" once it costs coins. There is no confirmation before coins are spent; the tooltip shows the price.
@@ -77,7 +77,9 @@ A rope is a few pixels wide and moving. Releasing by tapping anywhere is reliabl
 | Delivery settling | Target ring fills over 0.5 s | rising tone | — |
 | Win | Confetti, Hookie cheers | jingle | success pattern |
 
-Settings: SFX volume, music volume, haptics on/off, reduce motion (turns off camera shake and confetti bursts), and left-hand mode.
+Settings: SFX volume, music volume, haptics on/off, reduce motion (turns off camera shake and confetti bursts), left-hand mode, and graphics quality.
+
+**Graphics quality as built:** a "Graphics quality" heading with the hint "Applies from the next level", then one radio row per tier: Auto (the default; picked from the device), Low, Standard, High (`GraphicsQualitySelector`, `lib/features/settings/widgets/graphics_quality_selector.dart`). Rows are at least 48 dp tall and wrap at large text scales. The choice is stored in `Settings.graphicsQuality`; a level already loaded keeps its atlas (14-art-pipeline.md §5).
 
 **Reduce motion as built:** the Level Complete stars appear without animation. The setting also reaches the game (`GamePresentation.reduceMotion`, 03-low-level-design.md §4.1), but nothing in the game uses it yet, because there is no camera shake, hit-stop or flash. Every new in-game effect of that kind must check `game.presentation.reduceMotion`.
 

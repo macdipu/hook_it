@@ -46,7 +46,9 @@ Delivered either as layered sprite sheets or as a Rive/Spine rig built from rend
 | Hook | Chunky 3-claw grapple | Claws open in flight, clamp on attach |
 | Rope | Braided rope texture | Sag/tension shading, recoil whip on release |
 | Anchor | Brass ring on a bolt | Idle glow pulse; spin on attach |
-| Target basket | Woven basket / pipe / pad per world | Ring fills during settle; celebratory burst |
+| Target | Three kinds: basket, pad, pipe (`kind` in the level file) | Ring fills during settle; celebratory burst |
+| Target accepts markers | Vector glyphs on a dark disc with a light outline, in a row 0.12 m above the target: one per accepted payload kind (rubber ball: red ball with a seam; iron ball: grey ball with a highlight; wooden box: brown crossed square; balloon: pink oval on a string; boom barrel: red barrel with a yellow band), a letter chip per `tag:<t>`, a grey "?" for an unknown id; none when `accepts` is empty (05-level-format-spec.md §3.4) | Static |
+| Solids | 1 m material tile per material (wood, metal, stone, rubber, ice), tiled across boxes and clipped into polygons and circles (14-art-pipeline.md §3); `chain` ground stays a flat placeholder colour | Static |
 | Gear collectible | Shiny golden cog | Rotation loop, magnet pop when collected |
 | Lever, gate, platforms | Mechanical, with bolts | Clunk, slide with dust, light indicators |
 | Saws, spikes, fire, electric | Readable danger silhouettes | Spin blur, heat haze shader, electric arcs |

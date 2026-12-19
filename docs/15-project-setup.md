@@ -192,7 +192,7 @@ BlocBuilder<GameplayBloc, GameplayState>(
 )
 ```
 
-`FlameMultiBlocProvider` is a Flame **component**, not a widget. The cubits are passed in when the game is created, and the provider wraps the visual-only layer inside the game:
+**Planned, not built** (no game component uses `flame_bloc` yet; settings reach the game as a `GamePresentation`, 03-low-level-design.md §4.1). `FlameMultiBlocProvider` is a Flame **component**, not a widget. The cubits are passed in when the game is created, and the provider wraps the visual-only layer inside the game:
 
 ```dart
 // GameplayBloc._onStarted
