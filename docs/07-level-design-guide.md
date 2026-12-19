@@ -120,7 +120,7 @@ Engine behaviour these levels rely on or work around (WP L, 2026-12-19, fixed th
 - **Targets and payload tags aren't drawn yet (WP M):** in w1_009 the player reads the bins only from the payload kinds.
 
 ### Tolerance analysis (WP Z, 2026-12-20)
-No playtest yet, so this measures how forgiving each recorded solution is (`dart run tool/difficulty_report.dart`; about 90 s for W1). For every command, with the other commands fixed, it walks the tick (1-tick steps, ±120) and the fire angle (0.005 rad steps, ±0.5 rad) outward from the recorded value until the first loss. It also runs a seeded jitter curve: 100 runs per point, seed 1, with angle jitter alone, then tick jitter alone. Measured on `ef58041`, before WP V (rubber restitution) and the w1_007 redesign; V leaves the other W1 replays and fuzz unchanged.
+No playtest yet, so this measures how forgiving each recorded solution is (`dart run tool/difficulty_report.dart`; about 90 s for W1). For every command, with the other commands fixed, it walks the tick (1-tick steps, ±120) and the fire angle (0.005 rad steps, ±0.5 rad) outward from the recorded value until the first loss. It also runs a seeded jitter curve: 100 runs per point, seed 1, with angle jitter alone, then tick jitter alone. Measured on `ef58041`, before WP V (rubber restitution) and the w1_007 redesign; V leaves the other W1 replays and fuzz unchanged. The w1_007 row was measured on main after both merged (2026-12-20); a re-run there reproduced the other rows.
 
 Read the windows like this:
 - **Tightest ticks:** the narrowest tick window of any command, excluding windows bound by tick 0, a neighbouring command or the ±120 limit (marked `*` in the tool's output).
@@ -128,20 +128,21 @@ Read the windows like this:
 
 | Rank | Level | Slot | Tightest ticks (command) | Tightest angle, rad (shot) | ±0.05 rad | ±0.08 rad | ±6 t | ±12 t | Verdict |
 |---|---|---|---|---|---|---|---|---|---|
-| 1 | w1_010 | Boss | 17 (anchor fire, release) | 0.060 (lever) | 66 % | 40 % | 90 % | 74 % | Right for a boss; recorded pair sits on the edge |
-| 2 | w1_008 | Twist | 22 (anchor fire) | 0.135 (box) | 100 % | 82 % | 92 % | 52 % | OK |
-| 3 | w1_006 | Introduce | 23 (box reel start) | 0.100 (lever) | 100 % | 54 % | 91 % | 55 % | Too tight for an Introduce slot |
-| 4 | w1_009 | Combine | 46 (iron reel) | 0.180 (crate) | 100 % | 100 % | 100 % | 93 % | Too easy for slot 9 |
-| 5 | w1_001 | Teach | 54 (fire) | 0.220 (ball) | 100 % | 100 % | 100 % | 100 % | OK for Teach |
-| 6 | w1_004 | Practice | 56 (box reel) | 0.135 (box) | 100 % | 84 % | 100 % | 98 % | OK |
-| 7 | w1_003 | Practice | 58 (release) | 0.135 (box) | 100 % | 79 % | 100 % | 98 % | OK |
-| 8 | w1_005 | Combine | 71 (box reel) | 0.130 (2nd box, over the held one) | 82 % | 56 % | 100 % | 100 % | Angle OK; timing too loose |
-| 9 | w1_002 | Teach | 109 (reel) | 0.135 (box) | 100 % | 85 % | 100 % | 100 % | OK for Teach |
-| — | w1_007 | Introduce | redesigned; not analysed in this branch | | | | | | Re-run after merge |
+| 1 | w1_007 | Introduce | 16 (reel start) | 0.330 (ball) | 100 % | 100 % | 92 % | 47 % | Too tight in timing for an Introduce slot |
+| 2 | w1_010 | Boss | 17 (anchor fire, release) | 0.060 (lever) | 66 % | 40 % | 90 % | 74 % | Right for a boss; recorded pair sits on the edge |
+| 3 | w1_008 | Twist | 22 (anchor fire) | 0.135 (box) | 100 % | 82 % | 92 % | 52 % | OK |
+| 4 | w1_006 | Introduce | 23 (box reel start) | 0.100 (lever) | 100 % | 54 % | 91 % | 55 % | Too tight for an Introduce slot |
+| 5 | w1_009 | Combine | 46 (iron reel) | 0.180 (crate) | 100 % | 100 % | 100 % | 93 % | Too easy for slot 9 |
+| 6 | w1_001 | Teach | 54 (fire) | 0.220 (ball) | 100 % | 100 % | 100 % | 100 % | OK for Teach |
+| 7 | w1_004 | Practice | 56 (box reel) | 0.135 (box) | 100 % | 84 % | 100 % | 98 % | OK |
+| 8 | w1_003 | Practice | 58 (release) | 0.135 (box) | 100 % | 79 % | 100 % | 98 % | OK |
+| 9 | w1_005 | Combine | 71 (box reel) | 0.130 (2nd box, over the held one) | 82 % | 56 % | 100 % | 100 % | Angle OK; timing too loose |
+| 10 | w1_002 | Teach | 109 (reel) | 0.135 (box) | 100 % | 85 % | 100 % | 100 % | OK for Teach |
 
 All levels win 100 % at ±0.03 rad alone and ±3 ticks alone, except w1_010 (90 % at ±3 ticks).
 
-**Compared with the arc (§5):** levels 1–4 rise gently, as intended. The board's worry that "W1 1–5 fuzz 100 %" means too easy holds only for the Teach levels, where it is intended. w1_003 and w1_004 have real release and reel windows (58 and 56 ticks) and lose about 20 % at ±0.08 rad. Two levels break the arc:
+**Compared with the arc (§5):** levels 1–4 rise gently, as intended. The board's worry that "W1 1–5 fuzz 100 %" means too easy holds only for the Teach levels, where it is intended. w1_003 and w1_004 have real release and reel windows (58 and 56 ticks) and lose about 20 % at ±0.08 rad. Three levels break the arc:
+- **w1_007 (Introduce, redesigned)** has the tightest timing in W1: its reel start has a 16-tick window and it loses half its runs at ±12 ticks, though its angle is very forgiving (0.330 rad). Widen the reel window (e.g. a longer shelf lip or a softer swing) before it ships as an Introduce level.
 - **w1_009 (Combine, slot 9)** is the second-most forgiving level in W1. It is 100 % at ±0.08 rad, and its release can move ±120 ticks, because the centre basket sits straight under the launcher at (5, 2) and the fully reeled crate hangs over it.
 - **w1_006 (Introduce)** is about as tight as the Twist and Boss levels. It loses 45 % at ±12 ticks, and both its lever shot (0.100 rad) and its box reel start (23 ticks) are narrow.
 

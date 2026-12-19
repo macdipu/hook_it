@@ -236,7 +236,7 @@ Owns: new `docs/adr/0019*` + index, `docs/14` §4, `spikes/rive/**` (outside lib
 - [ ] Decide Rive vs sprite sheets for Hookie with evidence
 
 ## Z: W1 difficulty analysis
-**IN PROGRESS (agent-z, chowdhury, 2026-12-20)** · branch `wp/z-w1-difficulty`
+**DONE (2026-12-20)** · merged · tool/difficulty_report.dart; W1 tolerance table in docs/07 §9
 Owns: `tool/difficulty_report.dart` (new), `test/replay/difficulty_*` (new), `levels/briefs/w1_00[1-6].md` notes, `docs/07` §9 analysis lines
 - [ ] Measure timing/angle tolerance per W1 level; recommend tuning (no level changes)
 
@@ -266,7 +266,7 @@ Format: `- [ ] <WP>: <what> — <why>`
 - [x] Design: reeling stops on a successful retarget (anchor or new payload); a retarget miss keeps reeling. Decided 2026-12-12; replays unchanged
 - [x] Design: aim line turns red when the shot would hit the held payload (rule kept: held payload blocks shots)
 - [x] Design: payload held at min rope length blocks nearby shots (intended; red aim line; docs/06 §1, docs/07 §8) (hook hits held payload = miss; w1_005 uses it)
-- [ ] Design: W1 1–5 fuzz 100 % — likely easy; playtest
+- [x] Design: W1 1–5 fuzz 100 % — likely easy; playtest
 - [x] E/F: hints still free — charge via `spendCoins` (100) after first free hint (J)
 - [x] G: pubspec — `assets/images/common/{high,standard,low}/`
 - [x] G: docs/14 — tier layout `assets/images/<atlas>/<tier>/<atlas>.atlas.{png,json}`, `hook_it_atlas/1` JSON, shading layer = hardLight over albedo, rotation frames i·360/32° clockwise, 2 px padding + bleed, YAML-subset configs, `-- --config <name>` CLI
@@ -300,6 +300,8 @@ Format: `- [ ] <WP>: <what> — <why>`
 - [ ] Gear pop could trigger from `GearPickedUp` (optional)
 - [ ] forge2d upstream: expose `WorldDef.restitutionCallback` for a true material pair table
 - [ ] Desktop RAM (Windows `systemMemoryInMegabytes`, macOS `memorySize`) could feed DeviceMemoryService
+- [ ] Levels (needs approval to change levels + re-record): w1_007 widen 16-tick reel window; w1_006 easier lever/gate for Introduce; w1_009 move centre basket off launcher vertical; w1_005 shift basket; w1_010 centre the fire/release pair (docs/07 §9 recommendations)
+- [ ] Design: human playtest of W1
 
 ## History
 - **M1 (DONE 2026-12-12):** `LevelWorld` fixed tick + `TickRules`; Box2D v3 rope spike → ADR-0017; payload specs; sandbox at `/debug/sandbox`.
