@@ -190,7 +190,7 @@ Owns: `art/**`, `tool/art/**`, `assets/images/**`, `lib/game/render/**`, `lib/ga
 
 ---
 ## Q: w1_010 redesign
-**IN PROGRESS (agent-q, chowdhury, 2026-12-19)** · branch `wp/q-w1-010`
+**DONE (2026-12-20)** · merged · own workbench layout, 3 moves, fuzz 191/200 (95.5 %)
 Owns: `assets/levels/w1/w1_010.json`, `assets/solutions/w1_010*`, `levels/briefs/w1_010.md`, matching tests
 - [ ] Boss level with its own layout (not w1_006 top half), fuzz ≥ 85 %
 
@@ -258,7 +258,7 @@ Format: `- [ ] <WP>: <what> — <why>`
 - [x] UX: target `accepts` / payload tags not drawn — player cannot tell which bin takes which payload
 - [ ] Physics: restitution mixes by max — rubber bounces on everything, settles slowly
 - [x] Physics: reeling to min length orbits the payload round the launcher
-- [ ] Levels: w1_010 reuses w1_006 top half
+- [x] Levels: w1_010 reuses w1_006 top half
 - [x] CI: checkout with `lfs: true` (atlas tests need real PNGs)
 - [x] UX: Settings screen has no Graphics quality control (`SettingsCubit.setGraphicsQuality` exists)
 - [x] Docs: update docs/07 §9 engine quirks after WP L merges

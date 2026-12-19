@@ -108,7 +108,7 @@ Fuzz: 200 runs, seed 1, ±6 ticks / ±0.03 rad. Slots are the ones written in th
 | w1_007 | Bounce House | Introduce | Rubber ball off a rubber trampoline, over a wall into a V cup | 1 | 1 | 181/200 (90.5 %) |
 | w1_008 | Spiky Floor | Twist | Spike floor; swing the box onto a high pad | 2 | 1 | 186/200 (93 %) |
 | w1_009 | Sorting Day | Combine | Tag-based deliveries (iron → left bin, crate → centre basket); launcher in the middle aims both ways | 2 | 1 | 188/200 (94 %) |
-| w1_010 | The Workbench | Boss | Lever + gate, anchor swing, rubber bounce and spikes combined | 3 | 1 | 170/200 (85 %) |
+| w1_010 | The Workbench | Boss | Lever opens a door under the workbench; anchor swing, rubber bank shot back under the bench over spikes | 3 | 1 | 191/200 (95.5 %) |
 
 Launchers: (1.4, 2) or (1.6, 2) top left, except w1_009 at (5, 2), aiming −15..195°.
 
@@ -118,4 +118,3 @@ Engine behaviour these levels rely on or work around (WP L, 2026-12-19, fixed th
 - **Restitution mixes by max:** rubber bounces on everything and settles slowly, so w1_007 uses a V-shaped cup; its win comes about 10 s after release.
 - **Heavy payloads are dragged, never lifted** (reel motor capped at `kMaxReelForce`); w1_009 was re-recorded for this.
 - **Targets and payload tags aren't drawn yet (WP M):** in w1_009 the player reads the bins only from the payload kinds.
-- w1_010 reuses the top half of w1_006.
