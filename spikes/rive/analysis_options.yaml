@@ -1,0 +1,9 @@
+# Throwaway spike (ADR-0019). Excluded from analysis so the root
+# `flutter analyze` (scripts/check.sh, CI) stays green on a fresh checkout,
+# where this package has no `pub get`. To analyze the spike itself, run
+# `flutter analyze --no-fatal-infos lib` after removing the exclude below.
+include: package:flutter_lints/flutter.yaml
+
+analyzer:
+  exclude:
+    - "**"

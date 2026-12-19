@@ -63,7 +63,15 @@ Every asset is rendered from the **same scene**, so they all look like they belo
 | Rive rig from rendered parts | Small; state machine for blending (aim tracking); `flame_rive` support | Rigging parts made from 2D renders limits extreme turns |
 | Spine rig | Mature mesh deformation | Paid licence; `flame_spine` maturity to verify |
 
-**Default plan:** Rive with rendered parts for Hookie (most clips), plus rendered sprite sheets for 2–3 hero moments (super_cheer, oops). Re-evaluate after the spike.
+**Decision (WP Y spike, 2026-12-20; ADR-0019):** rendered sprite clips for every Hookie clip, through the existing `type: clip` path (`render_sprites.py` → `pack_atlases.py` → `clips` in the atlas JSON). No Rive rig and no hybrid; `rive`/`flame_rive` are not app dependencies. aim_track is 16 rendered directions picked by aim angle; clips cut, they don't blend.
+
+Why, in short (numbers and caveats in ADR-0019; spike app in `spikes/rive/`):
+- **Look:** parts cut from renders carry the baked key light (ADR-0015); rotating a part rotates its highlight, so a parts rig fights the 2.5D look.
+- **Pipeline:** rigging happens by hand in the hosted Rive editor and `.riv` can't be rebuilt in CI; clips stay fully scripted.
+- **Runtime:** one Rive artboard costs about +0.3–0.6 ms build and +0.6–1.1 ms raster per frame on desktop (vs ~0.04 ms Flame render for a clip); fine for one Hookie, but it buys nothing.
+- **Size and build:** `librive_native.so` is ~2.8 MB compressed per ABI (7.7 MB uncompressed arm64; +22.5 MB in a universal APK) and is downloaded from Rive's server during each clean build. All ~430 Hookie frames as clips are ~2.0 / 3.6 / 5.1 MB PNG (low / standard / high), ~8 MB decoded at standard, inside the common-atlas budget (§6).
+
+Revisit only if Hookie needs continuous blending or the clip set outgrows the budget; re-run `spikes/rive/` on a real low-tier phone first.
 
 ## 5. Device tiers and texture sizes
 
