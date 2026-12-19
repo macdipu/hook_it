@@ -165,3 +165,15 @@ const double kGearSparkleRadius = 0.06;
 
 /// Sparkle colour.
 const Color kGearSparkleColor = Color(0xFFFFF1B0);
+
+/// Frame-name base of the steam puff clip in the common atlas
+/// (`common_fx_steam_puff_00` …; `art/configs/fx_steam_puff.yaml`).
+const String kSteamPuffFrameBase = 'common_fx_steam_puff';
+
+/// Frame-name base of the gear sparkle frames in the common atlas
+/// (`common_fx_sparkle_00`, `_01`; `art/configs/fx_sparkle.yaml`).
+const String kGearSparkleFrameBase = 'common_fx_sparkle';
+
+/// How many times each sparkle sprite changes frame (twinkles) over
+/// [kGearPopSeconds].
+const int kGearSparkleTwinkleSteps = 4;
