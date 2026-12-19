@@ -214,9 +214,15 @@ Owns: `tool/*.dart`, `pubspec.yaml` dev_dependencies only, `.github/workflows/**
 
 ---
 ## V: Restitution mixing
-**IN PROGRESS (agent-v, chowdhury, 2026-12-20)** · branch `wp/v-restitution`
+**REVIEW (wp/v-restitution)** · rubber ball 0.8 → 0.45 under max mixing; breaks w1_007 only; merges together with W
 Owns: `lib/game/**` restitution/material setup, `lib/core/constants/{gameplay,material}*`, `docs/04`, `docs/adr/**`, matching tests
 - [ ] Rubber bounces only where intended; no solution re-recorded without user approval
+
+---
+## W: w1_007 redesign for new restitution
+**IN PROGRESS (agent-w, chowdhury, 2026-12-20)** · branch `wp/w-w1-007` (on top of `wp/v-restitution`) · user approved redesign + re-record of w1_007 (2026-12-20)
+Owns: `assets/levels/w1/w1_007.json`, `assets/solutions/w1/w1_007.solution.json`, `levels/briefs/w1_007.md`, docs/07 w1_007 row
+- [ ] Bounce off rubber needed again, gear on that path, fuzz ≥ 85 %
 
 ---
 
