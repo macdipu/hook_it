@@ -570,7 +570,7 @@ Rules:
 - HUD widgets use `BlocSelector` on `GameplayState` for fine-grained rebuilds (moves, gears and rope phase change often). They never read the controller or the game directly.
 - **Settings and cosmetics reach the game** as a `GamePresentation` (art tier from Graphics quality, reduce motion, left-handed, the equipped `GameLoadout`). `lib/game` may not import `lib/data` (16-coding-standards.md §2), so the mapping from `Settings` and `CosmeticLoadout` lives in `lib/features/gameplay/models/game_presentation_mapping.dart`. The controller gets the presentation when it is created (factory builder above).
 - Later changes go UI → `PresentationChanged` → `GameplayBloc` → `GamePresentationTarget.applyPresentation` → `HookItGame.presentation`. `GameplayScreen` listens to `SettingsCubit` and `CosmeticsCubit` and adds the event. `GamePresentationTarget` is kept apart from the frozen controller contract; the bloc checks for it with `is`.
-- Only visual code reads the presentation, so replays don't depend on it. A changed art tier applies from the next level (the loaded atlas is kept). Nothing in the game reads `reduceMotion` or the loadout yet: there is no shake, hit-stop or flash, and no skin art.
+- Only visual code reads the presentation, so replays don't depend on it. A changed art tier applies from the next level (the loaded atlas is kept). The feedback effects in `lib/game/fx/` read `reduceMotion` (08-art-and-audio.md §6). Nothing reads the loadout yet: there is no skin art.
 - Planned: inside `HookItGame`, a `FlameMultiBlocProvider` component (holding `CosmeticsCubit` and `SettingsCubit`) wraps only the **visual layer**. `RopeRenderer`, the `LauncherSkin` and `ScreenShake` read them with `FlameBlocListenable`/`FlameBlocReader`. Physics components are added outside this provider (see 15-project-setup.md §7). Not built yet: no game component uses `flame_bloc` so far.
 
 **Blocs and cubits as built.** App-wide: `AppCubit`, `SettingsCubit`, `WalletCubit`, `ProgressCubit`, `CosmeticsCubit` (`lib/app_state/`). Route-scoped: only `GameplayBloc`. There is **no `WorldMapBloc`, `LevelCompleteCubit` or `ShopBloc`** (ADR-0014's catalogue planned them):
@@ -588,7 +588,7 @@ Rules:
 | `/play/:levelId` | GameplayScreen | `GameWidget` + HUD overlay; provides `GameplayBloc` |
 | `/play/:levelId/complete` | LevelCompleteScreen | Stars, coins, next / retry; data via `extra` |
 | `/shop` | ShopScreen | Cosmetics — **not built yet** |
-| `/settings` | SettingsScreen | Audio, haptics, reduce motion, left-hand mode; the language row shows English only (picker not wired) |
+| `/settings` | SettingsScreen | Audio, haptics, reduce motion, left-hand mode, graphics quality; the language row shows English only (picker not wired) |
 | `/debug/sandbox` | SandboxScreen | Physics sandbox; `DEBUG_TOOLS` only |
 | `/debug/editor` | LevelEditorScreen | `DEBUG_TOOLS` only — **not built yet** |
 

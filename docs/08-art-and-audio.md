@@ -48,7 +48,7 @@ Delivered either as layered sprite sheets or as a Rive/Spine rig built from rend
 | Anchor | Brass ring on a bolt | Idle glow pulse; spin on attach |
 | Target | Three kinds: basket, pad, pipe (`kind` in the level file) | Ring fills during settle; celebratory burst |
 | Target accepts markers | Vector glyphs on a dark disc with a light outline, in a row 0.12 m above the target: one per accepted payload kind (rubber ball: red ball with a seam; iron ball: grey ball with a highlight; wooden box: brown crossed square; balloon: pink oval on a string; boom barrel: red barrel with a yellow band), a letter chip per `tag:<t>`, a grey "?" for an unknown id; none when `accepts` is empty (05-level-format-spec.md §3.4) | Static |
-| Solids | 1 m material tile per material (wood, metal, stone, rubber, ice), tiled across boxes and clipped into polygons and circles (14-art-pipeline.md §3); `chain` ground stays a flat placeholder colour | Static |
+| Solids | 1 m material tile per material (wood, metal, stone, rubber, ice), tiled across boxes and clipped into polygons and circles (14-art-pipeline.md §3); `chain` ground is a 0.14 m strip of the tile with round caps at every point | Static |
 | Gear collectible | Shiny golden cog | Rotation loop, magnet pop when collected |
 | Lever, gate, platforms | Mechanical, with bolts | Clunk, slide with dust, light indicators |
 | Saws, spikes, fire, electric | Readable danger silhouettes | Spin blur, heat haze shader, electric arcs |
@@ -79,7 +79,14 @@ Delivered either as layered sprite sheets or as a Rive/Spine rig built from rend
 Sound · particles · squash/stretch · camera shake · hit-stop (2–4 frames) · flash/glow · Hookie reaction · haptic.
 Reduce-motion mode turns off shake, hit-stop and large flashes.
 
-**As built:** the setting reaches the game as `GamePresentation.reduceMotion` (03-low-level-design.md §4.1), but no in-game effect uses it yet, because none of shake, hit-stop or flash exists. Every new effect of that kind must check `game.presentation.reduceMotion` and skip or soften itself. Outside the game, the Level Complete stars appear without animation when it is on. The equipped cosmetics (`GamePresentation.loadout`) also reach the game, but there is no skin art yet.
+**Effects as built (WP P, `lib/game/fx/`, constants in `lib/core/constants/render_constants.dart`).** All cosmetic and deterministic (no randomness); they never touch a body.
+- **Launcher recoil + steam puff:** when the move count rises (a fire), the turret kicks back 0.12 m along its barrel over 0.22 s, and a steam puff (three soft blobs drawn in code) swells, drifts and rises from the muzzle, 0.7 m from the pivot, over 0.5 s.
+- **Anchor glow:** a halo that fades in while the aim line or hint snaps to the anchor or the rope is tied to it, and pulses with a 1.1 s period while shown; it fades out otherwise.
+- **Gear pop:** when a collected gear is removed, a stand-in cog swells to 1.4× then shrinks and fades over 0.3 s, with 6 sparkles at fixed angles. The gear's body is still removed on the collecting tick.
+- **Reduce motion:** no recoil (the puff stays), a steady glow without pulse, and the gear only fades (no swell, no sparkles). The setting reaches the game as `GamePresentation.reduceMotion` (03-low-level-design.md §4.1); every new effect must check it. There is no camera shake, hit-stop or flash yet.
+- Not done yet: the anchor's "spin on attach", the launcher gears spinning while reeling.
+
+Outside the game, the Level Complete stars appear without animation when reduce motion is on. The equipped cosmetics (`GamePresentation.loadout`) also reach the game, but there is no skin art yet.
 
 ## 7. Audio
 
