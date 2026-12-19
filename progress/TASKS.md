@@ -173,6 +173,22 @@ Owns: `art/**`, `tool/art/**`, `assets/images/**`, `lib/game/render/**` (additio
 - [ ] Draw them in game with placeholder fallback
 
 ---
+## DOC3: Docs for L, M, N
+**IN PROGRESS (agent-doc3, chowdhury, 2026-12-19)** · branch `wp/doc3`
+Owns: `docs/**` except `docs/04` and `docs/adr/**`
+- [ ] docs/05, 06, 08, 14 for M and N as built
+
+## O: Reel orbit fix
+**IN PROGRESS (agent-o, chowdhury, 2026-12-19)** · branch `wp/o-reel-orbit`
+Owns: `lib/simulation/**`, `lib/game/components/hook/**`, `lib/game/simulation_rules.dart`, `lib/core/constants/gameplay_constants.dart`, `assets/solutions/**`, `levels/briefs/**`, `docs/04`, `docs/adr/0017*`, matching tests
+- [ ] Reeling to min length does not orbit the payload round the launcher
+
+## P: Art extras (feedback animation)
+**IN PROGRESS (agent-p, chowdhury, 2026-12-19)** · branch `wp/p-art-fx`
+Owns: `art/**`, `tool/art/**`, `assets/images/**`, `lib/game/render/**`, `lib/game/fx/**` (new), rendering in `lib/game/components/{launcher,anchors,collectibles,solids}/**`, ADD-only `render_constants.dart`, matching tests
+- [ ] Launcher recoil + steam puff, anchor glow pulse, gear magnet pop, chain solid art
+
+---
 
 ## Requests (cross-lane changes for the integrator)
 Format: `- [ ] <WP>: <what> — <why>`
