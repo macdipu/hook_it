@@ -189,6 +189,12 @@ Owns: `art/**`, `tool/art/**`, `assets/images/**`, `lib/game/render/**`, `lib/ga
 - [ ] Launcher recoil + steam puff, anchor glow pulse, gear magnet pop, chain solid art
 
 ---
+## Q: w1_010 redesign
+**IN PROGRESS (agent-q, chowdhury, 2026-12-19)** · branch `wp/q-w1-010`
+Owns: `assets/levels/w1/w1_010.json`, `assets/solutions/w1_010*`, `levels/briefs/w1_010.md`, matching tests
+- [ ] Boss level with its own layout (not w1_006 top half), fuzz ≥ 85 %
+
+---
 
 ## Requests (cross-lane changes for the integrator)
 Format: `- [ ] <WP>: <what> — <why>`
