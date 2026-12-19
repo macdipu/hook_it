@@ -1,0 +1,50 @@
+import 'dart:ui';
+
+import 'package:flame_forge2d/flame_forge2d.dart';
+import 'package:hook_it/game/render/hook_it_atlas.dart';
+import 'package:meta/meta.dart';
+
+/// Picks atlas art for a static scene body (launcher, anchor, gear, solid)
+/// once the game's atlas has settled.
+///
+/// Visual only: it never reads or changes the body. While the atlas is
+/// still loading nothing is drawn, so placeholders never flash; once it has
+/// loaded (or failed, or the game has none) [resolveArt] is called once
+/// with the atlas or `null`, and the component draws its art or its
+/// placeholder from then on.
+mixin SceneArtRendering on BodyComponent {
+  bool _artSettled = false;
+
+  /// Whether [resolveArt] has run.
+  bool get artResolved => _artSettled;
+
+  /// Chooses the art from [atlas] (`null` when there is none).
+  @protected
+  void resolveArt(HookItAtlas? atlas);
+
+  @override
+  Future<void> onLoad() async {
+    await super.onLoad();
+    _settle();
+  }
+
+  @override
+  void update(double dt) {
+    super.update(dt);
+    _settle();
+  }
+
+  void _settle() {
+    if (_artSettled) return;
+    final Object g = game;
+    if (g is AtlasProvider && g.atlasPending) return;
+    _artSettled = true;
+    resolveArt(g is AtlasProvider ? g.atlas : null);
+  }
+
+  @override
+  void renderTree(Canvas canvas) {
+    if (!_artSettled) return;
+    super.renderTree(canvas);
+  }
+}

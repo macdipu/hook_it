@@ -1,0 +1,12 @@
+# Launcher base (docs/08 §3: brass/steel turret with gears). Static; the
+# pivot (canvas centre) is the hook origin, LauncherComponent.pivot.
+name: base
+world: common
+category: launcher
+atlas: common
+type: static
+source: art/props/launcher_base.blend
+collection: launcher_base
+layers: [lit]
+# Measured from the model (drum + gear ring, seen 15° down).
+size_m: [0.84, 0.54]

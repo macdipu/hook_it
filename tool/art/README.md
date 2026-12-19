@@ -23,7 +23,7 @@ PY="/c/Program Files/Blender Foundation/Blender 4.5/4.5/python/bin/python.exe"
 ## Rebuild everything from scratch
 
 ```bash
-bash tool/art/build_all.sh        # ~2 min: scene, models, 119 renders, 6 atlases, validation
+bash tool/art/build_all.sh        # ~2 min: scene, models, 131 renders, 6 atlases, validation
 ```
 
 That runs these five steps (each one can also be run by itself):
@@ -32,7 +32,7 @@ That runs these five steps (each one can also be run by itself):
 # 1. Master scene: camera, lights, materials, render settings -> art/master_scene.blend
 "$BLENDER" -b --factory-startup --python tool/art/build_master_scene.py
 
-# 2. Models (simple stylised primitives) -> art/payloads/*.blend, art/hookie/hookie_spike.blend
+# 2. Models (simple stylised primitives) -> art/payloads/*.blend, art/props/*.blend, art/hookie/hookie_spike.blend
 "$BLENDER" -b art/master_scene.blend --python tool/art/build_models.py [-- --only wood_box,balloon]
 
 # 3. Renders at 128 px/m -> art/out/renders/<atlas>/*.png + <asset>.manifest.json (not in git)
@@ -56,7 +56,7 @@ To use another Blender install, set `BLENDER=/path/to/blender.exe` (and, if need
 | Path | What it is |
 |---|---|
 | `build_master_scene.py` | Builds `art/master_scene.blend`: metre units; orthographic `CAM_master` tilted 15° down on a `CAM_target` empty; key light (warm area, azimuth 135°, elevation 50°), cool fill and bright rim from the top right; `MAT_*` material library (wood, metal, rubber, glass, ice, stone + payload finishes); Eevee, transparent film, AgX Medium High Contrast; PNG RGBA 8-bit; a Cycles shadow-catcher stage; `PAYLOADS`/`PROPS`/`HOOKIE` collections |
-| `build_models.py` | Models each asset in metres from `payload_specs.dart` and writes one `.blend` per asset (one collection, with the materials appended) |
+| `build_models.py` | Models each asset in metres (payloads from `payload_specs.dart`, props from the component sizes) and writes one `.blend` per asset (one collection, with the materials appended) |
 | `render_sprites.py` | Appends an asset into the master scene and renders its passes (`lit`, `albedo`, `shading`, `shadow`) |
 | `pack_atlases.py` | Downscales per tier, trims, bleeds edges and shelf-packs into power-of-two atlases + JSON |
 | `validate_assets.py` | Checks configs, renders and atlases (see its docstring) |
@@ -66,6 +66,56 @@ To use another Blender install, set `BLENDER=/path/to/blender.exe` (and, if need
 Asset configs live in `art/configs/<asset>.yaml`. The keys are documented in the
 existing configs. Main keys: `type` (`round` | `boxy` | `static` | `clip`), `layers`,
 `rotation_frames`, `frame_range`, `payload_kind` and `silhouette_extra`.
+
+## Scene props (launcher, anchor, gear, targets, solids)
+
+All `type: static` (one lit frame each) in the common atlas, modelled in
+`build_models.py` under `art/props/`:
+
+| Config | Frame | Size (m) | Runtime |
+|---|---|---|---|
+| `launcher_base` | `common_launcher_base` | 0.84 × 0.54 | `LauncherArt`, fixed |
+| `launcher_turret` | `common_launcher_turret` | hub r 0.24, barrel to +0.72 | `LauncherArt`, turned to the aim angle |
+| `anchor_ring` | `common_anchor_ring` | 0.30 (sensor r 0.15) | `SpriteArt` in `AnchorComponent` |
+| `gear_cog` | `common_collectible_gear` | 0.60 (`kGearRadius` 0.3) | `SpriteArt`, spun at `kGearSpinRadPerSecond` |
+| `target_basket` / `_pad` / `_pipe` | `common_target_<kind>` | nominal 1.4 × 1.0 / 1.4 × 0.2 / 1.0 × 1.0 | `TargetArt`, 9-slice stretched over the target rect |
+| `solid_tile_<material>` | `common_solid_tile_<material>` | 1 m face, 0.3 m deep | `SolidArt`, tiled 9-slice |
+
+- **Turret pivot:** the turret's object origin (canvas centre) is the
+  launcher pivot, the hook origin; the barrel points along +X, so aim angle 0.
+  At runtime the sprite is turned by the aim angle about the pivot and
+  mirrored top to bottom when it points left, so its lit top stays up.
+- **Face-on props:** the anchor ring and gear are tilted 75° about X so their
+  face is square-on to the 15°-down camera; a single sprite can then be
+  turned (gear spin) without looking skewed. No spin frames are rendered.
+- **Solids: tiled 9-slice, not seamless textures.** The procedural materials
+  are not periodic, so a seamless tile would need baking work for little
+  gain. Instead each material is one rendered 1 m block; boxes draw it
+  9-slice with fixed 0.1 m borders (`kSolidTileInsets`: bevel, visible top
+  face, metal rivets) and the edges and middle *repeated* a whole number of
+  times (about once a metre, stretched slightly to fit). The repeats read as
+  courses of planks or blocks. Borders shrink for solids thinner than 0.2 m.
+  Polygons and circles are clipped to their outline and filled with whole
+  repeated tiles, then outlined; chains keep the flat placeholder. The
+  drawing is recorded once per solid into a `Picture` (static bodies).
+- **Targets:** 9-slice *stretched* (`kTarget*Insets`), filling exactly the
+  rect they are given, so nothing spills over the accepts markers above.
+- Sizes in `size_m` for the base and targets were measured from the model
+  (they guard against accidental model changes); the rest are design sizes.
+- New materials in the master scene: `MAT_gold`, `MAT_steel_blue`,
+  `MAT_pipe_green`, `MAT_hole`, `MAT_wicker`, `MAT_pad_glow`.
+
+To rebuild only the props after a model change:
+
+```bash
+"$BLENDER" -b art/master_scene.blend --python tool/art/build_models.py -- --only launcher_turret
+"$BLENDER" -b art/master_scene.blend --python tool/art/render_sprites.py -- --config launcher_turret
+"$PY" tool/art/pack_atlases.py --atlas common   # needs every common render in art/out (run --all once)
+"$PY" tool/art/validate_assets.py
+```
+
+A rebuild rewrites every `.blend` with new bytes even when nothing changed;
+commit only the ones you meant to change (`git checkout -- art/payloads` etc.).
 
 ## Conventions and decisions
 

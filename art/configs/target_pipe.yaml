@@ -1,0 +1,12 @@
+# Target kind 'pipe' (TargetKind.pipe, docs/05 §3.4, docs/08 §3). Rendered at a
+# nominal size and drawn 9-slice over the target rectangle (TargetArt).
+name: pipe
+world: common
+category: target
+atlas: common
+type: static
+source: art/props/target_pipe.blend
+collection: target_pipe
+layers: [lit]
+# 1.0 m pipe, 1.0 m tall, lip on top, seen 15° down.
+size_m: [1.02, 1.24]

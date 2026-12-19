@@ -1,0 +1,12 @@
+# Target kind 'basket' (TargetKind.basket, docs/05 §3.4, docs/08 §3). Rendered at a
+# nominal size and drawn 9-slice over the target rectangle (TargetArt).
+name: basket
+world: common
+category: target
+atlas: common
+type: static
+source: art/props/target_basket.blend
+collection: target_basket
+layers: [lit]
+# 1.4 x 1.0 x 0.8 m body + rim, seen 15° down.
+size_m: [1.44, 1.21]

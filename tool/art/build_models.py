@@ -1,4 +1,4 @@
-"""Model the payload kinds and the Hookie spike as .blend source files.
+"""Model the payload kinds, the scene props and the Hookie spike as .blend files.
 
 Run headless with the master scene loaded, so every model uses the shared
 material library:
@@ -7,7 +7,8 @@ material library:
         --python tool/art/build_models.py -- [--only rubber_ball,wood_box]
 
 Writes one file per asset (``art/payloads/<name>.blend``,
-``art/hookie/hookie_spike.blend``). Each file holds a single collection named
+``art/props/<name>.blend`` for the launcher, anchor, gear, targets and solid
+tiles, ``art/hookie/hookie_spike.blend``). Each file holds a single collection named
 after the asset, with its objects, meshes, materials and animation. Models
 are simple stylised primitives in metres, centred on the physics centre
 (origin) and sized from ``lib/core/constants/payload_specs.dart``; the scene
@@ -176,6 +177,155 @@ def hookie_spike(col):
         rig.keyframe_insert("location", index=2, frame=frame)
 
 
+# --------------------------------------------------------------------------
+# Scene props (WP N; docs/08 §3 looks). Sizes in metres: launcher base
+# radius 0.4 + 0.7 m barrel (LauncherComponent), anchor sensor r = 0.15
+# (AnchorComponent), gear r = kGearRadius 0.3, target nominal sizes from the
+# level files. Round props that face the viewer are tilted FACE_TILT about X
+# so their face is square-on to the 15°-down camera and the sprite can be
+# turned at runtime without looking skewed.
+# --------------------------------------------------------------------------
+
+FACE_TILT = math.radians(90.0 - assets.CAMERA_TILT_DEG)
+
+# Solid tiles: a 1 m x 1 m face, SOLID_TILE_DEPTH deep, drawn 9-slice at
+# runtime (docs/14 §3: "solids are 9-slice where possible").
+SOLID_TILE = 1.0
+SOLID_TILE_DEPTH = 0.3
+
+
+def torus(col, name, major, minor, loc=(0, 0, 0), rot=(0, 0, 0), mat="MAT_brass"):
+    bpy.ops.mesh.primitive_torus_add(major_radius=major, minor_radius=minor, location=loc, rotation=rot,
+                                     major_segments=64, minor_segments=24)
+    obj = bpy.context.active_object
+    obj.name = obj.data.name = name
+    return _finish(obj, col, [mat])
+
+
+def _tilt_root(col, name, angle=FACE_TILT):
+    """Parents every top-level object of [col] to an empty turned [angle] about X."""
+    rig = bpy.data.objects.new(name, None)
+    col.objects.link(rig)
+    for obj in list(col.objects):
+        if obj is not rig and obj.parent is None:
+            obj.parent = rig
+    rig.rotation_euler = (angle, 0.0, 0.0)
+    return rig
+
+
+def _solid_tile(col, name, mat, bevel):
+    s, d = SOLID_TILE, SOLID_TILE_DEPTH
+    return box(col, name, (s, d, s), mat=mat, bevel=bevel)
+
+
+def tile_wood(col):
+    _solid_tile(col, "tile_wood", "MAT_wood", 0.03)
+
+
+def tile_stone(col):
+    _solid_tile(col, "tile_stone", "MAT_stone", 0.05)
+
+
+def tile_ice(col):
+    _solid_tile(col, "tile_ice", "MAT_ice", 0.05)
+
+
+def tile_rubber(col):
+    _solid_tile(col, "tile_rubber", "MAT_rubber", 0.06)
+
+
+def tile_metal(col):
+    _solid_tile(col, "tile_metal", "MAT_steel_blue", 0.025)
+    # Rivets in the four corners (they land in the 9-slice corners).
+    y = -SOLID_TILE_DEPTH / 2
+    for sx in (-1, 1):
+        for sz in (-1, 1):
+            r = sphere(col, f"tile_metal_rivet_{'p' if sx > 0 else 'n'}{'p' if sz > 0 else 'n'}", 0.028,
+                       loc=(sx * 0.44, y, sz * 0.44), mat="MAT_metal", segments=24, rings=12)
+            r.scale = (1.0, 0.45, 1.0)
+
+
+def launcher_base(col):
+    """Steel drum with a brass gear ring; the turret sits on its centre."""
+    cylinder(col, "launcher_base_drum", 0.36, 0.34, loc=(0, 0, -0.1), mat="MAT_steel_blue", bevel=0.04)
+    cylinder(col, "launcher_base_ring", 0.38, 0.08, loc=(0, 0, -0.1), mat="MAT_brass", bevel=0.01)
+    teeth = 16
+    for i in range(teeth):
+        a = 2 * math.pi * i / teeth
+        t = box(col, f"launcher_base_tooth_{i:02d}", (0.06, 0.06, 0.08),
+                loc=(0.39 * math.cos(a), 0.39 * math.sin(a), -0.1), mat="MAT_brass", bevel=0.008)
+        t.rotation_euler = (0, 0, a)
+    cylinder(col, "launcher_base_foot", 0.3, 0.06, loc=(0, 0, -0.3), mat="MAT_metal_dark", bevel=0.015)
+
+
+def launcher_turret(col):
+    """Brass hub at the pivot with a steel barrel along +X (aim angle 0)."""
+    sphere(col, "launcher_turret_hub", 0.24, mat="MAT_brass")
+    y90 = (0, math.pi / 2, 0)
+    cylinder(col, "launcher_turret_barrel", 0.09, 0.62, loc=(0.41, 0, 0), rot=y90, mat="MAT_metal", bevel=0.01)
+    cylinder(col, "launcher_turret_muzzle", 0.12, 0.08, loc=(0.68, 0, 0), rot=y90, mat="MAT_metal_dark",
+             bevel=0.015)
+    cylinder(col, "launcher_turret_collar", 0.13, 0.06, loc=(0.2, 0, 0), rot=y90, mat="MAT_brass", bevel=0.01)
+
+
+def anchor_ring(col):
+    """Brass ring on a bolt, face-on to the camera."""
+    torus(col, "anchor_ring", 0.115, 0.035, mat="MAT_brass")
+    cylinder(col, "anchor_plate", 0.085, 0.03, loc=(0, 0, -0.06), mat="MAT_metal_dark", vertices=6, bevel=0.006)
+    cylinder(col, "anchor_bolt", 0.035, 0.08, loc=(0, 0, -0.02), mat="MAT_metal", vertices=6, bevel=0.005)
+    _tilt_root(col, "anchor_tilt")
+
+
+def gear_cog(col):
+    """Shiny golden cog, face-on to the camera; spun at runtime."""
+    cylinder(col, "gear_disc", 0.235, 0.08, mat="MAT_gold", bevel=0.012)
+    teeth = 10
+    for i in range(teeth):
+        a = 2 * math.pi * i / teeth
+        t = box(col, f"gear_tooth_{i:02d}", (0.075, 0.09, 0.08), loc=(0.255 * math.cos(a), 0.255 * math.sin(a), 0),
+                mat="MAT_gold", bevel=0.012)
+        t.rotation_euler = (0, 0, a + math.pi / 2)
+    cylinder(col, "gear_hub", 0.08, 0.11, mat="MAT_brass", bevel=0.01)
+    cylinder(col, "gear_axle", 0.035, 0.12, mat="MAT_metal_dark", vertices=6)
+    _tilt_root(col, "gear_tilt")
+
+
+def target_basket(col):
+    """Open-top woven basket, 1.4 m wide, 1.0 m tall, 0.8 m deep."""
+    w, h, d, t = 1.4, 1.0, 0.8, 0.06
+    box(col, "basket_bottom", (w, d, 0.08), loc=(0, 0, -h / 2 + 0.04), mat="MAT_wicker", bevel=0.02)
+    for side, y in (("front", -d / 2 + t / 2), ("back", d / 2 - t / 2)):
+        box(col, f"basket_{side}", (w, t, h), loc=(0, y, 0), mat="MAT_wicker", bevel=0.02)
+    for side, x in (("left", -w / 2 + t / 2), ("right", w / 2 - t / 2)):
+        box(col, f"basket_{side}", (t, d, h), loc=(x, 0, 0), mat="MAT_wicker", bevel=0.02)
+    y90 = (0, math.pi / 2, 0)
+    x90 = (math.pi / 2, 0, 0)
+    for side, y in (("front", -d / 2 + t / 2), ("back", d / 2 - t / 2)):
+        cylinder(col, f"basket_rim_{side}", 0.045, w, loc=(0, y, h / 2), rot=y90, mat="MAT_wood", vertices=24)
+    for side, x in (("left", -w / 2 + t / 2), ("right", w / 2 - t / 2)):
+        cylinder(col, f"basket_rim_{side}", 0.045, d, loc=(x, 0, h / 2), rot=x90, mat="MAT_wood", vertices=24)
+    for i, z in enumerate((-0.25, 0.05)):
+        cylinder(col, f"basket_band_{i}", 0.022, w - 0.04, loc=(0, -d / 2 - 0.005, z), rot=y90, mat="MAT_wood",
+                 vertices=16)
+
+
+def target_pad(col):
+    """Landing pad: dark plinth with a glowing top, 1.4 m wide, 0.2 m tall."""
+    box(col, "pad_plinth", (1.4, 0.8, 0.2), mat="MAT_metal_dark", bevel=0.03)
+    box(col, "pad_glow", (1.2, 0.6, 0.03), loc=(0, 0, 0.1), mat="MAT_pad_glow", bevel=0.01)
+    for sx in (-1, 1):
+        box(col, f"pad_stripe_{'p' if sx > 0 else 'n'}", (0.08, 0.02, 0.12), loc=(sx * 0.55, -0.41, 0),
+            mat="MAT_gold", bevel=0.005)
+
+
+def target_pipe(col):
+    """Upright pipe mouth, 1.0 m across and 1.0 m tall, open at the top."""
+    cylinder(col, "pipe_body", 0.48, 1.0, mat="MAT_pipe_green", bevel=0.02)
+    cylinder(col, "pipe_hole", 0.42, 0.02, loc=(0, 0, 0.5), mat="MAT_hole")
+    torus(col, "pipe_lip", 0.47, 0.04, loc=(0, 0, 0.5), mat="MAT_pipe_green")
+    cylinder(col, "pipe_band", 0.5, 0.08, loc=(0, 0, -0.2), mat="MAT_metal_dark", bevel=0.01)
+
+
 MODELS = {
     "rubber_ball": ("payloads", rubber_ball),
     "iron_ball": ("payloads", iron_ball),
@@ -184,6 +334,18 @@ MODELS = {
     "boom_barrel": ("payloads", boom_barrel),
     "ice_block": ("payloads", ice_block),
     "hookie_spike": ("hookie", hookie_spike),
+    "tile_wood": ("props", tile_wood),
+    "tile_metal": ("props", tile_metal),
+    "tile_stone": ("props", tile_stone),
+    "tile_ice": ("props", tile_ice),
+    "tile_rubber": ("props", tile_rubber),
+    "launcher_base": ("props", launcher_base),
+    "launcher_turret": ("props", launcher_turret),
+    "anchor_ring": ("props", anchor_ring),
+    "gear_cog": ("props", gear_cog),
+    "target_basket": ("props", target_basket),
+    "target_pad": ("props", target_pad),
+    "target_pipe": ("props", target_pipe),
 }
 
 

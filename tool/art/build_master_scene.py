@@ -233,6 +233,42 @@ def build_materials() -> None:
     make_material("MAT_eye_white", "#F7F7F2", roughness=0.15, coat=1.0)
     make_material("MAT_eye_black", "#14161A", roughness=0.1, coat=1.0)
     make_material("MAT_catcher", "#FFFFFF", roughness=1.0)
+    # Scene props (WP N): launcher, anchor, gear collectible, targets.
+    make_material("MAT_gold", "#F2CF4E", roughness=0.18, metallic=1.0)
+    make_material("MAT_steel_blue", "#8197B0", roughness=0.36, metallic=0.85, coat=0.3)
+    make_material("MAT_pipe_green", "#3C8D5A", roughness=0.4, coat=0.4)
+    make_material("MAT_hole", "#0E0F12", roughness=0.9)
+    make_wicker("MAT_wicker")
+    make_glow("MAT_pad_glow", "#48C878", strength=1.5)
+
+
+def make_wicker(name="MAT_wicker"):
+    """Woven basket: crossed sine bands in two straw tones."""
+    mat = make_material(name, "#C8955A", roughness=0.7, coat=0.1)
+    nt, bsdf = _principled(mat)
+    coords = _object_coords(nt)
+    weave = nt.nodes.new("ShaderNodeTexChecker")
+    weave.location = (-900, 100)
+    weave.inputs["Scale"].default_value = 14.0
+    weave.inputs["Color1"].default_value = hex_color("#D9A86A")
+    weave.inputs["Color2"].default_value = hex_color("#9C6A35")
+    nt.links.new(coords, weave.inputs["Vector"])
+    nt.links.new(weave.outputs["Color"], bsdf.inputs["Base Color"])
+    bump = nt.nodes.new("ShaderNodeBump")
+    bump.location = (-300, -200)
+    bump.inputs["Strength"].default_value = 0.3
+    nt.links.new(weave.outputs["Fac"], bump.inputs["Height"])
+    nt.links.new(bump.outputs["Normal"], bsdf.inputs["Normal"])
+    return mat
+
+
+def make_glow(name: str, color: str, strength: float):
+    """A softly self-lit surface (target pad)."""
+    mat = make_material(name, color, roughness=0.3, coat=0.5)
+    _, bsdf = _principled(mat)
+    bsdf.inputs["Emission Color"].default_value = hex_color(color)
+    bsdf.inputs["Emission Strength"].default_value = strength
+    return mat
 
 
 def configure_render(scene) -> None:

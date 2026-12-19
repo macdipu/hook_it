@@ -1,0 +1,13 @@
+# Launcher turret: brass hub at the pivot, barrel along +X (aim angle 0).
+# Turned to the aim angle at runtime about the canvas centre.
+name: turret
+world: common
+category: launcher
+atlas: common
+type: static
+source: art/props/launcher_turret.blend
+collection: launcher_turret
+layers: [lit]
+# Hub r 0.24 m; the barrel reaches 0.72 m right of the pivot.
+size_m: [0.48, 0.48]
+silhouette_extra: {right: 0.48}
