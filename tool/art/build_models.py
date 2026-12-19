@@ -1,4 +1,4 @@
-"""Model the payload kinds and the Hookie spike as .blend source files.
+"""Model the payload kinds, the scene props and the Hookie spike as .blend files.
 
 Run headless with the master scene loaded, so every model uses the shared
 material library:
@@ -7,7 +7,8 @@ material library:
         --python tool/art/build_models.py -- [--only rubber_ball,wood_box]
 
 Writes one file per asset (``art/payloads/<name>.blend``,
-``art/hookie/hookie_spike.blend``). Each file holds a single collection named
+``art/props/<name>.blend`` for the launcher, anchor, gear, targets and solid
+tiles, ``art/hookie/hookie_spike.blend``). Each file holds a single collection named
 after the asset, with its objects, meshes, materials and animation. Models
 are simple stylised primitives in metres, centred on the physics centre
 (origin) and sized from ``lib/core/constants/payload_specs.dart``; the scene
