@@ -6,6 +6,9 @@ import 'package:hook_it/game/components/targets/target_marker_painter.dart';
 import 'package:hook_it/game/components/targets/target_markers.dart';
 import 'package:hook_it/game/level_geometry.dart';
 import 'package:hook_it/game/prebuilt_body.dart';
+import 'package:hook_it/game/render/hook_it_atlas.dart';
+import 'package:hook_it/game/render/scene_art_rendering.dart';
+import 'package:hook_it/game/render/target_art.dart';
 import 'package:hook_it/levels/model/entity_defs.dart';
 import 'package:hook_it/simulation/entity_ref.dart';
 import 'package:material_ui/material_ui.dart';
@@ -20,7 +23,7 @@ import 'package:material_ui/material_ui.dart';
 /// Above the rectangle it draws one marker per `accepts` entry (payload
 /// kind glyphs and tag chips, see [targetMarkersFor]); that drawing is
 /// visual only and never touches the body.
-class TargetComponent extends LevelBodyComponent {
+class TargetComponent extends LevelBodyComponent with SceneArtRendering {
   /// Creates the target of [def].
   ///
   /// [_payloadKinds] maps payload ids to kinds for the markers; when it is
@@ -101,9 +104,28 @@ class TargetComponent extends LevelBodyComponent {
     _markerCentres = layoutTargetMarkers(markers.length, def.size.vector);
   }
 
+  /// The target art, or `null` to draw the placeholder.
+  TargetArt? art;
+
+  @override
+  void resolveArt(HookItAtlas? atlas) =>
+      art ??= TargetArt.resolve(atlas, def.kind);
+
   @override
   void render(Canvas canvas) {
-    super.render(canvas);
+    final a = art;
+    if (a == null) {
+      super.render(canvas);
+    } else {
+      a.render(
+        canvas,
+        Rect.fromCenter(
+          center: Offset.zero,
+          width: def.size.x,
+          height: def.size.y,
+        ),
+      );
+    }
     if (_markers == null && (_payloadKinds != null || parent != null)) {
       _resolveMarkers();
     }

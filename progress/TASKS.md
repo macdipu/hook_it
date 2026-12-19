@@ -167,7 +167,7 @@ Owns: `lib/features/settings/**`, `lib/game/components/targets/**` (visuals only
 - [ ] Targets show what they accept (payload kind / tag icon)
 
 ## N: Scene art (launcher, anchors, gears, targets, solids)
-**IN PROGRESS (agent-n, chowdhury, 2026-12-19)** · branch `wp/n-scene-art`
+**DONE (2026-12-19)** · merged · launcher (rotating turret), anchor, gear, target (basket/pad/pipe) and solid tile art; tiled 9-slice solids; targets drawn by integrator
 Owns: `art/**`, `tool/art/**`, `assets/images/**`, `lib/game/render/**` (additions), rendering in `lib/game/components/{launcher,anchors,collectibles,solids}/**`, matching tests
 - [ ] Blender models + renders + atlas for launcher, anchor, gear, target kinds, solid materials
 - [ ] Draw them in game with placeholder fallback
@@ -223,7 +223,9 @@ Format: `- [ ] <WP>: <what> — <why>`
 - [x] UX: Settings screen has no Graphics quality control (`SettingsCubit.setGraphicsQuality` exists)
 - [x] Docs: update docs/07 §9 engine quirks after WP L merges
 - [ ] Docs: docs/06 §3 graphics quality setting; docs/08 (+ docs/05 §3.4) accepts markers, `ui_constants.dart`
-- [ ] N: target art must leave room for the accepts marker row above targets
+- [x] N: target art must leave room for the accepts marker row above targets
+- [ ] Docs: docs/14 §1 `art/props/`, §3 tiled vs stretched 9-slice, §5 `LauncherArt`/`SpriteArt`/`SolidArt`/`TargetArt`/`NineSlice`/`SceneArtRendering`, atlas sizes; docs/08 target kinds basket/pad/pipe (not cup/zone)
+- [ ] Art: launcher recoil/steam, anchor glow pulse, gear magnet pop, chain solid art
 
 ## History
 - **M1 (DONE 2026-12-12):** `LevelWorld` fixed tick + `TickRules`; Box2D v3 rope spike → ADR-0017; payload specs; sandbox at `/debug/sandbox`.
