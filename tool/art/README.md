@@ -23,7 +23,7 @@ PY="/c/Program Files/Blender Foundation/Blender 4.5/4.5/python/bin/python.exe"
 ## Rebuild everything from scratch
 
 ```bash
-bash tool/art/build_all.sh        # ~2 min: scene, models, 131 renders, 6 atlases, validation
+bash tool/art/build_all.sh        # ~2 min: scene, models, 139 renders, 6 atlases, validation
 ```
 
 That runs these five steps (each one can also be run by itself):
@@ -56,7 +56,7 @@ To use another Blender install, set `BLENDER=/path/to/blender.exe` (and, if need
 | Path | What it is |
 |---|---|
 | `build_master_scene.py` | Builds `art/master_scene.blend`: metre units; orthographic `CAM_master` tilted 15° down on a `CAM_target` empty; key light (warm area, azimuth 135°, elevation 50°), cool fill and bright rim from the top right; `MAT_*` material library (wood, metal, rubber, glass, ice, stone + payload finishes); Eevee, transparent film, AgX Medium High Contrast; PNG RGBA 8-bit; a Cycles shadow-catcher stage; `PAYLOADS`/`PROPS`/`HOOKIE` collections |
-| `build_models.py` | Models each asset in metres (payloads from `payload_specs.dart`, props from the component sizes) and writes one `.blend` per asset (one collection, with the materials appended) |
+| `build_models.py` | Models each asset in metres (payloads from `payload_specs.dart`, props from the component sizes, effects under `art/fx/`) and writes one `.blend` per asset (one collection, with the materials appended) |
 | `render_sprites.py` | Appends an asset into the master scene and renders its passes (`lit`, `albedo`, `shading`, `shadow`) |
 | `pack_atlases.py` | Downscales per tier, trims, bleeds edges and shelf-packs into power-of-two atlases + JSON |
 | `validate_assets.py` | Checks configs, renders and atlases (see its docstring) |
@@ -116,6 +116,31 @@ To rebuild only the props after a model change:
 
 A rebuild rewrites every `.blend` with new bytes even when nothing changed;
 commit only the ones you meant to change (`git checkout -- art/payloads` etc.).
+
+## Feedback effects (steam puff, sparkle)
+
+Two `type: clip` configs in the common atlas, modelled in `build_models.py`
+under `art/fx/` (WP T, docs/08 §6). Their materials are made in the model
+script, not in the master scene, so `art/master_scene.blend` is not rebuilt.
+
+| Config | Frames | Look | Runtime |
+|---|---|---|---|
+| `fx_steam_puff` | `common_fx_steam_puff_00`..`_05` | 5 soft spheres (Layer Weight alpha edge × fixed noise, light emission), dense at frame 0, torn and spread by frame 5; modelled at the end size (`kSteamPuffEndRadius` 0.26 m) along +X from the muzzle (pivot) | `SteamPuffEffect`: frame = `clipFrameIndex(progress, 6)`; scaled by `radius / kSteamPuffEndRadius`, raised and faded by `puffFrame`; mirrored top to bottom when the barrel points left |
+| `fx_sparkle` | `common_fx_sparkle_00`, `_01` | emissive four-point star (tip 0.12 m) with a soft halo, face-on; frame 1 turned 45° and 0.7× | `GearPopEffect`: one star at each of the 6 `gearSparkles` positions, `twinkleFrameIndex` (4 steps, neighbours out of phase), scaled by `radius / kGearSparkleRadius` |
+
+The clip only carries the shape; timing (swell, drift, rise, fade) stays in
+`lib/game/fx/fx_curves.dart`. When the atlas has no `<base>_00` frame
+(`FxSpriteFrames.resolve` returns `null`), both effects draw their old
+code-drawn circles. Reduced motion is unchanged: the pop skips sparkles.
+
+To rebuild only the effects after a model or material change:
+
+```bash
+"$BLENDER" -b art/master_scene.blend --python tool/art/build_models.py -- --only fx_steam_puff,fx_sparkle
+"$BLENDER" -b art/master_scene.blend --python tool/art/render_sprites.py -- --config fx_steam_puff --config fx_sparkle
+"$PY" tool/art/pack_atlases.py --atlas common   # needs every common render in art/out (run --all once)
+"$PY" tool/art/validate_assets.py
+```
 
 ## Conventions and decisions
 
