@@ -138,6 +138,9 @@ mixin PayloadArtRendering on BodyComponent {
   void renderTree(Canvas canvas) {
     // Nothing until the atlas settles, so placeholders never flash.
     if (!_resolved) return;
+    // The rules destroy a lost payload's body in postStep and Flame removes
+    // the component only on the next update: skip that one frame.
+    if (isLoaded && !body.isValid) return;
     final a = art;
     if (a == null || _currTick < 0) {
       super.renderTree(canvas);

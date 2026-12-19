@@ -179,12 +179,12 @@ Owns: `docs/**` except `docs/04` and `docs/adr/**`
 - [ ] docs/05, 06, 08, 14 for M and N as built
 
 ## O: Reel orbit fix
-**IN PROGRESS (agent-o, chowdhury, 2026-12-19)** · branch `wp/o-reel-orbit`
+**DONE (2026-12-19)** · merged · reeled-in payload braked across the rope at kMinRopeLength; no solutions re-recorded
 Owns: `lib/simulation/**`, `lib/game/components/hook/**`, `lib/game/simulation_rules.dart`, `lib/core/constants/gameplay_constants.dart`, `assets/solutions/**`, `levels/briefs/**`, `docs/04`, `docs/adr/0017*`, matching tests
 - [ ] Reeling to min length does not orbit the payload round the launcher
 
 ## P: Art extras (feedback animation)
-**IN PROGRESS (agent-p, chowdhury, 2026-12-19)** · branch `wp/p-art-fx`
+**DONE (2026-12-19)** · merged · recoil + steam puff, anchor glow, gear pop, chain strip art; reduced motion respected
 Owns: `art/**`, `tool/art/**`, `assets/images/**`, `lib/game/render/**`, `lib/game/fx/**` (new), rendering in `lib/game/components/{launcher,anchors,collectibles,solids}/**`, ADD-only `render_constants.dart`, matching tests
 - [ ] Launcher recoil + steam puff, anchor glow pulse, gear magnet pop, chain solid art
 
@@ -233,7 +233,7 @@ Format: `- [ ] <WP>: <what> — <why>`
 - [x] Physics: MECHANISM (gates/platforms) not in `kHookRayMask` — hook passes through a closed gate
 - [x] UX: target `accepts` / payload tags not drawn — player cannot tell which bin takes which payload
 - [ ] Physics: restitution mixes by max — rubber bounces on everything, settles slowly
-- [ ] Physics: reeling to min length orbits the payload round the launcher
+- [x] Physics: reeling to min length orbits the payload round the launcher
 - [ ] Levels: w1_010 reuses w1_006 top half
 - [x] CI: checkout with `lfs: true` (atlas tests need real PNGs)
 - [x] UX: Settings screen has no Graphics quality control (`SettingsCubit.setGraphicsQuality` exists)
@@ -241,7 +241,9 @@ Format: `- [ ] <WP>: <what> — <why>`
 - [ ] Docs: docs/06 §3 graphics quality setting; docs/08 (+ docs/05 §3.4) accepts markers, `ui_constants.dart`
 - [x] N: target art must leave room for the accepts marker row above targets
 - [ ] Docs: docs/14 §1 `art/props/`, §3 tiled vs stretched 9-slice, §5 `LauncherArt`/`SpriteArt`/`SolidArt`/`TargetArt`/`NineSlice`/`SceneArtRendering`, atlas sizes; docs/08 target kinds basket/pad/pipe (not cup/zone)
-- [ ] Art: launcher recoil/steam, anchor glow pulse, gear magnet pop, chain solid art
+- [x] Art: launcher recoil/steam, anchor glow pulse, gear magnet pop, chain solid art
+- [ ] Hook: explicit fire/attach events for visual code (P polls move count and rope state)
+- [ ] Art: rendered steam-puff/sparkle sprites; anchor spin on attach
 
 ## History
 - **M1 (DONE 2026-12-12):** `LevelWorld` fixed tick + `TickRules`; Box2D v3 rope spike → ADR-0017; payload specs; sandbox at `/debug/sandbox`.

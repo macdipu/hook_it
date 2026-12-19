@@ -69,6 +69,21 @@ void main() {
   );
 
   testWithGame<_ArtGame>(
+    'a payload whose body was destroyed this tick draws nothing',
+    _ArtGame.new,
+    (game) async {
+      final p = ball();
+      await game.world.ensureAdd(p);
+      game.update(1 / 60);
+      // The rules destroy a lost payload's body in postStep; Flame removes
+      // the component only on the next update.
+      game.world.destroyBody(p.body);
+      _renderOnce(game);
+      game.world.destroyPhysics();
+    },
+  );
+
+  testWithGame<_ArtGame>(
     'an atlas without frames for the kind falls back to the placeholder',
     () => _ArtGame(atlas: ballAtlas()),
     (game) async {
