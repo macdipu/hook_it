@@ -233,7 +233,7 @@ linter:
     lines_longer_than_80_chars: false
 ```
 
-Add an import boundary check to CI with `tool/check_imports.dart`, which fails if `lib/simulation/**` imports `package:flutter/`, `package:flame`, or `package:bloc`/`flutter_bloc`.
+Add an import boundary check to CI with `tool/check_imports.dart` (`-h` for usage), which fails if `lib/simulation/**` imports `package:flutter/`, `package:flame`, or `package:bloc`/`flutter_bloc`.
 
 ## 9. Build commands and flavors
 
@@ -253,6 +253,8 @@ Optional flavors (`dev` / `prod`) if your template already has them: map `DEBUG_
 - [ ] App boots to an empty Home screen in portrait
 - [ ] `flutter test` passes (template tests replaced)
 - [ ] CI workflow from 10-testing-strategy.md §6 added to `.github/workflows/ci.yml`
+- [x] Asset validation workflow `.github/workflows/assets.yml` (`validate_assets.py --skip-renders`, numpy only) on art and asset changes
+- [x] `args` and `path` dev dependencies for the `tool/` CLIs
 - [ ] `flame`, `flame_forge2d`, `flame_bloc` versions pinned
 - [ ] Git LFS set up (or a separate art repo) before any `.blend`/large PNG is committed
 

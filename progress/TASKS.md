@@ -207,7 +207,7 @@ Owns: `art/**`, `tool/art/**`, `assets/images/**`, `lib/game/fx/{steam_puff_effe
 - [ ] Rendered steam-puff and sparkle frames; effects draw them with the code-drawn fallback
 
 ## U: Tooling (args/path, CI asset validation)
-**IN PROGRESS (agent-u, chowdhury, 2026-12-20)** · branch `wp/u-tooling`
+**DONE (2026-12-20)** · merged · args/path CLIs, assets.yml CI (numpy only; not yet run on GitHub)
 Owns: `tool/*.dart`, `pubspec.yaml` dev_dependencies only, `.github/workflows/**`, `tool/art/validate_assets.py` (CI path only), `scripts/**`, matching tests
 - [ ] `args` + `path` dev deps; tool CLIs use them
 - [ ] CI runs asset validation without Blender on art changes
@@ -219,7 +219,7 @@ Format: `- [ ] <WP>: <what> — <why>`
 - [x] B: add `assets/levels/`, `assets/levels/w1/`, `assets/solutions/w1/` to pubspec assets — level loading
 - [x] B: docs/05 §4 — add L000 (file format/shape/id mismatch); spell out L003 extras (accepts refs, tag deliveries), L004 reference points only (edges inside), L006 winding = positive shoelace Σ(xᵢyᵢ₊₁−xᵢ₊₁yᵢ) in y-down
 - [x] F: wire L009/L010 via `LevelValidator(extraChecks: …)` (codes `missingSolution`/`solutionFails` exist)
-- [ ] B: consider `args` + `path` dev deps so tool/validate_levels.dart can drop hand-rolled arg parsing
+- [x] B: consider `args` + `path` dev deps so tool/validate_levels.dart can drop hand-rolled arg parsing
 - [x] A: docs/03 §1.4 table — despawn on every hook hit; fire from anchored/mechanism → retargeting; fire/cut while retargeting; reel survives retarget, resets on release/cut
 - [x] A: docs/03 §1.3/§1.5 — `CommandLog` (commands array) vs `Solution` (whole file); real `WinEvaluator(requirements, {requiredPayloads, payloadTags, settleTicks, settleSpeed})` signature
 - [x] A: docs/05 §6 — `expect.result` may be `failed` (negative tests)
@@ -243,7 +243,7 @@ Format: `- [ ] <WP>: <what> — <why>`
 - [x] G: pubspec — `assets/images/common/{high,standard,low}/`
 - [x] G: docs/14 — tier layout `assets/images/<atlas>/<tier>/<atlas>.atlas.{png,json}`, `hook_it_atlas/1` JSON, shading layer = hardLight over albedo, rotation frames i·360/32° clockwise, 2 px padding + bleed, YAML-subset configs, `-- --config <name>` CLI
 - [x] G: tool/README.md — add build_master_scene.py, build_models.py, build_all.sh; link tool/art/README.md
-- [ ] G: CI — run `validate_assets.py --skip-renders` on art changes (needs Blender in CI or a numpy-only path)
+- [x] G: CI — run `validate_assets.py --skip-renders` on art changes (needs Blender in CI or a numpy-only path)
 - [ ] G: 1-day Rive part-rig spike with low-tier frame-time measurement (docs/14 §4)
 - [x] J: docs/09 §4 "As built" — first hint per session (route, across resets) free, then 100 coins via `WalletCubit.spendCoins(…, 'hint')`; too few coins → dialog: rewarded ad (`extra_hint`) or cancel; no ad → message; analytics `source` free/coins/ad. No confirm before spending (HUD tooltip shows the price)
 - [x] J: docs/14 §5 runtime — `Settings.graphicsQuality` overrides `ArtTier.select` (auto = density); `GameplayScreen` preloads the common atlas and hands it over with `HasCommonAtlas.useAtlas`; `loadAtlasOnce` is the sandbox fallback; a tier change mid-level applies from the next level

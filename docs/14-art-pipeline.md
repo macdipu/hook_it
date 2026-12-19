@@ -16,6 +16,7 @@ Blender (.blend) + art/configs/<name>.yaml
                                                                │
                                                                ▼
                                          validate_assets.py ─► size, naming, pivot, budget report
+                                          (CI: assets.yml runs --skip-renders on art changes)
 ```
 
 Every step is a script, so re-rendering after a lighting change is one command: `bash tool/art/build_all.sh` runs all five steps. One config renders with `blender -b art/master_scene.blend --python tool/art/render_sprites.py -- --config <name>` (a config name from `art/configs/`, or a path to a `.yaml` file; `-- --all` renders every config). Exact commands, Windows paths and file roles: [tool/art/README.md](../tool/art/README.md).
