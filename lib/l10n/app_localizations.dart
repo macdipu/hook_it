@@ -384,6 +384,42 @@ abstract class AppLocalizations {
   /// **'Language'**
   String get settingsLanguage;
 
+  /// Settings: graphics quality tier heading.
+  ///
+  /// In en, this message translates to:
+  /// **'Graphics quality'**
+  String get settingsGraphics;
+
+  /// Settings: graphics quality takes effect when the next level loads.
+  ///
+  /// In en, this message translates to:
+  /// **'Applies from the next level'**
+  String get settingsGraphicsHint;
+
+  /// Settings: graphics quality picked from the device.
+  ///
+  /// In en, this message translates to:
+  /// **'Auto'**
+  String get settingsGraphicsAuto;
+
+  /// Settings: low graphics quality.
+  ///
+  /// In en, this message translates to:
+  /// **'Low'**
+  String get settingsGraphicsLow;
+
+  /// Settings: standard graphics quality.
+  ///
+  /// In en, this message translates to:
+  /// **'Standard'**
+  String get settingsGraphicsStandard;
+
+  /// Settings: high graphics quality.
+  ///
+  /// In en, this message translates to:
+  /// **'High'**
+  String get settingsGraphicsHigh;
+
   /// The English language, in English.
   ///
   /// In en, this message translates to:

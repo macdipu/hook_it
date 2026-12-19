@@ -1,11 +1,12 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:hook_it/app/theme.dart';
 import 'package:hook_it/app_state/settings_cubit.dart';
+import 'package:hook_it/features/settings/widgets/graphics_quality_selector.dart';
 import 'package:hook_it/l10n/app_localizations.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// Audio, haptics, reduce motion, left-hand mode and language
-/// (docs/06-controls-and-ux.md §3).
+/// Audio, haptics, reduce motion, left-hand mode, graphics quality and
+/// language (docs/06-controls-and-ux.md §3).
 class SettingsScreen extends StatelessWidget {
   /// Creates the screen.
   const SettingsScreen({super.key});
@@ -58,6 +59,10 @@ class SettingsScreen extends StatelessWidget {
                   title: Text(l10n.settingsLeftHanded),
                   value: settings.leftHanded,
                   onChanged: (v) => cubit.setLeftHanded(enabled: v),
+                ),
+                GraphicsQualitySelector(
+                  value: settings.graphicsQuality,
+                  onChanged: cubit.setGraphicsQuality,
                 ),
                 // Only English ships for now; the picker arrives with more
                 // locales.
