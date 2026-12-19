@@ -9,48 +9,45 @@
   "launcher": { "position": [1.4, 2.0], "minAngle": -30, "maxAngle": 120 },
 
   "payloads": [
-    { "id": "p1", "kind": "woodBox", "position": [2.2, 11.6] }
+    { "id": "p1", "kind": "woodBox", "position": [1.4, 4.0] }
   ],
 
   "anchors": [
-    { "id": "a1", "position": [4.2, 3.0] }
+    { "id": "a1", "position": [5.8, 1.4] }
   ],
 
   "targets": [
-    { "id": "t1", "kind": "basket", "position": [7.55, 16.4], "size": [2.7, 1.6], "accepts": ["p1"] }
+    { "id": "t1", "kind": "basket", "position": [6.2, 16.4], "size": [6.0, 1.6], "accepts": ["p1"] }
   ],
 
   "solids": [
     { "id": "floor", "type": "box", "position": [5, 17.5], "size": [10, 0.6], "material": "wood" },
     { "id": "wallL", "type": "box", "position": [0.15, 8.89], "size": [0.3, 17.78], "material": "wood" },
     { "id": "wallR", "type": "box", "position": [9.85, 8.89], "size": [0.3, 17.78], "material": "wood" },
-    { "id": "shelf", "type": "box", "position": [1.8, 12.2], "size": [3.0, 0.4], "material": "wood" },
-    { "id": "wallTop", "type": "box", "position": [6.0, 3.65], "size": [0.4, 7.3], "material": "stone" },
-    { "id": "wallLow", "type": "box", "position": [6.0, 13.35], "size": [0.4, 7.7], "material": "stone" },
-    { "id": "roof", "type": "box", "position": [6.7, 11.2], "size": [1.0, 0.4], "material": "wood" },
-    { "id": "bumper", "type": "box", "position": [9.55, 13.0], "size": [0.3, 8.0], "material": "rubber" }
+    { "id": "rack", "type": "box", "position": [1.075, 4.55], "size": [0.95, 0.3], "material": "metal" },
+    { "id": "benchTop", "type": "box", "position": [6.45, 8.2], "size": [6.5, 0.4], "material": "wood" },
+    { "id": "bumper", "type": "box", "position": [0.45, 8.65], "size": [0.3, 7.7], "material": "rubber" }
   ],
 
   "mechanisms": [
     {
       "id": "lever1", "kind": "lever",
-      "position": [5.2, 0.6], "handleLength": 1.0,
-      "restAngle": 90, "triggerAngle": 145,
+      "position": [4.2, 7.85], "handleLength": 1.0,
+      "restAngle": -60, "triggerAngle": -95,
       "links": [{ "targetId": "gate1", "action": "open" }]
     },
     {
       "id": "gate1", "kind": "gate",
-      "position": [6.0, 8.4], "size": [0.3, 2.2],
-      "openOffset": [0, -2.4], "speed": 3.0, "startsOpen": false
+      "position": [3.35, 12.8], "size": [0.3, 8.8],
+      "openOffset": [6.0, 0], "speed": 3.0, "startsOpen": false
     }
   ],
   "hazards": [
-    { "id": "h1", "kind": "spikes", "position": [3.1, 16.95], "size": [5.6, 0.5], "angle": 0 },
-    { "id": "h3", "kind": "spikes", "position": [9.15, 16.95], "size": [0.5, 0.5], "angle": 0 }
+    { "id": "h1", "kind": "spikes", "position": [1.35, 16.95], "size": [2.1, 0.5], "angle": 0 }
   ],
   "zones": [],
   "gears": [
-    { "id": "g1", "position": [9.1, 10.5] }
+    { "id": "g1", "position": [1.2, 6.0] }
   ],
 
   "deliveries": [
