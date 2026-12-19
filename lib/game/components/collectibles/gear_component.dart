@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'dart:math' as math;
 
 import 'package:flame_forge2d/flame_forge2d.dart';
@@ -5,6 +7,8 @@ import 'package:flame_forge2d/flame_forge2d.dart';
 import 'package:hook_it/core/constants/collision_categories.dart';
 import 'package:hook_it/core/constants/render_constants.dart';
 import 'package:hook_it/core/constants/world_constants.dart';
+import 'package:hook_it/game/fx/fx_probe.dart';
+import 'package:hook_it/game/fx/gear_pop_effect.dart';
 import 'package:hook_it/game/level_geometry.dart';
 import 'package:hook_it/game/prebuilt_body.dart';
 import 'package:hook_it/game/render/hook_it_atlas.dart';
@@ -20,6 +24,11 @@ import 'package:material_ui/material_ui.dart';
 /// payload overlapping it collects it. It draws the rendered golden cog
 /// ([frameName]) spinning at [kGearSpinRadPerSecond] when the atlas has it,
 /// otherwise its collider circle. The spin is cosmetic.
+///
+/// When it is collected the rules destroy its body and remove it on that
+/// tick, as before; on its way out it leaves a [GearPopEffect] in its
+/// place (a swell, fade and sparkles), which is cosmetic only. No pop is
+/// left when the whole level is torn down.
 class GearComponent extends LevelBodyComponent with SceneArtRendering {
   /// Creates the gear of [def].
   GearComponent(this.def)
@@ -53,6 +62,15 @@ class GearComponent extends LevelBodyComponent with SceneArtRendering {
   }
 
   @override
+  void renderTree(Canvas canvas) {
+    // The rules destroy a collected gear's body in the tick's postStep and
+    // Flame removes the component at the start of the next update, so one
+    // frame would draw it from a dead body. Its pop takes over instead.
+    if (isLoaded && !body.isValid) return;
+    super.renderTree(canvas);
+  }
+
+  @override
   void render(Canvas canvas) {
     final a = art;
     if (a == null) {
@@ -60,6 +78,27 @@ class GearComponent extends LevelBodyComponent with SceneArtRendering {
     } else {
       a.render(canvas, angle: spin);
     }
+  }
+
+  @override
+  void onRemove() {
+    final p = parent;
+    // A collected gear leaves while its world stays; on a reset or
+    // teardown the world itself is going, so no pop.
+    if (p != null && p.isMounted && !p.isRemoving && artResolved) {
+      unawaited(
+        p.addAll([
+          GearPopEffect(
+            position: def.position.vector,
+            art: art,
+            spin: spin,
+            placeholderColor: paint.color,
+            reduceMotion: FxProbe.reduceMotion(this),
+          ),
+        ]),
+      );
+    }
+    super.onRemove();
   }
 
   /// The reference stored as the body and shape `userData`.

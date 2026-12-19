@@ -1,7 +1,12 @@
+import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flame_forge2d/flame_forge2d.dart';
+import 'package:hook_it/core/constants/render_constants.dart';
 import 'package:hook_it/game/components/launcher/aim_math.dart';
+import 'package:hook_it/game/fx/fx_probe.dart';
+import 'package:hook_it/game/fx/launcher_recoil.dart';
+import 'package:hook_it/game/fx/steam_puff_effect.dart';
 import 'package:hook_it/game/render/hook_it_atlas.dart';
 import 'package:hook_it/game/render/launcher_art.dart';
 import 'package:hook_it/game/render/scene_art_rendering.dart';
@@ -14,6 +19,11 @@ import 'package:material_ui/material_ui.dart';
 /// with it and no ray finds it. The turret drawn on top rotates to
 /// [aimAngle]; that is visual only. With the common atlas loaded it draws
 /// the rendered base and turret ([LauncherArt]), otherwise a placeholder.
+///
+/// Each accepted fire (the attempt's move count going up, read through
+/// [FxProbe]) kicks the turret back along the barrel ([recoil]) and puffs
+/// steam at the muzzle ([SteamPuffEffect]); see [onFired]. Both are
+/// cosmetic and never touch the body.
 class LauncherComponent extends BodyComponent with SceneArtRendering {
   /// Creates a launcher [id] at [position] (metres) that can aim between
   /// [minAngle] and [maxAngle] (radians, clockwise from +x).
@@ -72,6 +82,46 @@ class LauncherComponent extends BodyComponent with SceneArtRendering {
   @override
   void resolveArt(HookItAtlas? atlas) => art ??= LauncherArt.resolve(atlas);
 
+  /// The turret's cosmetic recoil.
+  final LauncherRecoil recoil = LauncherRecoil();
+
+  int? _seenMoves;
+
+  @override
+  void update(double dt) {
+    super.update(dt);
+    recoil.update(dt);
+    final moves = FxProbe.movesOf(this);
+    if (moves == null) return;
+    final seen = _seenMoves;
+    _seenMoves = moves;
+    if (seen != null && moves > seen) onFired();
+  }
+
+  /// Plays the fire feedback: the turret recoils (skipped with reduced
+  /// motion) and a steam puff appears at the muzzle.
+  ///
+  /// Called when the attempt's move count goes up; visual only.
+  void onFired() {
+    if (!FxProbe.reduceMotion(this)) recoil.kick();
+    final p = parent;
+    if (p == null) return;
+    final muzzle =
+        _position +
+        Vector2(math.cos(aimAngle), math.sin(aimAngle)) *
+            kLauncherMuzzleDistance;
+    unawaited(
+      p.addAll([SteamPuffEffect(muzzle: muzzle, barrelAngle: aimAngle)]),
+    );
+  }
+
+  /// The turret's recoil shift from its rest pose, in metres (pointing
+  /// back along the barrel).
+  Offset get recoilShift {
+    final d = recoil.offset;
+    return Offset(-math.cos(aimAngle) * d, -math.sin(aimAngle) * d);
+  }
+
   @override
   Body createBody() =>
       world.createBody(BodyDef(position: _position))..userData = ref;
@@ -79,8 +129,22 @@ class LauncherComponent extends BodyComponent with SceneArtRendering {
   @override
   void render(Canvas canvas) {
     final a = art;
+    final shift = recoilShift;
     if (a != null) {
-      a.render(canvas, aimAngle);
+      if (shift == Offset.zero) {
+        a.render(canvas, aimAngle);
+        return;
+      }
+      a.base.render(canvas);
+      canvas
+        ..save()
+        ..translate(shift.dx, shift.dy);
+      a.turret.render(
+        canvas,
+        angle: aimAngle,
+        flipY: LauncherArt.turretFlipped(aimAngle),
+      );
+      canvas.restore();
       return;
     }
     final tip = Offset(
@@ -88,7 +152,7 @@ class LauncherComponent extends BodyComponent with SceneArtRendering {
       math.sin(aimAngle) * barrelLength,
     );
     canvas
-      ..drawLine(Offset.zero, tip, _barrelPaint)
+      ..drawLine(shift, tip + shift, _barrelPaint)
       ..drawCircle(Offset.zero, baseRadius, _basePaint);
   }
 }

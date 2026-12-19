@@ -5,6 +5,7 @@ import 'package:hook_it/core/constants/collision_categories.dart';
 import 'package:hook_it/core/constants/world_constants.dart';
 import 'package:hook_it/game/level_geometry.dart';
 import 'package:hook_it/game/prebuilt_body.dart';
+import 'package:hook_it/game/render/chain_art.dart';
 import 'package:hook_it/game/render/hook_it_atlas.dart';
 import 'package:hook_it/game/render/scene_art_rendering.dart';
 import 'package:hook_it/game/render/solid_art.dart';
@@ -43,8 +44,9 @@ const Map<SolidMaterial, SurfaceValues> kSolidSurfaces = {
 ///
 /// With the common atlas loaded, boxes draw their material tile 9-slice
 /// and polygons and circles are filled with it ([SolidArt]); the drawing is
-/// recorded once, since the body never moves. Chains, and every solid
-/// without art, keep the flat placeholder colour.
+/// recorded once, since the body never moves. Chains draw a tiled strip
+/// of their material along every segment ([renderChainArt]). Every solid
+/// without art keeps the flat placeholder colour.
 class SolidComponent extends LevelBodyComponent with SceneArtRendering {
   /// Creates the solid of [def].
   SolidComponent(this.def)
@@ -81,7 +83,7 @@ class SolidComponent extends LevelBodyComponent with SceneArtRendering {
   @override
   void render(Canvas canvas) {
     final a = art;
-    if (a == null || def is ChainSolidDef) {
+    if (a == null) {
       super.render(canvas);
       return;
     }
@@ -109,8 +111,9 @@ class SolidComponent extends LevelBodyComponent with SceneArtRendering {
           canvas,
           Path()..addPolygon([for (final p in points) Offset(p.x, p.y)], true),
         );
-      case ChainSolidDef():
-        break;
+      case ChainSolidDef(:final points):
+        // Like polygons, chain bodies sit at the origin.
+        renderChainArt(canvas, a, [for (final p in points) Offset(p.x, p.y)]);
     }
     return recorder.endRecording();
   }
