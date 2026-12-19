@@ -47,6 +47,12 @@ class PayloadSpec {
 
   final double density;
   final double friction;
+
+  /// Bounciness of the payload's surface, in `[0, 1]`.
+  ///
+  /// Box2D v3 mixes restitution by max, so this is the least the payload
+  /// bounces on anything; a rubber solid makes any payload bounce at
+  /// `kRubberRestitution` (docs/04 §5.1).
   final double restitution;
   final double gravityScale;
   final double linearDamping;
@@ -67,7 +73,8 @@ const Map<PayloadKind, PayloadSpec> kPayloadSpecs = {
     radius: 0.35,
     density: 1,
     friction: 0.6,
-    restitution: 0.8,
+    // Moderate on hard surfaces; rubber solids give it 0.7 (docs/04 §5.1).
+    restitution: 0.45,
     bullet: true,
   ),
   PayloadKind.ironBall: PayloadSpec(

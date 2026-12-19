@@ -9,13 +9,13 @@
   "launcher": { "position": [1.6, 2.0], "minAngle": -10, "maxAngle": 120 },
 
   "payloads": [
-    { "id": "p1", "kind": "rubberBall", "position": [0.8, 9.6] }
+    { "id": "p1", "kind": "rubberBall", "position": [3.6, 5.0] }
   ],
 
   "anchors": [],
 
   "targets": [
-    { "id": "t1", "kind": "basket", "position": [7.85, 16.2], "size": [2.0, 2.0], "accepts": ["p1"] }
+    { "id": "t1", "kind": "basket", "position": [8.2, 16.2], "size": [2.0, 2.0], "accepts": ["p1"] }
   ],
 
   "solids": [
@@ -23,18 +23,19 @@
     { "id": "wallL", "type": "box", "position": [0.15, 8.89], "size": [0.3, 17.78], "material": "wood" },
     { "id": "wallR", "type": "box", "position": [9.85, 8.89], "size": [0.3, 17.78], "material": "wood" },
     { "id": "ceiling", "type": "box", "position": [5, 0.5], "size": [10, 1.0], "material": "wood" },
-    { "id": "shelf", "type": "box", "position": [0.85, 10.15], "size": [1.1, 0.4], "material": "wood" },
-    { "id": "trampoline", "type": "box", "position": [4.1, 16.9], "size": [3.0, 0.6], "material": "rubber" },
-    { "id": "wall", "type": "box", "position": [5.8, 14.1], "size": [0.4, 6.2], "material": "stone" },
-    { "id": "cupL", "type": "poly", "points": [[6.0, 14.5], [7.85, 17.2], [6.0, 17.2]], "material": "wood" },
-    { "id": "cupR", "type": "poly", "points": [[9.7, 14.5], [9.7, 17.2], [7.85, 17.2]], "material": "wood" }
+    { "id": "shelf", "type": "box", "position": [4.05, 5.55], "size": [1.0, 0.4], "material": "wood" },
+    { "id": "bumper", "type": "box", "position": [0.45, 8.0], "size": [0.3, 8.0], "material": "rubber" },
+    { "id": "trampoline", "type": "box", "position": [4.15, 16.9], "size": [3.9, 0.6], "material": "rubber" },
+    { "id": "wall", "type": "box", "position": [6.5, 14.85], "size": [0.4, 4.7], "material": "stone" },
+    { "id": "cupL", "type": "poly", "points": [[6.7, 14.5], [8.2, 17.2], [6.7, 17.2]], "material": "wood" },
+    { "id": "cupR", "type": "poly", "points": [[9.7, 14.5], [9.7, 17.2], [8.2, 17.2]], "material": "wood" }
   ],
 
   "mechanisms": [],
   "hazards": [],
   "zones": [],
   "gears": [
-    { "id": "g1", "position": [6.3, 7.1] }
+    { "id": "g1", "position": [2.0, 7.6] }
   ],
 
   "deliveries": [
