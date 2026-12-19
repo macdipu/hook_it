@@ -12,71 +12,93 @@
 import 'dart:convert';
 import 'dart:io';
 
-const _usage = '''
+import 'package:args/args.dart';
+import 'package:path/path.dart' as p;
+
+import 'cli_args.dart';
+
+const _usageHeader = '''
 Fuzzes a level's recorded solution.
 
 Usage: dart run tool/fuzz_solution.dart <levelId> [options]
 
-Options:
-  --runs=<n>    Jittered replays to run (default: 200)
-  --seed=<n>    Random seed for the jitter (default: 1)
-  -h, --help    Show this help''';
+Options:''';
 
-const _exitOk = 0;
-const _exitFailed = 1;
-const _exitUsage = 64;
+const _defaultRuns = 200;
+const _defaultSeed = 1;
+
+final ArgParser _parser = ArgParser(usageLineLength: 80)
+  ..addOption(
+    'runs',
+    valueHelp: 'n',
+    defaultsTo: '$_defaultRuns',
+    help: 'Jittered replays to run',
+  )
+  ..addOption(
+    'seed',
+    valueHelp: 'n',
+    defaultsTo: '$_defaultSeed',
+    help: 'Random seed for the jitter',
+  )
+  ..addFlag('help', abbr: 'h', negatable: false, help: 'Show this help');
+
+/// The help text printed by `--help` and after a usage error.
+String get fuzzUsage => '$_usageHeader\n${_parser.usage}';
+
+/// The parsed command line of `tool/fuzz_solution.dart`.
+typedef FuzzOptions = ({bool help, String levelId, int runs, int seed});
 
 Future<void> main(List<String> args) async {
   exitCode = await runFuzz(args);
 }
 
-/// Parses [args]; returns the level id, runs and seed, or `null` after
-/// printing usage to [err].
-({String levelId, int runs, int seed})? parseFuzzArgs(
-  List<String> args, {
-  required StringSink out,
-  required StringSink err,
-}) {
-  String? levelId;
-  var runs = 200;
-  var seed = 1;
-  try {
-    for (final arg in args) {
-      if (arg == '-h' || arg == '--help') {
-        out.writeln(_usage);
-        return null;
-      } else if (arg.startsWith('--runs=')) {
-        runs = int.parse(arg.substring('--runs='.length));
-      } else if (arg.startsWith('--seed=')) {
-        seed = int.parse(arg.substring('--seed='.length));
-      } else if (!arg.startsWith('-') && levelId == null) {
-        levelId = arg;
-      } else {
-        throw FormatException('Unknown argument: $arg');
-      }
-    }
-    if (levelId == null) throw const FormatException('Missing <levelId>');
-    if (runs < 1) throw const FormatException('--runs must be at least 1');
-  } on FormatException catch (e) {
-    err
-      ..writeln(e.message)
-      ..writeln(_usage);
-    return null;
+/// Parses [args] into [FuzzOptions].
+///
+/// With `--help` the other fields are not checked (`levelId` may be empty).
+/// Throws a [FormatException] with a one-line message on bad arguments.
+FuzzOptions parseFuzzArgs(List<String> args) {
+  final results = parseArgs(_parser, args);
+  if (results.flag('help')) {
+    return (help: true, levelId: '', runs: _defaultRuns, seed: _defaultSeed);
   }
-  return (levelId: levelId, runs: runs, seed: seed);
+  final rest = results.rest;
+  if (rest.length > 1) throw FormatException('Unknown argument: ${rest[1]}');
+  final levelId = rest.singleOrNull;
+  if (levelId == null) throw const FormatException('Missing <levelId>');
+  final runs = _intOption(results, 'runs');
+  if (runs < 1) throw const FormatException('--runs must be at least 1');
+  return (
+    help: false,
+    levelId: levelId,
+    runs: runs,
+    seed: _intOption(results, 'seed'),
+  );
+}
+
+int _intOption(ArgResults results, String name) {
+  final value = results.option(name)!;
+  return int.tryParse(value) ??
+      (throw FormatException('--$name must be an integer, not "$value"'));
 }
 
 /// Runs the tool with [args] and returns the exit code.
 Future<int> runFuzz(List<String> args) async {
-  final options = parseFuzzArgs(args, out: stdout, err: stderr);
-  if (options == null) {
-    return args.contains('-h') || args.contains('--help')
-        ? _exitOk
-        : _exitUsage;
+  final FuzzOptions options;
+  try {
+    options = parseFuzzArgs(args);
+  } on FormatException catch (e) {
+    stderr
+      ..writeln(e.message)
+      ..writeln(fuzzUsage);
+    return exitUsage;
+  }
+  if (options.help) {
+    stdout.writeln(fuzzUsage);
+    return exitOk;
   }
   final process = await Process.start('flutter', [
     'test',
-    'test/replay/fuzz_test.dart',
+    p.join('test', 'replay', 'fuzz_test.dart'),
     '--dart-define=FUZZ_LEVEL=${options.levelId}',
     '--dart-define=FUZZ_RUNS=${options.runs}',
     '--dart-define=FUZZ_SEED=${options.seed}',
@@ -91,7 +113,7 @@ Future<int> runFuzz(List<String> args) async {
   await Future.wait([reported, errors]);
   if (code != 0) {
     stderr.writeln('Below the 80 % target, or the fuzz run failed.');
-    return _exitFailed;
+    return exitFailed;
   }
-  return _exitOk;
+  return exitOk;
 }
