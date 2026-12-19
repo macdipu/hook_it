@@ -226,7 +226,7 @@ Owns: `assets/levels/w1/w1_007.json`, `assets/solutions/w1/w1_007.solution.json`
 
 ---
 ## X: Graphics tier from RAM
-**IN PROGRESS (agent-x, chowdhury, 2026-12-20)** · branch `wp/x-ram-tier`
+**DONE (2026-12-20)** · merged · device_info_plus 13.3.0; Auto tier capped: < 3072 MB low, < 5120 MB standard; override wins
 Owns: `pubspec.yaml` dependencies (one device-info plugin), `lib/game/render/**` tier selection, `lib/features/gameplay/models/game_presentation_mapping.dart`, new `lib/data/services/device_memory*`, matching tests, docs/14 §5
 - [ ] Auto tier uses device RAM as well as screen density; Settings override wins
 
@@ -279,7 +279,7 @@ Format: `- [ ] <WP>: <what> — <why>`
 - [x] J: docs/06 §3 / docs/08 — reduce motion reaches the game but nothing in-game uses it yet (no shake/hit-stop/flash exists); new effects must check `game.presentation.reduceMotion`. Cosmetic loadout also reaches the game but no skin art exists yet
 - [x] Runtime: game still draws placeholder shapes — load atlases (tier by device), payload sprites with rotation frames + shadow/shading layers
 - [x] H: preload the common atlas on the level screen (features) so payloads don’t pop in; then let game/sandbox tests await `game.atlasLoaded`
-- [ ] H: tier from RAM + Settings → Graphics quality override (docs/14 §5)
+- [x] H: tier from RAM + Settings → Graphics quality override (docs/14 §5)
 - [x] Physics: lever joint limit fails under a reeling rope (arm overshoots, spins loose after ~25 ticks) — stop reel when the lever fires or cap reel on handles
 - [x] Physics: `kMaxReelableMass` ineffective when taut (`max(L-0.067, dist-0.2)` = L-0.067) — heavy payloads lift
 - [x] Physics: MECHANISM (gates/platforms) not in `kHookRayMask` — hook passes through a closed gate
@@ -299,6 +299,7 @@ Format: `- [ ] <WP>: <what> — <why>`
 - [x] Docs: docs/03 §2.2/§4 visual event channel (ADR-0018); docs/08 §6 fx triggers + anchor spin as built
 - [ ] Gear pop could trigger from `GearPickedUp` (optional)
 - [ ] forge2d upstream: expose `WorldDef.restitutionCallback` for a true material pair table
+- [ ] Desktop RAM (Windows `systemMemoryInMegabytes`, macOS `memorySize`) could feed DeviceMemoryService
 
 ## History
 - **M1 (DONE 2026-12-12):** `LevelWorld` fixed tick + `TickRules`; Box2D v3 rope spike → ADR-0017; payload specs; sandbox at `/debug/sandbox`.
