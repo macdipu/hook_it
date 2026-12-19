@@ -91,8 +91,10 @@ class LevelFactory {
       anchors[a.id] = anchor;
     }
 
+    final payloadKinds = {for (final p in def.payloads) p.id: p.kind};
     final targets = {
-      for (final t in def.targets) t.id: TargetComponent(t)..buildIn(world),
+      for (final t in def.targets)
+        t.id: TargetComponent(t, payloadKinds: payloadKinds)..buildIn(world),
     };
     final solids = {
       for (final s in def.solids) s.id: SolidComponent(s)..buildIn(world),

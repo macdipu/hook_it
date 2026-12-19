@@ -161,7 +161,7 @@ Owns: `docs/**` (not docs/04)
 
 ---
 ## M: UX gaps
-**IN PROGRESS (agent-m, chowdhury, 2026-12-19)** · branch `wp/m-ux`
+**DONE (2026-12-19)** · merged · Graphics quality radio rows in Settings; targets draw accepts markers (kind glyphs, tag letter chips)
 Owns: `lib/features/settings/**`, `lib/game/components/targets/**` (visuals only), `lib/l10n/**`, matching tests
 - [ ] Settings: Graphics quality control
 - [ ] Targets show what they accept (payload kind / tag icon)
@@ -215,13 +215,15 @@ Format: `- [ ] <WP>: <what> — <why>`
 - [x] Physics: lever joint limit fails under a reeling rope (arm overshoots, spins loose after ~25 ticks) — stop reel when the lever fires or cap reel on handles
 - [x] Physics: `kMaxReelableMass` ineffective when taut (`max(L-0.067, dist-0.2)` = L-0.067) — heavy payloads lift
 - [x] Physics: MECHANISM (gates/platforms) not in `kHookRayMask` — hook passes through a closed gate
-- [ ] UX: target `accepts` / payload tags not drawn — player cannot tell which bin takes which payload
+- [x] UX: target `accepts` / payload tags not drawn — player cannot tell which bin takes which payload
 - [ ] Physics: restitution mixes by max — rubber bounces on everything, settles slowly
 - [ ] Physics: reeling to min length orbits the payload round the launcher
 - [ ] Levels: w1_010 reuses w1_006 top half
 - [x] CI: checkout with `lfs: true` (atlas tests need real PNGs)
-- [ ] UX: Settings screen has no Graphics quality control (`SettingsCubit.setGraphicsQuality` exists)
+- [x] UX: Settings screen has no Graphics quality control (`SettingsCubit.setGraphicsQuality` exists)
 - [x] Docs: update docs/07 §9 engine quirks after WP L merges
+- [ ] Docs: docs/06 §3 graphics quality setting; docs/08 (+ docs/05 §3.4) accepts markers, `ui_constants.dart`
+- [ ] N: target art must leave room for the accepts marker row above targets
 
 ## History
 - **M1 (DONE 2026-12-12):** `LevelWorld` fixed tick + `TickRules`; Box2D v3 rope spike → ADR-0017; payload specs; sandbox at `/debug/sandbox`.
