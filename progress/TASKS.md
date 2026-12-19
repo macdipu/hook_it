@@ -213,6 +213,12 @@ Owns: `tool/*.dart`, `pubspec.yaml` dev_dependencies only, `.github/workflows/**
 - [ ] CI runs asset validation without Blender on art changes
 
 ---
+## V: Restitution mixing
+**IN PROGRESS (agent-v, chowdhury, 2026-12-20)** · branch `wp/v-restitution`
+Owns: `lib/game/**` restitution/material setup, `lib/core/constants/{gameplay,material}*`, `docs/04`, `docs/adr/**`, matching tests
+- [ ] Rubber bounces only where intended; no solution re-recorded without user approval
+
+---
 
 ## Requests (cross-lane changes for the integrator)
 Format: `- [ ] <WP>: <what> — <why>`
