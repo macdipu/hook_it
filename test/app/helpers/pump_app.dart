@@ -5,6 +5,7 @@ import 'package:hook_it/app_state/cosmetics_cubit.dart';
 import 'package:hook_it/app_state/progress_cubit.dart';
 import 'package:hook_it/app_state/settings_cubit.dart';
 import 'package:hook_it/app_state/wallet_cubit.dart';
+import 'package:hook_it/data/services/device_ram.dart';
 import 'package:hook_it/l10n/app_localizations.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
@@ -38,13 +39,15 @@ MockWalletCubit mockWallet(WalletState state) {
 
 extension PumpApp on WidgetTester {
   /// Pumps [child] as the `/test` route of a localised app, with app
-  /// cubits (empty mock states by default) and extra stub [routes].
+  /// cubits (empty mock states by default), a [deviceRam] (unknown RAM by
+  /// default) and extra stub [routes].
   Future<GoRouter> pumpRoutedApp(
     Widget child, {
     ProgressCubit? progress,
     SettingsCubit? settings,
     WalletCubit? wallet,
     CosmeticsCubit? cosmetics,
+    DeviceRam? deviceRam,
     List<RouteBase> routes = const [],
     double textScale = 1,
   }) async {
@@ -57,33 +60,36 @@ extension PumpApp on WidgetTester {
     );
     addTearDown(router.dispose);
     await pumpWidget(
-      MultiBlocProvider(
-        providers: [
-          BlocProvider<ProgressCubit>.value(
-            value: progress ?? mockProgress(const ProgressState()),
-          ),
-          BlocProvider<SettingsCubit>.value(
-            value: settings ?? mockSettings(const SettingsState()),
-          ),
-          BlocProvider<CosmeticsCubit>.value(
-            value: cosmetics ?? mockCosmetics(const CosmeticsState()),
-          ),
-          BlocProvider<WalletCubit>.value(
-            value: wallet ?? mockWallet(const WalletState()),
-          ),
-        ],
-        child: MaterialApp.router(
-          localizationsDelegates: const [
-            AppLocalizations.delegate,
-            ...GlobalMaterialLocalizations.delegates,
+      RepositoryProvider<DeviceRam>.value(
+        value: deviceRam ?? DeviceRam.known(null),
+        child: MultiBlocProvider(
+          providers: [
+            BlocProvider<ProgressCubit>.value(
+              value: progress ?? mockProgress(const ProgressState()),
+            ),
+            BlocProvider<SettingsCubit>.value(
+              value: settings ?? mockSettings(const SettingsState()),
+            ),
+            BlocProvider<CosmeticsCubit>.value(
+              value: cosmetics ?? mockCosmetics(const CosmeticsState()),
+            ),
+            BlocProvider<WalletCubit>.value(
+              value: wallet ?? mockWallet(const WalletState()),
+            ),
           ],
-          supportedLocales: AppLocalizations.supportedLocales,
-          builder: (context, child) => MediaQuery(
-            data: MediaQuery.of(context)
-                .copyWith(textScaler: TextScaler.linear(textScale)),
-            child: child!,
+          child: MaterialApp.router(
+            localizationsDelegates: const [
+              AppLocalizations.delegate,
+              ...GlobalMaterialLocalizations.delegates,
+            ],
+            supportedLocales: AppLocalizations.supportedLocales,
+            builder: (context, child) => MediaQuery(
+              data: MediaQuery.of(context)
+                  .copyWith(textScaler: TextScaler.linear(textScale)),
+              child: child!,
+            ),
+            routerConfig: router,
           ),
-          routerConfig: router,
         ),
       ),
     );

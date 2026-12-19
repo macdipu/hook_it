@@ -13,6 +13,24 @@ const double kTierStandardPxPerMetre = 96;
 /// Pixels per metre of the `low` art tier.
 const double kTierLowPxPerMetre = 64;
 
+/// Devices with less physical RAM than this, in megabytes, load at most
+/// the `low` tier on auto (docs/14-art-pipeline.md §5: "≤ 3 GB → low").
+///
+/// The OS reports total RAM a little under the marketed size (a 3 GB phone
+/// reports about 2.7–2.9 GB, a 4 GB phone about 3.6–3.8 GB), so 3072 MB
+/// catches 3 GB devices and below but not 4 GB ones.
+const int kRamLowTierBelowMb = 3072;
+
+/// Devices with less physical RAM than this, in megabytes, load at most
+/// the `standard` tier on auto (docs/14-art-pipeline.md §5: `high` needs
+/// about 6 GB). A 6 GB phone reports about 5.5–5.8 GB, so 5120 MB keeps
+/// 4–5 GB devices on `standard` and lets 6 GB ones reach `high`.
+const int kRamStandardTierBelowMb = 5120;
+
+/// How long the app waits for the device RAM query before it treats RAM
+/// as unknown (the screen-density rule alone).
+const Duration kRamQueryTimeout = Duration(seconds: 2);
+
 /// The atlas format tag the runtime understands (`meta.format`).
 const String kAtlasFormat = 'hook_it_atlas/1';
 

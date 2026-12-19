@@ -105,6 +105,7 @@ class HookItGame extends Forge2DGame<LevelWorld> with HasCommonAtlas {
       loadAtlasOnce(
         Vector2(level.world.width, level.world.height),
         images,
+        ramMb: presentation.deviceRamMb,
         tier: presentation.artTier,
       ),
     );

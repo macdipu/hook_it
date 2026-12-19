@@ -5,6 +5,7 @@ import 'package:hook_it/app/app_bloc_observer.dart';
 import 'package:hook_it/app/app_scope.dart';
 import 'package:hook_it/data/repositories/prefs_progress_repository.dart';
 import 'package:hook_it/data/repositories/prefs_settings_repository.dart';
+import 'package:hook_it/data/services/device_memory_service.dart';
 import 'package:hook_it/game/game_controller.dart';
 import 'package:hook_it/levels/asset_level_repository.dart';
 import 'package:material_ui/material_ui.dart';
@@ -25,6 +26,8 @@ Future<void> main() async {
       progressRepository: PrefsProgressRepository(prefs),
       settingsRepository: PrefsSettingsRepository(prefs),
       levelRepository: levels,
+      // Read once, without blocking the first frame (DeviceRam).
+      deviceMemory: DeviceInfoMemoryService(),
       controllerFactory: (presentation) =>
           GameController.factory(levels: levels, presentation: presentation),
       child: const HookItApp(),

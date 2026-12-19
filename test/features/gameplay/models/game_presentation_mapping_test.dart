@@ -73,5 +73,41 @@ void main() {
         ),
       );
     });
+
+    test('passes the device RAM through for the auto tier', () {
+      final presentation = gamePresentationFrom(
+        settings: const Settings(),
+        loadout: const CosmeticLoadout(),
+        deviceRamMb: 2800,
+      );
+      expect(presentation.deviceRamMb, 2800);
+      expect(presentation.artTier, isNull);
+      expect(
+        presentation,
+        isNot(
+          gamePresentationFrom(
+            settings: const Settings(),
+            loadout: const CosmeticLoadout(),
+          ),
+        ),
+      );
+    });
+
+    test('the setting still wins over a low-RAM device', () {
+      final presentation = gamePresentationFrom(
+        settings: const Settings(graphicsQuality: GraphicsQuality.high),
+        loadout: const CosmeticLoadout(),
+        deviceRamMb: 1024,
+      );
+      expect(
+        ArtTier.select(
+          devicePixelRatio: 3,
+          logicalPxPerMetre: 108,
+          ramMb: presentation.deviceRamMb,
+          override: presentation.artTier,
+        ),
+        ArtTier.high,
+      );
+    });
   });
 }
