@@ -30,7 +30,7 @@ A small, round robot-creature with big expressive eyes sitting in the launcher. 
 | sleep | 48 loop | Idle > 30 s |
 | wave | 24 | Home screen |
 
-Delivered either as layered sprite sheets or as a Rive/Spine rig built from rendered parts (decided in the M1 art spike; see 14-art-pipeline.md §4).
+Delivered as rendered sprite clips (no Rive rig; decided by the WP Y spike, ADR-0019; see 14-art-pipeline.md §4).
 
 ## 3. Object look and animation
 

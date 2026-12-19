@@ -231,7 +231,7 @@ Owns: `pubspec.yaml` dependencies (one device-info plugin), `lib/game/render/**`
 - [ ] Auto tier uses device RAM as well as screen density; Settings override wins
 
 ## Y: Rive spike (desk + prototype)
-**IN PROGRESS (agent-y, chowdhury, 2026-12-20)** · branch `wp/y-rive-spike`
+**DONE (2026-12-20)** · merged · ADR-0019: Hookie as rendered sprite clips, no Rive (native lib ~22.5 MB universal APK, rig outside scripted pipeline)
 Owns: new `docs/adr/0019*` + index, `docs/14` §4, `spikes/rive/**` (outside lib)
 - [ ] Decide Rive vs sprite sheets for Hookie with evidence
 
@@ -272,7 +272,7 @@ Format: `- [ ] <WP>: <what> — <why>`
 - [x] G: docs/14 — tier layout `assets/images/<atlas>/<tier>/<atlas>.atlas.{png,json}`, `hook_it_atlas/1` JSON, shading layer = hardLight over albedo, rotation frames i·360/32° clockwise, 2 px padding + bleed, YAML-subset configs, `-- --config <name>` CLI
 - [x] G: tool/README.md — add build_master_scene.py, build_models.py, build_all.sh; link tool/art/README.md
 - [x] G: CI — run `validate_assets.py --skip-renders` on art changes (needs Blender in CI or a numpy-only path)
-- [ ] G: 1-day Rive part-rig spike with low-tier frame-time measurement (docs/14 §4)
+- [x] G: 1-day Rive part-rig spike with low-tier frame-time measurement (docs/14 §4)
 - [x] J: docs/09 §4 "As built" — first hint per session (route, across resets) free, then 100 coins via `WalletCubit.spendCoins(…, 'hint')`; too few coins → dialog: rewarded ad (`extra_hint`) or cancel; no ad → message; analytics `source` free/coins/ad. No confirm before spending (HUD tooltip shows the price)
 - [x] J: docs/14 §5 runtime — `Settings.graphicsQuality` overrides `ArtTier.select` (auto = density); `GameplayScreen` preloads the common atlas and hands it over with `HasCommonAtlas.useAtlas`; `loadAtlasOnce` is the sandbox fallback; a tier change mid-level applies from the next level
 - [x] J: docs/03 §4 / docs/16 §2 — `GamePresentation` (lib/game/render) is the game-side view of settings + loadout (lib/game may not import lib/data); `AppScope.controllerFactory` is now a builder `(presentation) => factory`; changes go UI → `PresentationChanged` → `GameplayBloc` → `GamePresentationTarget.applyPresentation`
