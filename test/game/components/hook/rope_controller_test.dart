@@ -2,6 +2,8 @@
 // Explicit filters and sub-steps on purpose: they are what is under test.
 // ignore_for_file: avoid_redundant_argument_values
 
+import 'dart:math' as math;
+
 import 'package:flame_forge2d/flame_forge2d.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hook_it/core/constants/collision_categories.dart';
@@ -356,6 +358,91 @@ void main() {
       }
       expect(s.rope.maxLength, closeTo(4 - 30 * kReelSpeed * kFixedDt, 1e-4));
       s.world.destroy();
+    });
+
+    group('at kMinRopeLength', () {
+      // Play-test bug: a payload reeled in from the side kept the angular
+      // momentum of its swing, so at 0.8 m it orbited the launcher at
+      // ~19 m/s (11 turns in 3 s) instead of settling under it.
+
+      /// Reels a payload hooked level with the anchor until the rope is at
+      /// kMinRopeLength, then keeps or stops reeling and steps [ticks].
+      /// Returns the turns the payload travels round the anchor from
+      /// [measureFrom] ticks on.
+      double turnsAfterReelIn(
+        _Scene s, {
+        required bool keepReeling,
+        int ticks = 180,
+        int measureFrom = 60,
+      }) {
+        s.rope
+          ..attach(s.anchor, s.payload)
+          ..reeling = true;
+        var guard = 0;
+        while (s.rope.maxLength > kMinRopeLength + 1e-6 && guard++ < 600) {
+          s.step();
+        }
+        expect(s.rope.maxLength, closeTo(kMinRopeLength, 1e-6));
+        s.rope.reeling = keepReeling;
+        double angle() {
+          final d = s.payload.position - s.anchor.position;
+          return math.atan2(d.y, d.x);
+        }
+
+        var turns = 0.0;
+        var previous = angle();
+        for (var i = 0; i < ticks; i++) {
+          s.step();
+          final now = angle();
+          var delta = now - previous;
+          if (delta > math.pi) delta -= 2 * math.pi;
+          if (delta < -math.pi) delta += 2 * math.pi;
+          if (i >= measureFrom) turns += delta.abs() / (2 * math.pi);
+          previous = now;
+        }
+        return turns;
+      }
+
+      for (final keepReeling in [true, false]) {
+        test('a swinging payload settles under the anchor '
+            '(reel ${keepReeling ? 'held' : 'released'})', () {
+          final s = _Scene(payloadDensity: 1, payloadAt: Vector2(9, 2));
+          final turns = turnsAfterReelIn(s, keepReeling: keepReeling);
+          expect(turns, lessThan(0.1));
+          expect(s.payload.linearVelocity.length, lessThan(kSettleSpeed));
+          final hang = s.payload.position - s.anchor.position;
+          expect(hang.x.abs(), lessThan(0.05));
+          expect(hang.y, closeTo(kMinRopeLength, 0.05));
+          s.world.destroy();
+        });
+      }
+
+      test('a slack rope does not brake the payload', () {
+        final s = _Scene(
+          payloadDensity: 1,
+          payloadAt: Vector2(5, 2.4),
+          gravity: Vector2.zero(),
+        );
+        s.rope.attach(s.anchor, s.payload);
+        expect(s.rope.maxLength, closeTo(kMinRopeLength, 1e-6));
+        s.payload.linearVelocity = Vector2(3, 0);
+        s.step();
+        expect(s.payload.linearVelocity.x, closeTo(3, 1e-4));
+        s.world.destroy();
+      });
+
+      test('a rope above kMinRopeLength does not brake the swing', () {
+        final s = _Scene(
+          payloadDensity: 1,
+          payloadAt: Vector2(5, 4),
+          gravity: Vector2.zero(),
+        );
+        s.rope.attach(s.anchor, s.payload);
+        s.payload.linearVelocity = Vector2(3, 0);
+        s.step(30);
+        expect(s.payload.linearVelocity.length, closeTo(3, 0.05));
+        s.world.destroy();
+      });
     });
   });
 

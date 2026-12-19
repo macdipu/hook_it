@@ -59,6 +59,7 @@ Added 2026-12-12 from WP C (hook and rope) and WP D (level factory and world rul
 | **No pulley joint** | `pulley` mechanisms are static stubs; a real pulley (two prismatic joints coupled each tick) is World 3 work |
 | **No setter for a shape's tangent speed** in the binding | Conveyors set `SurfaceMaterial.tangentSpeed` at creation; `start` / `stop` links need a forge2d setter or a shape rebuild |
 | **Hit events report approach speed, not impulse** | Barrels ignite when `mass × approachSpeed ≥ kBarrelTriggerImpulse` |
+| **Shortening the limit keeps angular momentum, and nothing damps it** (WP O, play test): a payload reeled in mid-swing reaches `kMinRopeLength` at up to ~16–19 m/s across the rope, far above the ~6.3 m/s a 0.8 m pendulum needs to loop, and orbits the launcher (11 turns in 3 s) | A taut rope at `kMinRopeLength` brakes the payload's velocity across the rope, relative to end A, with an impulse each tick (`kReeledInDamping`, 8 /s), reeling or not; a slack rope or a longer rope is never braked. Chosen over damping only while reel is held (a player who lets go at the top still sees the orbit), over scaling the tangential speed while reeling (changes every swing-and-reel move in the recorded solutions), and over body `linearDamping` (would also slow the radial fall and free flight after release) |
 | **Box2D's own chain shapes make the end segments one-sided ghosts** | `chain` solids are built from one two-sided segment per pair of points |
 
 ## Alternatives considered

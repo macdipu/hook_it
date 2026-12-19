@@ -18,6 +18,16 @@ const double kMaxReelableMass = 3;
 /// [kMaxReelableMass] with: the weight of a [kMaxReelableMass] payload, so
 /// heavy payloads are dragged but never lifted.
 const double kMaxReelForce = kMaxReelableMass * kGravity;
+
+/// How fast (1/s) a fully reeled-in rope brakes the payload's motion round
+/// its launcher or anchor: the tangential velocity relative to that end
+/// decays as `exp(-kReeledInDamping × t)`. Without it, reeling a swinging
+/// payload in keeps its angular momentum, and it orbits the launcher.
+const double kReeledInDamping = 8;
+
+/// A rope at [kMinRopeLength] brakes the payload only while taut: the ends
+/// are at least `kMinRopeLength - kReeledInTautSlack` metres apart.
+const double kReeledInTautSlack = 0.05;
 const double kAnchorAssistRadius = 0.45;
 const double kPayloadAssistRadius = 0.25;
 const int kRopeVisualSegments = 14;
