@@ -105,7 +105,7 @@ Fuzz: 200 runs, seed 1, ±6 ticks / ±0.03 rad. Slots are the ones written in th
 | Level | Name | Slot | New idea | maxMoves | Gears | Fuzz |
 |---|---|---|---|---|---|---|
 | w1_006 | Pull the Lever | Introduce | Hook and reel a lever handle; the lever opens a gate elsewhere | 3 | 1 | 183/200 (91.5 %) |
-| w1_007 | Bounce House | Introduce | Rubber ball off a rubber trampoline, over a wall into a V cup | 1 | 1 | 181/200 (90.5 %) |
+| w1_007 | Bounce House | Introduce | Rubber ball off a rubber wall onto a rubber trampoline, over a stone wall into a V cup; a swing or a bounce off wood cannot clear the wall | 1 | 1 | 188/200 (94 %) |
 | w1_008 | Spiky Floor | Twist | Spike floor; swing the box onto a high pad | 2 | 1 | 186/200 (93 %) |
 | w1_009 | Sorting Day | Combine | Tag-based deliveries (iron → left bin, crate → centre basket); launcher in the middle aims both ways | 2 | 1 | 188/200 (94 %) |
 | w1_010 | The Workbench | Boss | Lever opens a door under the workbench; anchor swing, rubber bank shot back under the bench over spikes | 3 | 1 | 191/200 (95.5 %) |
@@ -115,6 +115,6 @@ Launchers: (1.4, 2) or (1.6, 2) top left, except w1_009 at (5, 2), aiming −15.
 Engine behaviour these levels rely on or work around (WP L, 2026-12-19, fixed the lever, heavy-reel and gate issues; see 04-physics-spec.md §4, §6, §8.1):
 - **Lever under a reeling rope:** the reel never drives the arm past its limit (reel floor), so holding reel after the trigger is safe.
 - **Closed gates and platforms block the hook** and the aim line; open gates do not.
-- **Restitution mixes by max** (WP V, docs/04 §5.1): a pair bounces like the bouncier surface. Rubber solids (0.70) are the bouncy surfaces for every payload, a wooden box included (w1_010). The rubber ball (0.45) bounces moderately off wood, stone and metal and settles in about 2 s; before WP V it bounced at 0.80 on everything, which is why w1_007 uses a V-shaped cup.
+- **Restitution mixes by max** (WP V, docs/04 §5.1): a pair bounces like the bouncier surface. Rubber solids (0.70) are the bouncy surfaces for every payload, a wooden box included (w1_010). The rubber ball (0.45) bounces moderately off wood, stone and metal and settles in about 2 s; before WP V it bounced at 0.80 on everything. w1_007 was redesigned for this (WP W): only the rubber wall and the trampoline give the ball enough bounce to clear its stone wall.
 - **Heavy payloads are dragged, never lifted** (reel motor capped at `kMaxReelForce`); w1_009 was re-recorded for this.
 - **Targets and payload tags aren't drawn yet (WP M):** in w1_009 the player reads the bins only from the payload kinds.
