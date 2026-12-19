@@ -202,7 +202,7 @@ Owns: `lib/game/components/hook/**` (event emission only), `lib/game/simulation_
 - [ ] Anchor spin on attach
 
 ## T: FX sprites (steam puff, sparkles)
-**IN PROGRESS (agent-t, chowdhury, 2026-12-20)** · branch `wp/t-fx-sprites`
+**DONE (2026-12-20)** · merged · steam puff 6-frame clip + sparkle frames in common atlas, code fallback
 Owns: `art/**`, `tool/art/**`, `assets/images/**`, `lib/game/fx/{steam_puff_effect,gear_pop_effect}.dart`, ADD-only `lib/game/render/**` and `render_constants.dart`, matching tests
 - [ ] Rendered steam-puff and sparkle frames; effects draw them with the code-drawn fallback
 
@@ -267,8 +267,8 @@ Format: `- [ ] <WP>: <what> — <why>`
 - [x] Docs: docs/14 §1 `art/props/`, §3 tiled vs stretched 9-slice, §5 `LauncherArt`/`SpriteArt`/`SolidArt`/`TargetArt`/`NineSlice`/`SceneArtRendering`, atlas sizes; docs/08 target kinds basket/pad/pipe (not cup/zone)
 - [x] Art: launcher recoil/steam, anchor glow pulse, gear magnet pop, chain solid art
 - [x] Hook: explicit fire/attach events for visual code (P polls move count and rope state)
-- [ ] Art: rendered steam-puff/sparkle sprites; anchor spin on attach
-- [ ] Docs: docs/03 §2.2/§4 visual event channel (ADR-0018); docs/08 §6 fx triggers + anchor spin as built
+- [x] Art: rendered steam-puff/sparkle sprites; anchor spin on attach
+- [x] Docs: docs/03 §2.2/§4 visual event channel (ADR-0018); docs/08 §6 fx triggers + anchor spin as built
 - [ ] Gear pop could trigger from `GearPickedUp` (optional)
 
 ## History
