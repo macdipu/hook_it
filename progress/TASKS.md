@@ -225,6 +225,22 @@ Owns: `assets/levels/w1/w1_007.json`, `assets/solutions/w1/w1_007.solution.json`
 - [ ] Bounce off rubber needed again, gear on that path, fuzz ≥ 85 %
 
 ---
+## X: Graphics tier from RAM
+**IN PROGRESS (agent-x, chowdhury, 2026-12-20)** · branch `wp/x-ram-tier`
+Owns: `pubspec.yaml` dependencies (one device-info plugin), `lib/game/render/**` tier selection, `lib/features/gameplay/models/game_presentation_mapping.dart`, new `lib/data/services/device_memory*`, matching tests, docs/14 §5
+- [ ] Auto tier uses device RAM as well as screen density; Settings override wins
+
+## Y: Rive spike (desk + prototype)
+**IN PROGRESS (agent-y, chowdhury, 2026-12-20)** · branch `wp/y-rive-spike`
+Owns: new `docs/adr/0019*` + index, `docs/14` §4, `spikes/rive/**` (outside lib)
+- [ ] Decide Rive vs sprite sheets for Hookie with evidence
+
+## Z: W1 difficulty analysis
+**IN PROGRESS (agent-z, chowdhury, 2026-12-20)** · branch `wp/z-w1-difficulty`
+Owns: `tool/difficulty_report.dart` (new), `test/replay/difficulty_*` (new), `levels/briefs/w1_00[1-6].md` notes, `docs/07` §9 analysis lines
+- [ ] Measure timing/angle tolerance per W1 level; recommend tuning (no level changes)
+
+---
 
 ## Requests (cross-lane changes for the integrator)
 Format: `- [ ] <WP>: <what> — <why>`
@@ -249,7 +265,7 @@ Format: `- [ ] <WP>: <what> — <why>`
 - [x] F: docs/03 §2.1/§4.1 real class names, reset = fresh world, async destroy, hint fallback; docs/05 §4 L010 replay in test/replay + `--require-solutions`; docs/10 §2 `replay()` API, fuzz under flutter test; docs/07 §3 fuzz jitters every command tick; launcher may sit high and aim down
 - [x] Design: reeling stops on a successful retarget (anchor or new payload); a retarget miss keeps reeling. Decided 2026-12-12; replays unchanged
 - [x] Design: aim line turns red when the shot would hit the held payload (rule kept: held payload blocks shots)
-- [ ] Design: payload held at min rope length blocks nearby shots (hook hits held payload = miss; w1_005 uses it)
+- [x] Design: payload held at min rope length blocks nearby shots (intended; red aim line; docs/06 §1, docs/07 §8) (hook hits held payload = miss; w1_005 uses it)
 - [ ] Design: W1 1–5 fuzz 100 % — likely easy; playtest
 - [x] E/F: hints still free — charge via `spendCoins` (100) after first free hint (J)
 - [x] G: pubspec — `assets/images/common/{high,standard,low}/`
