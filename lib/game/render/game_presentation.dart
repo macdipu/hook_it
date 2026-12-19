@@ -17,14 +17,20 @@ class GamePresentation {
   /// Creates a presentation; the defaults match a fresh install.
   const GamePresentation({
     this.artTier,
+    this.deviceRamMb,
     this.reduceMotion = false,
     this.leftHanded = false,
     this.loadout = const GameLoadout(),
   });
 
   /// The atlas tier to load, or `null` to pick it from the screen density
-  /// ([ArtTier.select]).
+  /// and RAM ([ArtTier.select]).
   final ArtTier? artTier;
+
+  /// The device's physical RAM in megabytes, or `null` when unknown.
+  /// On auto ([artTier] `null`) low-RAM devices cap the tier
+  /// ([ArtTier.ramCap]).
+  final int? deviceRamMb;
 
   /// Whether to leave out shake, hit-stop and large flashes
   /// (docs/06-controls-and-ux.md §3, docs/08-art-and-audio.md).
@@ -40,16 +46,19 @@ class GamePresentation {
   bool operator ==(Object other) =>
       other is GamePresentation &&
       other.artTier == artTier &&
+      other.deviceRamMb == deviceRamMb &&
       other.reduceMotion == reduceMotion &&
       other.leftHanded == leftHanded &&
       other.loadout == loadout;
 
   @override
-  int get hashCode => Object.hash(artTier, reduceMotion, leftHanded, loadout);
+  int get hashCode =>
+      Object.hash(artTier, deviceRamMb, reduceMotion, leftHanded, loadout);
 
   @override
   String toString() =>
-      'GamePresentation(artTier: $artTier, reduceMotion: $reduceMotion, '
+      'GamePresentation(artTier: $artTier, deviceRamMb: $deviceRamMb, '
+      'reduceMotion: $reduceMotion, '
       'leftHanded: $leftHanded, loadout: $loadout)';
 }
 

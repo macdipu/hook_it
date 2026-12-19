@@ -155,17 +155,20 @@ mixin HasCommonAtlas on Game implements AtlasProvider {
   }
 
   /// Starts loading the common atlas for a level of [worldSize] metres, at
-  /// the tier for the current canvas size (or at [tier] when given); later
-  /// calls, and calls after [useAtlas], return the same future.
+  /// the tier for the current canvas size and [ramMb] (or at [tier] when
+  /// given); later calls, and calls after [useAtlas], return the same
+  /// future.
   Future<HookItAtlas?> loadAtlasOnce(
     Vector2 worldSize,
     Images images, {
+    int? ramMb,
     ArtTier? tier,
   }) => _loading ??=
       loadCommonAtlas(
         images: images,
         canvasSize: size,
         worldSize: worldSize,
+        ramMb: ramMb,
         tier: tier,
       ).then((loaded) {
         atlas = loaded;
@@ -180,13 +183,15 @@ mixin HasCommonAtlas on Game implements AtlasProvider {
 /// of [canvasSize] logical pixels, so one metre is
 /// `min(canvas.x / world.x, canvas.y / world.y)` logical pixels; the tier
 /// comes from [ArtTier.select] with [devicePixelRatio] (by default the
-/// implicit view's), unless [tier] overrides it (the graphics-quality
-/// setting). Returns `null` when loading fails.
+/// implicit view's) and the device's [ramMb] (low-RAM devices cap the
+/// tier; `null` means unknown), unless [tier] overrides it (the
+/// graphics-quality setting). Returns `null` when loading fails.
 Future<HookItAtlas?> loadCommonAtlas({
   required Images images,
   required Vector2 canvasSize,
   required Vector2 worldSize,
   double? devicePixelRatio,
+  int? ramMb,
   ArtTier? tier,
   AssetTextReader? readText,
 }) {
@@ -200,6 +205,7 @@ Future<HookItAtlas?> loadCommonAtlas({
         ui.PlatformDispatcher.instance.implicitView?.devicePixelRatio ??
         1,
     logicalPxPerMetre: logical,
+    ramMb: ramMb,
     override: tier,
   );
   return AtlasLoader(

@@ -30,6 +30,7 @@ environment:
 dependencies:
   bloc: ^9.2.2
   bloc_concurrency: ^0.3.2
+  device_info_plus: ^13.3.0
   equatable: ^3.0.0
   flame: 1.38.2
   flame_audio: ^2.12.2

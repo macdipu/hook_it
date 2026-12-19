@@ -7,8 +7,8 @@ import 'package:hook_it/game/render/art_tier.dart';
 import 'package:hook_it/game/render/game_presentation.dart';
 
 /// The atlas tier forced by [quality], or `null` for
-/// [GraphicsQuality.auto] (pick it from the screen density with
-/// [ArtTier.select]).
+/// [GraphicsQuality.auto] (pick it from the screen density and device RAM
+/// with [ArtTier.select]).
 ArtTier? artTierFor(GraphicsQuality quality) => switch (quality) {
   GraphicsQuality.auto => null,
   GraphicsQuality.low => ArtTier.low,
@@ -16,12 +16,15 @@ ArtTier? artTierFor(GraphicsQuality quality) => switch (quality) {
   GraphicsQuality.high => ArtTier.high,
 };
 
-/// The [GamePresentation] for [settings] and the equipped [loadout].
+/// The [GamePresentation] for [settings] and the equipped [loadout] on a
+/// device with [deviceRamMb] megabytes of RAM (`null`: unknown).
 GamePresentation gamePresentationFrom({
   required Settings settings,
   required CosmeticLoadout loadout,
+  int? deviceRamMb,
 }) => GamePresentation(
   artTier: artTierFor(settings.graphicsQuality),
+  deviceRamMb: deviceRamMb,
   reduceMotion: settings.reduceMotion,
   leftHanded: settings.leftHanded,
   loadout: GameLoadout(

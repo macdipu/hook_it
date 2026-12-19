@@ -10,6 +10,8 @@ import 'package:hook_it/data/repositories/progress_repository.dart';
 import 'package:hook_it/data/repositories/settings_repository.dart';
 import 'package:hook_it/data/services/ads_service.dart';
 import 'package:hook_it/data/services/analytics_service.dart';
+import 'package:hook_it/data/services/device_memory_service.dart';
+import 'package:hook_it/data/services/device_ram.dart';
 import 'package:hook_it/features/gameplay/models/game_presentation_mapping.dart';
 import 'package:hook_it/game/hook_it_game_controller.dart';
 import 'package:hook_it/game/render/game_presentation.dart';
@@ -28,6 +30,7 @@ class AppScope extends StatelessWidget {
     required this.child,
     this.analytics = const NoopAnalyticsService(),
     this.ads = const NoopAdsService(),
+    this.deviceMemory = const UnknownDeviceMemoryService(),
     super.key,
   });
 
@@ -53,6 +56,10 @@ class AppScope extends StatelessWidget {
   /// Ads.
   final AdsService ads;
 
+  /// Reads the device RAM once, when the scope is first built; provided
+  /// as a cached [DeviceRam] that picks the atlas tier on auto.
+  final DeviceMemoryService deviceMemory;
+
   /// Usually `HookItApp`.
   final Widget child;
 
@@ -65,6 +72,10 @@ class AppScope extends StatelessWidget {
         RepositoryProvider<LevelRepository>.value(value: levelRepository),
         RepositoryProvider<AnalyticsService>.value(value: analytics),
         RepositoryProvider<AdsService>.value(value: ads),
+        RepositoryProvider<DeviceRam>(
+          create: (_) => DeviceRam(deviceMemory),
+          lazy: false,
+        ),
       ],
       child: MultiBlocProvider(
         providers: [
@@ -103,10 +114,12 @@ class AppScope extends StatelessWidget {
           create: (c) {
             final settings = c.read<SettingsCubit>();
             final cosmetics = c.read<CosmeticsCubit>();
+            final ram = c.read<DeviceRam>();
             return controllerFactory(
               () => gamePresentationFrom(
                 settings: settings.state.settings,
                 loadout: cosmetics.state.loadout,
+                deviceRamMb: ram.mb,
               ),
             );
           },

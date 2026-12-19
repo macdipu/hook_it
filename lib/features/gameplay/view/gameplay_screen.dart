@@ -10,6 +10,7 @@ import 'package:hook_it/app_state/progress_cubit.dart';
 import 'package:hook_it/app_state/settings_cubit.dart';
 import 'package:hook_it/app_state/wallet_cubit.dart';
 import 'package:hook_it/core/constants/economy_constants.dart';
+import 'package:hook_it/data/services/device_ram.dart';
 import 'package:hook_it/features/gameplay/bloc/gameplay_bloc.dart';
 import 'package:hook_it/features/gameplay/models/game_presentation_mapping.dart';
 import 'package:hook_it/features/gameplay/widgets/gameplay_hud.dart';
@@ -22,13 +23,13 @@ import 'package:material_ui/material_ui.dart';
 /// The play field (`GameWidget`) with the Flutter HUD on top
 /// (docs/15-project-setup.md §7). Needs a `GameplayBloc` above it, and the
 /// app cubits (`SettingsCubit`, `CosmeticsCubit`, `WalletCubit`,
-/// `ProgressCubit`).
+/// `ProgressCubit`) and the [DeviceRam] from `AppScope`.
 ///
 /// Before the game is mounted the screen preloads the common atlas at the
-/// tier for this screen (or the graphics-quality setting), so payload art
-/// never pops in. Settings and cosmetics changes are sent to the game as
-/// `PresentationChanged`; the hint prompt of the paid-hint flow is shown
-/// as a dialog.
+/// tier for this screen and device RAM (or the graphics-quality setting),
+/// so payload art never pops in. Settings and cosmetics changes are sent
+/// to the game as `PresentationChanged`; the hint prompt of the paid-hint
+/// flow is shown as a dialog.
 class GameplayScreen extends StatelessWidget {
   /// Creates the screen.
   const GameplayScreen({super.key});
@@ -86,6 +87,7 @@ class GameplayScreen extends StatelessWidget {
         gamePresentationFrom(
           settings: context.read<SettingsCubit>().state.settings,
           loadout: context.read<CosmeticsCubit>().state.loadout,
+          deviceRamMb: context.read<DeviceRam>().mb,
         ),
       ),
     );
@@ -197,14 +199,20 @@ class _GameViewState extends State<_GameView> {
     final game = controller.game;
     if (game is! HasCommonAtlas || game.atlasLoaded != null) return;
     final world = controller.level.world;
+    final devicePixelRatio = MediaQuery.devicePixelRatioOf(context);
+    final tier = artTierFor(
+      context.read<SettingsCubit>().state.settings.graphicsQuality,
+    );
+    // Normally answered long before a level opens; waits at most
+    // kRamQueryTimeout, behind the loading indicator.
+    final ramMb = await context.read<DeviceRam>().ready;
     final atlas = await loadCommonAtlas(
       images: game.images,
       canvasSize: Vector2(canvas.width, canvas.height),
       worldSize: Vector2(world.width, world.height),
-      devicePixelRatio: MediaQuery.devicePixelRatioOf(context),
-      tier: artTierFor(
-        context.read<SettingsCubit>().state.settings.graphicsQuality,
-      ),
+      devicePixelRatio: devicePixelRatio,
+      ramMb: ramMb,
+      tier: tier,
     );
     game.useAtlas(atlas);
   }

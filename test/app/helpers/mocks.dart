@@ -8,6 +8,7 @@ import 'package:hook_it/data/repositories/progress_repository.dart';
 import 'package:hook_it/data/repositories/settings_repository.dart';
 import 'package:hook_it/data/services/ads_service.dart';
 import 'package:hook_it/data/services/analytics_service.dart';
+import 'package:hook_it/data/services/device_memory_service.dart';
 import 'package:hook_it/features/gameplay/bloc/gameplay_bloc.dart';
 import 'package:hook_it/game/hook_it_game_controller.dart';
 import 'package:hook_it/game/render/game_presentation.dart';
@@ -21,6 +22,8 @@ class MockSettingsRepository extends Mock implements SettingsRepository;
 class MockLevelRepository extends Mock implements LevelRepository;
 
 class MockAnalyticsService extends Mock implements AnalyticsService;
+
+class MockDeviceMemoryService extends Mock implements DeviceMemoryService;
 
 class MockGameController extends Mock implements HookItGameController;
 
