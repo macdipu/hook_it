@@ -323,7 +323,7 @@ class RopeController implements RopeEnds {
                                            // clamped to [kMinRopeLength, kMaxRopeLength]
   void detach();                           // destroys the joint; clears reeling
   void tickReel();                         // preStep: maxLength -= kReelSpeed * kFixedDt, ≥ kMinRopeLength;
-                                           // mass > kMaxReelableMass: never below distance - kReelSlack
+                                           // mass > kMaxReelableMass: maxLength only takes in slack; the joint motor (kMaxReelForce) drags, never lifts
   EntityRef? findCutter();                 // postStep: ray A→B against kRopeCutRayMask
 }
 ```

@@ -148,7 +148,7 @@ Owns: `lib/game/input/**`, `lib/game/simulation_rules.dart`, `lib/game/hook_it_g
 
 ---
 ## L: Physics fixes (lever, heavy reel, gates)
-**IN PROGRESS (agent-l, chowdhury, 2026-12-12)** · branch `wp/l-physics-fixes` · user approved re-recording solutions that break (2026-12-12)
+**DONE (2026-12-19)** · merged · lever reel floor, heavy payload drag via capped motor, MECHANISM blocks hook; w1_009 re-recorded (fuzz 94 %)
 Owns: `lib/game/components/hook/**`, `lib/game/components/mechanisms/**`, `lib/game/simulation_rules.dart`, `lib/game/world_rules.dart`, `lib/core/constants/collision_categories.dart`, gameplay constants (values may change), `assets/solutions/**`, `assets/levels/w1/**` (only if a level must change), matching tests
 - [ ] Lever holds under a reeling rope
 - [ ] Heavy payloads drag only (taut rope)
@@ -212,16 +212,16 @@ Format: `- [ ] <WP>: <what> — <why>`
 - [x] Runtime: game still draws placeholder shapes — load atlases (tier by device), payload sprites with rotation frames + shadow/shading layers
 - [x] H: preload the common atlas on the level screen (features) so payloads don’t pop in; then let game/sandbox tests await `game.atlasLoaded`
 - [ ] H: tier from RAM + Settings → Graphics quality override (docs/14 §5)
-- [ ] Physics: lever joint limit fails under a reeling rope (arm overshoots, spins loose after ~25 ticks) — stop reel when the lever fires or cap reel on handles
-- [ ] Physics: `kMaxReelableMass` ineffective when taut (`max(L-0.067, dist-0.2)` = L-0.067) — heavy payloads lift
-- [ ] Physics: MECHANISM (gates/platforms) not in `kHookRayMask` — hook passes through a closed gate
+- [x] Physics: lever joint limit fails under a reeling rope (arm overshoots, spins loose after ~25 ticks) — stop reel when the lever fires or cap reel on handles
+- [x] Physics: `kMaxReelableMass` ineffective when taut (`max(L-0.067, dist-0.2)` = L-0.067) — heavy payloads lift
+- [x] Physics: MECHANISM (gates/platforms) not in `kHookRayMask` — hook passes through a closed gate
 - [ ] UX: target `accepts` / payload tags not drawn — player cannot tell which bin takes which payload
 - [ ] Physics: restitution mixes by max — rubber bounces on everything, settles slowly
 - [ ] Physics: reeling to min length orbits the payload round the launcher
 - [ ] Levels: w1_010 reuses w1_006 top half
 - [x] CI: checkout with `lfs: true` (atlas tests need real PNGs)
 - [ ] UX: Settings screen has no Graphics quality control (`SettingsCubit.setGraphicsQuality` exists)
-- [ ] Docs: update docs/07 §9 engine quirks after WP L merges
+- [x] Docs: update docs/07 §9 engine quirks after WP L merges
 
 ## History
 - **M1 (DONE 2026-12-12):** `LevelWorld` fixed tick + `TickRules`; Box2D v3 rope spike → ADR-0017; payload specs; sandbox at `/debug/sandbox`.

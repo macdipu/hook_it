@@ -112,9 +112,10 @@ Fuzz: 200 runs, seed 1, ±6 ticks / ±0.03 rad. Slots are the ones written in th
 
 Launchers: (1.4, 2) or (1.6, 2) top left, except w1_009 at (5, 2), aiming −15..195°.
 
-Engine quirks these levels work around (open requests in `progress/TASKS.md`; may change with the physics fixes):
-- **Lever under a reeling rope:** reeling more than ~25 ticks past the trigger angle spins the lever loose. w1_006 and w1_010 stop reeling right after the lever fires.
+Engine behaviour these levels rely on or work around (WP L, 2026-12-19, fixed the lever, heavy-reel and gate issues; see 04-physics-spec.md §4, §6, §8.1):
+- **Lever under a reeling rope:** the reel never drives the arm past its limit (reel floor), so holding reel after the trigger is safe.
+- **Closed gates and platforms block the hook** and the aim line; open gates do not.
 - **Restitution mixes by max:** rubber bounces on everything and settles slowly, so w1_007 uses a V-shaped cup; its win comes about 10 s after release.
-- **`kMaxReelableMass` doesn't hold when the rope is taut:** heavy payloads (the iron in w1_009) are lifted.
-- **Targets and payload tags aren't drawn:** in w1_009 the player reads the bins only from the payload kinds.
+- **Heavy payloads are dragged, never lifted** (reel motor capped at `kMaxReelForce`); w1_009 was re-recorded for this.
+- **Targets and payload tags aren't drawn yet (WP M):** in w1_009 the player reads the bins only from the payload kinds.
 - w1_010 reuses the top half of w1_006.
