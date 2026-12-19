@@ -22,6 +22,14 @@ abstract interface class RopeEnds {
   double get maxLength;
 }
 
+/// Returns the shortest length, in metres, that reeling may leave a rope
+/// between [a] (launcher or anchor) and [b] (payload or handle); 0 for no
+/// limit.
+///
+/// `SimulationRules` uses it to stop a rope on a lever handle at the arc
+/// the arm can reach (`LeverComponent.minRopeLengthFrom`).
+typedef ReelFloor = double Function(Body a, Body b);
+
 /// Owns the single physics rope (ADR-0003, ADR-0017,
 /// docs/03-low-level-design.md §2.5).
 ///
@@ -31,10 +39,17 @@ abstract interface class RopeEnds {
 /// `preStep` or `postStep`), never in `update(dt)`.
 class RopeController implements RopeEnds {
   /// Creates a controller for ropes in [world].
-  RopeController(this.world);
+  ///
+  /// [reelFloor], when given, limits how short reeling may make a rope
+  /// (see [ReelFloor]).
+  RopeController(this.world, {this.reelFloor});
 
   /// The physics world the rope joint lives in.
   final World world;
+
+  /// The shortest length reeling may leave between two ends, or `null` for
+  /// no limit beyond [kMinRopeLength].
+  final ReelFloor? reelFloor;
 
   DistanceJoint? _joint;
 
@@ -103,23 +118,49 @@ class RopeController implements RopeEnds {
   /// Shortens the rope by one tick of reeling; call from `preStep`.
   ///
   /// Does nothing unless [reeling] and attached. The maximum length drops by
-  /// `kReelSpeed * kFixedDt` and stops at [kMinRopeLength]. A payload
-  /// heavier than [kMaxReelableMass] can only be dragged: the maximum length
-  /// never drops below the current distance minus [kReelSlack]. The payload
-  /// is woken so a sleeping body follows the shorter rope.
+  /// `kReelSpeed * kFixedDt` per tick, never below [kMinRopeLength] or the
+  /// [reelFloor] (so a lever arm is never reeled into its joint limit). The
+  /// payload is woken so a sleeping body follows the shorter rope.
+  ///
+  /// A payload heavier than [kMaxReelableMass] can only be dragged, never
+  /// lifted (docs/04-physics-spec.md §6). Shortening the length limit would
+  /// pull it with unlimited force, so for it the limit only takes in slack
+  /// (it never drops below the current distance). Instead the joint's motor
+  /// reels at [kReelSpeed] with at most [kMaxReelForce], the weight of a
+  /// [kMaxReelableMass] payload: enough to drag a heavy payload over a
+  /// floor, never enough to lift it against gravity. The motor runs only
+  /// while reeling, and stops at the shortest allowed length.
   void tickReel() {
     final j = joint;
-    if (!reeling || j == null) return;
+    if (j == null) return;
+    final dragOnly = j.bodyB.mass > kMaxReelableMass;
+    final floor = reelFloor;
+    final shortest = math.max(
+      kMinRopeLength,
+      floor == null ? 0.0 : floor(j.bodyA, j.bodyB),
+    );
+    final distance = currentDistance;
+    _driveReelMotor(j, on: reeling && dragOnly && distance > shortest);
+    if (!reeling) return;
     final current = j.maxLength;
-    var next = math.max(current - kReelSpeed * kFixedDt, kMinRopeLength);
-    final payload = j.bodyB;
-    if (payload.mass > kMaxReelableMass) {
-      next = math.max(next, currentDistance - kReelSlack);
-    }
+    var next = math.max(current - kReelSpeed * kFixedDt, shortest);
+    if (dragOnly) next = math.max(next, distance);
     // Reeling never lets rope out.
     if (next >= current) return;
     setRopeMaxLength(j, next);
     j.wakeBodies();
+  }
+
+  /// Turns the force-limited reel motor of [j] on or off.
+  void _driveReelMotor(DistanceJoint j, {required bool on}) {
+    if (j.motorEnabled == on) return;
+    if (on) {
+      j
+        ..motorSpeed = -kReelSpeed
+        ..maxMotorForce = kMaxReelForce
+        ..wakeBodies();
+    }
+    j.motorEnabled = on;
   }
 
   /// Returns the rope-cutting hazard that the straight rope crosses, or

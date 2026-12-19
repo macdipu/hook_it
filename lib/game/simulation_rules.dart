@@ -3,6 +3,7 @@ import 'package:hook_it/game/components/hook/hook_projectile.dart';
 import 'package:hook_it/game/components/hook/hook_sweep.dart';
 import 'package:hook_it/game/components/hook/rope_controller.dart';
 import 'package:hook_it/game/components/hook/rope_effect_runner.dart';
+import 'package:hook_it/game/components/mechanisms/lever_component.dart';
 import 'package:hook_it/game/level_entities.dart';
 import 'package:hook_it/game/tick_rules.dart';
 import 'package:hook_it/game/world_rules.dart';
@@ -60,7 +61,10 @@ class SimulationRules implements TickRules {
          payloadTags: entities.payloadTags,
        ),
        sweep = HookSweep(world.physicsWorld),
-       rope = RopeController(world.physicsWorld) {
+       rope = RopeController(
+         world.physicsWorld,
+         reelFloor: (a, b) => _leverReelFloor(entities, a, b),
+       ) {
     hook = HookProjectile(sweep);
     _effects = RopeEffectRunner(
       rope: rope,
@@ -229,4 +233,15 @@ class SimulationRules implements TickRules {
   }
 
   void _emit(GameEvent event) => onEvent?.call(event);
+
+  /// The reel floor of a rope from [a] to [b]: when [b] is a lever arm, the
+  /// shortest rope the arm can satisfy within its limits; otherwise 0.
+  static double _leverReelFloor(LevelEntities entities, Body a, Body b) {
+    for (final mechanism in entities.mechanisms.values) {
+      if (mechanism is LeverComponent && mechanism.body == b) {
+        return mechanism.minRopeLengthFrom(a.position);
+      }
+    }
+    return 0;
+  }
 }

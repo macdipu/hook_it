@@ -16,6 +16,7 @@ class _Scene {
     required double payloadDensity,
     required Vector2 payloadAt,
     Vector2? gravity,
+    ReelFloor? reelFloor,
   }) {
     world = World(gravity: gravity ?? Vector2(0, kGravity));
     anchor = world.createBody(BodyDef(position: Vector2(5, 2)))
@@ -23,7 +24,7 @@ class _Scene {
     payload = world.createBody(
       BodyDef(type: BodyType.dynamic, position: payloadAt),
     )..createShape(Circle(radius: 0.4), ShapeDef(density: payloadDensity));
-    rope = RopeController(world);
+    rope = RopeController(world, reelFloor: reelFloor);
   }
 
   late final World world;
@@ -240,29 +241,106 @@ void main() {
       s.world.destroy();
     });
 
-    test('heavy payloads are only dragged: max length >= distance - slack', () {
+    group('heavy payloads (mass > kMaxReelableMass)', () {
       // Iron ball: 7.5 × π × 0.4² ≈ 3.77 kg > kMaxReelableMass.
+      const iron = 7.5;
+
+      test('a heavy payload hanging on a taut rope is not lifted', () {
+        final s = _Scene(payloadDensity: iron, payloadAt: Vector2(5, 6));
+        expect(s.payload.mass, greaterThan(kMaxReelableMass));
+        s.rope.attach(s.anchor, s.payload);
+        s.step(60); // hang still on the 4 m rope
+        final hangingY = s.payload.position.y;
+        s.rope.reeling = true;
+        s.step(120);
+        expect(s.payload.position.y, greaterThan(hangingY - 0.02));
+        expect(s.rope.maxLength, greaterThan(4 - 0.05));
+        expect(s.rope.joint!.motorEnabled, isTrue);
+        s.world.destroy();
+      });
+
+      test('a light payload in the same place is lifted', () {
+        final s = _Scene(payloadDensity: 1, payloadAt: Vector2(5, 6));
+        expect(s.payload.mass, lessThan(kMaxReelableMass));
+        s.rope.attach(s.anchor, s.payload);
+        s.step(60);
+        final hangingY = s.payload.position.y;
+        s.rope.reeling = true;
+        s.step(60);
+        expect(s.payload.position.y, lessThan(hangingY - 2));
+        s.world.destroy();
+      });
+
+      test('a heavy payload on a floor is dragged, not lifted', () {
+        final s = _Scene(payloadDensity: iron, payloadAt: Vector2(9, 6));
+        // Floor top at y = 6.4: the ball rests on it.
+        s.world
+            .createBody(BodyDef(position: Vector2(6, 6.9)))
+            .createShape(Polygon.box(8, 0.5));
+        s.step(30);
+        final restY = s.payload.position.y;
+        s.rope.attach(s.anchor, s.payload);
+        s.rope.reeling = true;
+        s.step(60);
+        expect(s.payload.position.x, lessThan(9 - 1));
+        expect(s.payload.position.y, closeTo(restY, 0.02));
+        s.world.destroy();
+      });
+
+      test('the reel motor is off whenever reeling is', () {
+        final s = _Scene(payloadDensity: iron, payloadAt: Vector2(5, 6));
+        s.rope.attach(s.anchor, s.payload);
+        s.step();
+        expect(s.rope.joint!.motorEnabled, isFalse);
+        s.rope.reeling = true;
+        s.step();
+        expect(s.rope.joint!.motorEnabled, isTrue);
+        expect(
+          s.rope.joint!.maxMotorForce,
+          closeTo(kMaxReelableMass * kGravity, 1e-3),
+        );
+        s.rope.reeling = false;
+        s.step();
+        expect(s.rope.joint!.motorEnabled, isFalse);
+        s.world.destroy();
+      });
+
+      test('max length takes in slack at kReelSpeed and never grows', () {
+        final s = _Scene(
+          payloadDensity: iron,
+          payloadAt: Vector2(9, 2),
+          gravity: Vector2.zero(),
+        );
+        s.rope.attach(s.anchor, s.payload);
+        setRopeMaxLength(s.rope.joint!, 6);
+        s.rope.reeling = true;
+        var last = s.rope.maxLength;
+        for (var i = 0; i < 10; i++) {
+          s.rope.tickReel();
+          expect(s.rope.maxLength, lessThanOrEqualTo(last));
+          last = s.rope.maxLength;
+        }
+        expect(s.rope.maxLength, closeTo(6 - 10 * kReelSpeed * kFixedDt, 1e-4));
+        s.world.destroy();
+      });
+    });
+
+    test('never reels below the reel floor', () {
       final s = _Scene(
-        payloadDensity: 7.5,
+        payloadDensity: 1,
         payloadAt: Vector2(9, 2),
         gravity: Vector2.zero(),
+        reelFloor: (a, b) => 3.5,
       );
-      expect(s.payload.mass, greaterThan(kMaxReelableMass));
       s.rope
         ..attach(s.anchor, s.payload)
         ..reeling = true;
-      // Without stepping physics the payload cannot follow.
-      for (var i = 0; i < 30; i++) {
+      for (var i = 0; i < 60; i++) {
         s.rope.tickReel();
-        expect(
-          s.rope.maxLength,
-          greaterThanOrEqualTo(s.distance - kReelSlack - 1e-5),
-        );
       }
-      expect(s.rope.maxLength, closeTo(4 - kReelSlack, 1e-5));
+      expect(s.rope.maxLength, closeTo(3.5, 1e-5));
       s.world.destroy();
     });
-
     test('light payloads reel past the slack limit', () {
       final s = _Scene(
         payloadDensity: 1,

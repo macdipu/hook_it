@@ -4,7 +4,7 @@
   "recordedWith": "1.0.0+1",
   "expect": {
     "result": "won",
-    "maxTick": 790,
+    "maxTick": 823,
     "moves": 2
   },
   "commands": [
@@ -18,20 +18,20 @@
       "type": "reelStart"
     },
     {
-      "t": 56,
+      "t": 90,
       "type": "reelStop"
     },
     {
-      "t": 118,
+      "t": 150,
       "type": "fire",
       "angle": 1.376
     },
     {
-      "t": 150,
+      "t": 182,
       "type": "reelStart"
     },
     {
-      "t": 502,
+      "t": 535,
       "type": "release"
     }
   ]

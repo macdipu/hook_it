@@ -56,7 +56,7 @@ All constants live in `lib/core/constants/physics_constants.dart` and `gameplay_
 
 Values live in `lib/core/constants/collision_categories.dart`.
 
-Hook raycast mask (`kHookRayMask`): `PAYLOAD | ANCHOR | HANDLE | SOLID` (solid blocks the shot; the held payload is hookable too, so it blocks retargeting shots, 03-low-level-design.md §1.4).
+Hook raycast mask (`kHookRayMask`): `PAYLOAD | ANCHOR | HANDLE | SOLID | MECHANISM`. Solids and solid mechanism parts (closed gates, platforms, seesaw planks, springs, conveyors) block the shot; a gate that has slid open is out of the ray and no longer blocks. `HookSweep` skips two kinds of MECHANISM shape: sensors (button plates) and lever arms (shapes on a body whose `userData` is a HANDLE ref), so only a lever's handle is hookable. The held payload is hookable too, so it blocks retargeting shots (03-low-level-design.md §1.4). `AimPreview` uses the same sweep, so it shows the same blocking.
 Rope-cut raycast mask (`kRopeCutRayMask`): `HAZARD_CUTTER`.
 
 **Query filter rule (Box2D v3).** A query finds a shape only when `shape.categoryBits & query.maskBits` **and** `shape.maskBits & query.categoryBits` are both non-zero. So:
@@ -84,8 +84,8 @@ Rope-cut raycast mask (`kRopeCutRayMask`): `HAZARD_CUTTER`.
 | `kMaxRopeLength` | 12 m | Range and maximum joint length |
 | `kMinRopeLength` | 0.8 m | Reel stops here |
 | `kReelSpeed` | 4 m/s | Rate at which `maxLength` shrinks |
-| `kMaxReelableMass` | 3.0 kg | Heavier payloads can't be lifted, only dragged: `maxLength` never drops below the current distance − `kReelSlack`. Soft, because Box2D v3 joints have no force limit (ADR-0017) |
-| `kReelSlack` | 0.2 m | Allowed slack for heavy payloads |
+| `kMaxReelableMass` | 3.0 kg | Heavier payloads can't be lifted, only dragged. While reeling one, `maxLength` only takes in slack (never below the current distance), and the rope joint's motor reels at `kReelSpeed` with at most `kMaxReelForce` (ADR-0017) |
+| `kMaxReelForce` | 30 N (`kMaxReelableMass × kGravity`) | Force limit of the reel motor on heavy payloads: it drags them over a floor but can never lift them. The motor is on only while reeling a heavy payload and above the shortest allowed length |
 | `kAnchorAssistRadius` | 0.45 m | Aim magnetism toward anchors |
 | `kPayloadAssistRadius` | 0.25 m | Aim magnetism toward payloads |
 | `kRopeVisualSegments` | 14 | Verlet points |
@@ -121,7 +121,7 @@ All mechanism behaviour runs inside fixed ticks (`preStep` and `postStep` of `Wo
 
 | Mechanism | Physics | Behaviour |
 |---|---|---|
-| Lever | Dynamic arm on a revolute joint around `position`, limited to the range between `restAngle` and `triggerAngle`; `gravityScale` 0 | The arm's **body origin is the handle tip** (`handleLength` from the pivot), so a rope (attached at body origins) pulls at the tip. A weak motor at zero speed (`kLeverHoldTorque`) holds it until the rope pulls. Its links fire **once**, when the joint angle is within `kLeverTriggerTolerance` (0.05 rad) of, or past, `triggerAngle`. The handle is a small circle in HANDLE (ray only); the arm is MECHANISM |
+| Lever | Dynamic arm on a revolute joint around `position`, limited to the range between `restAngle` and `triggerAngle`; `gravityScale` 0 | The arm's **body origin is the handle tip** (`handleLength` from the pivot), so a rope (attached at body origins) pulls at the tip. A weak motor at zero speed (`kLeverHoldTorque`) holds it until the rope pulls. Its links fire **once**, when the joint angle is within `kLeverTriggerTolerance` (0.05 rad) of, or past, `triggerAngle`. **Reel floor:** reeling a rope on the handle never shortens it below `LeverComponent.minRopeLengthFrom(endA)`, the distance from the other rope end to the closest point of the arc the tip can reach. So the arm stops at its limit and stays there while reel is held; reeling past it would drive the soft Box2D limit with the whole reel and the arm would spin loose (ADR-0017). The handle is a small circle in HANDLE (ray only); the arm is MECHANISM but the hook ignores it |
 | Gate | Kinematic box | Moves between closed (`position`) and open (`position + openOffset`) at `speed` m/s, landing exactly on the goal. `open` / `close` / `toggle` change the goal |
 | Platform | Kinematic box | Follows its `movement` path (below). A `triggered` platform only counts ticks while started: `start` runs it, `stop` pauses it, `toggle` flips |
 | Movement (anchors, saws, platforms) | Kinematic | **Constant speed** along the polyline, a pure function of the tick. `period` (s) is one full cycle: `pingpong` goes first → last → first; `loop` goes through every point and back to the first along a closing segment. `phase` is a **fraction of the period** (0.5 = half a cycle in). Modes are `loop` and `pingpong` only; there is no `once` |

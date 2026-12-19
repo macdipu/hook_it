@@ -88,9 +88,17 @@ const int kMaskMechanism =
 /// What zone sensors detect.
 const int kMaskZone = kCategoryPayload;
 
-/// The hook sweep ray mask: a solid blocks the shot (ADR-0013).
+/// The hook sweep ray mask (ADR-0013, docs/04-physics-spec.md §4).
+///
+/// Solids and solid mechanism parts (closed gates, platforms, seesaw
+/// planks) block the shot. The hook sweep skips mechanism sensors (button
+/// plates) and lever arms, so only a lever's handle is hookable.
 const int kHookRayMask =
-    kCategoryPayload | kCategoryAnchor | kCategoryHandle | kCategorySolid;
+    kCategoryPayload |
+    kCategoryAnchor |
+    kCategoryHandle |
+    kCategorySolid |
+    kCategoryMechanism;
 
 /// The rope-cut ray mask (docs/03-low-level-design.md §2.5).
 const int kRopeCutRayMask = kCategoryHazardCutter;

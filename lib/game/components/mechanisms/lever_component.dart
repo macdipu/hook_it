@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flame_forge2d/flame_forge2d.dart';
 import 'package:hook_it/core/constants/collision_categories.dart';
 import 'package:hook_it/core/constants/world_constants.dart';
@@ -61,6 +63,34 @@ class LeverComponent extends MechanismComponent {
     return def.links;
   }
 
+  /// The lower joint limit in radians: the smaller of the two angles.
+  double get lowerAngle => math.min(restAngle, triggerAngle);
+
+  /// The upper joint limit in radians: the larger of the two angles.
+  double get upperAngle => math.max(restAngle, triggerAngle);
+
+  /// The shortest rope, in metres, from [end] to the handle tip that the
+  /// arm can satisfy without being pulled past its joint limits.
+  ///
+  /// The tip moves on a circle of radius [LeverDef.handleLength] around
+  /// the pivot, between [lowerAngle] and [upperAngle]. This returns the
+  /// distance from [end] to the closest point of that arc. Reeling a rope
+  /// below it would drive the arm into a limit with the whole reel force,
+  /// and Box2D's soft limits give way: the arm overshoots and spins loose.
+  /// The rope controller never reels shorter than this (docs/04 §8.1).
+  double minRopeLengthFrom(Vector2 end) {
+    final pivot = def.position.vector;
+    final length = def.handleLength;
+    final offset = end - pivot;
+    final toEnd = math.atan2(offset.y, offset.x);
+    // The end's direction, unwrapped into [lowerAngle, lowerAngle + 2π).
+    final unwrapped = lowerAngle + (toEnd - lowerAngle) % (2 * math.pi);
+    if (unwrapped <= upperAngle) return (offset.length - length).abs();
+    final atLower = pivot + unitVector(lowerAngle) * length;
+    final atUpper = pivot + unitVector(upperAngle) * length;
+    return math.min(end.distanceTo(atLower), end.distanceTo(atUpper));
+  }
+
   @override
   Body buildBody() {
     final pivot = def.position.vector;
@@ -95,16 +125,14 @@ class LeverComponent extends MechanismComponent {
               userData: handleRef,
             ),
           );
-    final lower = restAngle < triggerAngle ? restAngle : triggerAngle;
-    final upper = restAngle < triggerAngle ? triggerAngle : restAngle;
     _joint = world.physicsWorld.createRevoluteJoint(
       RevoluteJointDef(
         bodyA: pivotBody,
         bodyB: arm,
         localAnchorB: Vector2(-length, 0),
         enableLimit: true,
-        lowerAngle: lower,
-        upperAngle: upper,
+        lowerAngle: lowerAngle,
+        upperAngle: upperAngle,
         enableMotor: true,
         maxMotorTorque: kLeverHoldTorque,
       ),

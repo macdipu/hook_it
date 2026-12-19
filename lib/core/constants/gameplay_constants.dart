@@ -5,13 +5,19 @@
 /// needs a replay-test run (`flutter test test/replay`).
 library;
 
+import 'package:hook_it/core/constants/physics_constants.dart';
+
 // Hook and rope.
 const double kHookSpeed = 30;
 const double kMaxRopeLength = 12;
 const double kMinRopeLength = 0.8;
 const double kReelSpeed = 4;
 const double kMaxReelableMass = 3;
-const double kReelSlack = 0.2;
+
+/// The largest force (N) the reel motor pulls a payload heavier than
+/// [kMaxReelableMass] with: the weight of a [kMaxReelableMass] payload, so
+/// heavy payloads are dragged but never lifted.
+const double kMaxReelForce = kMaxReelableMass * kGravity;
 const double kAnchorAssistRadius = 0.45;
 const double kPayloadAssistRadius = 0.25;
 const int kRopeVisualSegments = 14;
