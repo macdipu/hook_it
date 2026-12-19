@@ -89,3 +89,79 @@ const Color kSolidOutlineColor = Color(0x66000000);
 
 /// Width of [kSolidOutlineColor], in metres.
 const double kSolidOutlineWidth = 0.04;
+
+/// Drawn thickness of a chain solid's material strip, in metres. The
+/// physics segments have no thickness; the strip is centred on them.
+const double kChainSolidWidth = 0.14;
+
+// Feedback effects (docs/08-art-and-audio.md §6). All cosmetic: they draw
+// at poses read from the game and never touch a body.
+
+/// How far the launcher turret kicks back along its barrel on fire, in
+/// metres.
+const double kLauncherRecoilDistance = 0.12;
+
+/// How long the launcher recoil lasts, in seconds.
+const double kLauncherRecoilSeconds = 0.22;
+
+/// The share of [kLauncherRecoilSeconds] spent kicking back; the rest
+/// eases the turret home.
+const double kLauncherRecoilKickFraction = 0.2;
+
+/// Distance from the launcher pivot to the muzzle, in metres (where the
+/// steam puff starts).
+const double kLauncherMuzzleDistance = 0.7;
+
+/// How long a steam puff lasts, in seconds.
+const double kSteamPuffSeconds = 0.5;
+
+/// Radius of each steam puff blob when it appears, in metres.
+const double kSteamPuffStartRadius = 0.08;
+
+/// Radius of each steam puff blob when it fades out, in metres.
+const double kSteamPuffEndRadius = 0.26;
+
+/// How far the puff drifts out along the barrel, in metres.
+const double kSteamPuffDrift = 0.3;
+
+/// How far the puff rises while it fades, in metres.
+const double kSteamPuffRise = 0.2;
+
+/// Steam colour at full opacity.
+const Color kSteamPuffColor = Color(0xB3EEF2F4);
+
+/// Radius of the anchor glow halo, in metres.
+const double kAnchorGlowRadius = 0.42;
+
+/// Period of the anchor glow pulse, in seconds.
+const double kAnchorGlowPeriodSeconds = 1.1;
+
+/// The dimmest point of the pulse, as a share of full brightness.
+const double kAnchorGlowPulseMin = 0.55;
+
+/// How fast the glow fades in and out, per second (exponential rate).
+const double kAnchorGlowFadeRate = 8;
+
+/// Anchor glow colour at full brightness (centre of the halo).
+const Color kAnchorGlowColor = Color(0xCCFFD27A);
+
+/// How long the gear collect pop lasts, in seconds.
+const double kGearPopSeconds = 0.3;
+
+/// Peak scale of the gear sprite during the pop.
+const double kGearPopPeakScale = 1.4;
+
+/// The share of [kGearPopSeconds] spent growing to [kGearPopPeakScale].
+const double kGearPopGrowFraction = 0.35;
+
+/// Number of sparkles thrown out by a collected gear.
+const int kGearSparkleCount = 6;
+
+/// How far the sparkles fly, in metres.
+const double kGearSparkleReach = 0.55;
+
+/// Radius of a sparkle when it appears, in metres.
+const double kGearSparkleRadius = 0.06;
+
+/// Sparkle colour.
+const Color kGearSparkleColor = Color(0xFFFFF1B0);
