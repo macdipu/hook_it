@@ -97,7 +97,7 @@ All five fuzz at 200/200.
 | w1_004 | Over the Wall | Practice | Reel length sets the swing radius | 2 | 1 |
 | w1_005 | Two-Step | Combine | Retarget to a second payload drops the first; the held payload blocks low shots | 2 | 2 |
 
-W1 uses a crane launcher near the top left that aims down (05-level-format-spec.md §3.1). With fuzz at 100 %, these levels may be too easy; playtest before tuning.
+W1 uses a crane launcher near the top left that aims down (05-level-format-spec.md §3.1). With fuzz at 100 %, these levels may be too easy; playtest before tuning. The tolerance analysis below measures how easy.
 
 ### Levels 6–10
 Fuzz: 200 runs, seed 1, ±6 ticks / ±0.03 rad. Slots are the ones written in the briefs.
@@ -118,3 +118,39 @@ Engine behaviour these levels rely on or work around (WP L, 2026-12-19, fixed th
 - **Restitution mixes by max:** rubber bounces on everything and settles slowly, so w1_007 uses a V-shaped cup; its win comes about 10 s after release.
 - **Heavy payloads are dragged, never lifted** (reel motor capped at `kMaxReelForce`); w1_009 was re-recorded for this.
 - **Targets and payload tags aren't drawn yet (WP M):** in w1_009 the player reads the bins only from the payload kinds.
+
+### Tolerance analysis (WP Z, 2026-12-20)
+No playtest yet, so this measures how forgiving each recorded solution is (`dart run tool/difficulty_report.dart`; about 90 s for W1). For every command, with the other commands fixed, it walks the tick (1-tick steps, ±120) and the fire angle (0.005 rad steps, ±0.5 rad) outward from the recorded value until the first loss. It also runs a seeded jitter curve: 100 runs per point, seed 1, with angle jitter alone, then tick jitter alone. Measured on `ef58041`, before WP V (rubber restitution) and the w1_007 redesign; V leaves the other W1 replays and fuzz unchanged.
+
+Read the windows like this:
+- **Tightest ticks:** the narrowest tick window of any command, excluding windows bound by tick 0, a neighbouring command or the ±120 limit (marked `*` in the tool's output).
+- **Tightest angle:** the narrowest fire-angle window (rad). The first shot of most levels hooks the same kind of box from the crane, so it is 0.135 rad almost everywhere; timing separates the levels better, and the table is ranked by ticks.
+
+| Rank | Level | Slot | Tightest ticks (command) | Tightest angle, rad (shot) | ±0.05 rad | ±0.08 rad | ±6 t | ±12 t | Verdict |
+|---|---|---|---|---|---|---|---|---|---|
+| 1 | w1_010 | Boss | 17 (anchor fire, release) | 0.060 (lever) | 66 % | 40 % | 90 % | 74 % | Right for a boss; recorded pair sits on the edge |
+| 2 | w1_008 | Twist | 22 (anchor fire) | 0.135 (box) | 100 % | 82 % | 92 % | 52 % | OK |
+| 3 | w1_006 | Introduce | 23 (box reel start) | 0.100 (lever) | 100 % | 54 % | 91 % | 55 % | Too tight for an Introduce slot |
+| 4 | w1_009 | Combine | 46 (iron reel) | 0.180 (crate) | 100 % | 100 % | 100 % | 93 % | Too easy for slot 9 |
+| 5 | w1_001 | Teach | 54 (fire) | 0.220 (ball) | 100 % | 100 % | 100 % | 100 % | OK for Teach |
+| 6 | w1_004 | Practice | 56 (box reel) | 0.135 (box) | 100 % | 84 % | 100 % | 98 % | OK |
+| 7 | w1_003 | Practice | 58 (release) | 0.135 (box) | 100 % | 79 % | 100 % | 98 % | OK |
+| 8 | w1_005 | Combine | 71 (box reel) | 0.130 (2nd box, over the held one) | 82 % | 56 % | 100 % | 100 % | Angle OK; timing too loose |
+| 9 | w1_002 | Teach | 109 (reel) | 0.135 (box) | 100 % | 85 % | 100 % | 100 % | OK for Teach |
+| — | w1_007 | Introduce | redesigned; not analysed in this branch | | | | | | Re-run after merge |
+
+All levels win 100 % at ±0.03 rad alone and ±3 ticks alone, except w1_010 (90 % at ±3 ticks).
+
+**Compared with the arc (§5):** levels 1–4 rise gently, as intended. The board's worry that "W1 1–5 fuzz 100 %" means too easy holds only for the Teach levels, where it is intended. w1_003 and w1_004 have real release and reel windows (58 and 56 ticks) and lose about 20 % at ±0.08 rad. Two levels break the arc:
+- **w1_009 (Combine, slot 9)** is the second-most forgiving level in W1. It is 100 % at ±0.08 rad, and its release can move ±120 ticks, because the centre basket sits straight under the launcher at (5, 2) and the fully reeled crate hangs over it.
+- **w1_006 (Introduce)** is about as tight as the Twist and Boss levels. It loses 45 % at ±12 ticks, and both its lever shot (0.100 rad) and its box reel start (23 ticks) are narrow.
+
+w1_005 is in the right place for angle: the second shot has to clear the held box, a 0.130 rad window that is lopsided at −0.100..+0.030. But its timing never matters: both boxes are reeled up over a basket under the launcher, so the release can move ±120 ticks.
+
+**Recommendations (not applied; level changes need their own WP):**
+- **w1_009:** move the centre basket t2 about 1.5–2 m off the launcher's vertical (e.g. x 5 → 7), so the crate is released on its sway. Aim for a release window of 40–60 ticks.
+- **w1_009:** the iron shot window is 0.220 rad. Narrow the right ledge, or move the iron ball about 1 m further from the launcher, to bring it to about 0.15 rad.
+- **w1_006:** loosen it to suit an Introduce slot. Enlarge or lower the lever handle so the opening shot's window grows from 0.100 to about 0.15 rad. Widen the gate gap about 0.5 m, so a wider range of reel lengths (now 23 ticks for the box reel start) swings through.
+- **w1_005:** keep the angle challenge. Shift the basket about 1.5 m right of the launcher (x 1.7 → 3.2), so at least one box must be released mid-swing.
+- **w1_010:** the layout is right for a boss. But in the recorded solution, the anchor fire (tick 150) and the release (tick 350) each sit on the edge of their windows: one tick earlier for the fire, or one tick later for the release, loses. Moving the pair toward the middle of the window would make the replay less brittle; the two windows depend on each other, so check each candidate with the tool. Re-recording needs approval (AGENTS.md rule 8). Its lever shot, 0.060 rad (66 % at ±0.05 rad), is the tightest aim in W1; that is fine for slot 10.
+- **w1_001, w1_002, w1_003, w1_004, w1_008:** no change.
