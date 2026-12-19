@@ -174,7 +174,7 @@ Owns: `art/**`, `tool/art/**`, `assets/images/**`, `lib/game/render/**` (additio
 
 ---
 ## DOC3: Docs for L, M, N
-**IN PROGRESS (agent-doc3, chowdhury, 2026-12-19)** · branch `wp/doc3`
+**DONE (2026-12-19)** · merged · docs/02, 03, 05, 06, 08, 14, 15, 16 match L–P as built
 Owns: `docs/**` except `docs/04` and `docs/adr/**`
 - [ ] docs/05, 06, 08, 14 for M and N as built
 
@@ -244,9 +244,9 @@ Format: `- [ ] <WP>: <what> — <why>`
 - [x] CI: checkout with `lfs: true` (atlas tests need real PNGs)
 - [x] UX: Settings screen has no Graphics quality control (`SettingsCubit.setGraphicsQuality` exists)
 - [x] Docs: update docs/07 §9 engine quirks after WP L merges
-- [ ] Docs: docs/06 §3 graphics quality setting; docs/08 (+ docs/05 §3.4) accepts markers, `ui_constants.dart`
+- [x] Docs: docs/06 §3 graphics quality setting; docs/08 (+ docs/05 §3.4) accepts markers, `ui_constants.dart`
 - [x] N: target art must leave room for the accepts marker row above targets
-- [ ] Docs: docs/14 §1 `art/props/`, §3 tiled vs stretched 9-slice, §5 `LauncherArt`/`SpriteArt`/`SolidArt`/`TargetArt`/`NineSlice`/`SceneArtRendering`, atlas sizes; docs/08 target kinds basket/pad/pipe (not cup/zone)
+- [x] Docs: docs/14 §1 `art/props/`, §3 tiled vs stretched 9-slice, §5 `LauncherArt`/`SpriteArt`/`SolidArt`/`TargetArt`/`NineSlice`/`SceneArtRendering`, atlas sizes; docs/08 target kinds basket/pad/pipe (not cup/zone)
 - [x] Art: launcher recoil/steam, anchor glow pulse, gear magnet pop, chain solid art
 - [ ] Hook: explicit fire/attach events for visual code (P polls move count and rope state)
 - [ ] Art: rendered steam-puff/sparkle sprites; anchor spin on attach
