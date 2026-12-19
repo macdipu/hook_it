@@ -124,6 +124,8 @@ The launcher has no `id` in the file; the game always calls it `launcher` (`Leve
 
 A payload is in the target when the target accepts it and its **centre of mass** is inside the rectangle.
 
+**Accepts markers (visual only):** the game draws one marker per distinct `accepts` entry, in list order, in a row centred `kTargetMarkerGap` (0.12 m) above the target's top edge: a payload id draws its kind's glyph, `tag:<t>` a chip with the tag's first letter (upper case), and an id the level does not define a grey "?". Repeats (two payloads of one kind, a repeated tag) are drawn once. An empty `accepts` draws no markers. Sizes and colours: `lib/core/constants/ui_constants.dart`; code: `lib/game/components/targets/target_markers.dart`, `target_marker_painter.dart`.
+
 ### 3.5 `solids[]`
 | type | Fields |
 |---|---|

@@ -131,7 +131,7 @@ test/                                    # mirrors lib/
 
 ### 4.2 Starting a level
 1. `GameplayScreen` reads `levelId`. A route-scoped `GameplayBloc` is created, and `LevelRepository` (via `RepositoryProvider`) loads and validates the `LevelDefinition`.
-2. `HookItGameController.create(level)` builds `HookItGame(level, eventSink)`. The game is wrapped in `FlameMultiBlocProvider` so visual components can read `CosmeticsCubit` and `SettingsCubit`.
+2. `HookItGameController.create(level)` builds `HookItGame(level, eventSink)`. Settings and cosmetics reach the game as a `GamePresentation` (03-low-level-design.md §4.1). A `FlameMultiBlocProvider` around the visual layer is planned but not built.
 3. `GameWidget` mounts. `onLoad` → `LevelFactory.build(level, world)` adds the components.
 4. The tick clock starts at 0 and the `CommandLog` is empty.
 

@@ -31,7 +31,7 @@
 ## 4. Flame conventions
 - One component per file in `lib/game/components/<group>/`.
 - Components get their spec (e.g. `PayloadDef`) in the constructor; no global lookups.
-- `onLoad` loads sprites from the world atlas via `AtlasCache`, never `Sprite.load` per frame.
+- Sprites come from the game's loaded `HookItAtlas` (`HasCommonAtlas`, 14-art-pipeline.md §5), never `Sprite.load` per frame.
 - Physics bodies are created in `createBody()` (Forge2D `BodyComponent`); `userData` is an `EntityRef`.
 - **No gameplay logic in `update(dt)`** for physics-affecting components. Use `preStep(tick)` / `postStep(tick)` hooks called by `LevelWorld`.
 - Visual-only animations (sprite anims, particles, squash) can use `update(dt)`.

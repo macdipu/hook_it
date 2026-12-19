@@ -297,7 +297,7 @@ Collision categories and masks are listed in [04-physics-spec.md](04-physics-spe
 
 ### 2.4 Hook projectile (sweep raycast)
 
-The hook is **not** a physics body. `HookProjectile.preStep` calls `HookSweep.step(from, direction, travelled)` once per tick, which returns `HookFlying`, `HookHit(HitInfo)` or `HookMissed`. Each tick sweeps one segment of `kHookSpeed * kFixedDt` (shortened to the remaining range) and resolves it with ray casts using mask `kHookRayMask` (`PAYLOAD | ANCHOR | HANDLE | SOLID`). The first candidate in the segment wins:
+The hook is **not** a physics body. `HookProjectile.preStep` calls `HookSweep.step(from, direction, travelled)` once per tick, which returns `HookFlying`, `HookHit(HitInfo)` or `HookMissed`. Each tick sweeps one segment of `kHookSpeed * kFixedDt` (shortened to the remaining range) and resolves it with ray casts using mask `kHookRayMask` (`PAYLOAD | ANCHOR | HANDLE | SOLID | MECHANISM`). Solid mechanism parts (closed gates, platforms, seesaw planks) block like solids; mechanism sensors (button plates) and lever arms are skipped, so only a lever's handle is hookable. An open gate has moved aside and blocks nothing. The first candidate in the segment wins:
 
 1. **Centre ray:** every shape it hits. Nothing past the first solid on the centre ray counts.
 2. **Payload magnet:** two extra rays offset by `kPayloadAssistRadius` (0.25 m) to each side of the centre ray. A payload one of them hits counts, unless a solid on that same side ray comes first. The magnet is therefore measured from the payload's **surface**, not its centre.
@@ -328,7 +328,7 @@ class RopeController implements RopeEnds {
 }
 ```
 
-The pinned backend (native Box2D v3) has no `RopeJoint`. The rope is one `DistanceJoint` built by `ropeJointDef` with `enableSpring: true`, `hertz: 0`, `enableLimit: true` and range `[0, maxLength]`, attached at both body origins; `setRopeMaxLength` calls `setLengthRange(min: 0, max: next)` and sets `length = next` (ADR-0017). Reeling never lets rope out and wakes both bodies. Box2D v3 joints have no force limit, so the heavy-payload "drag only" rule is soft (ADR-0017, findings).
+The pinned backend (native Box2D v3) has no `RopeJoint`. The rope is one `DistanceJoint` built by `ropeJointDef` with `enableSpring: true`, `hertz: 0`, `enableLimit: true` and range `[0, maxLength]`, attached at both body origins; `setRopeMaxLength` calls `setLengthRange(min: 0, max: next)` and sets `length = next` (ADR-0017). Reeling never lets rope out and wakes both bodies. For a payload heavier than `kMaxReelableMass` the length limit only takes in slack (never below the current distance); the joint's motor reels instead (`motorSpeed = -kReelSpeed`, `maxMotorForce = kMaxReelForce`), so it drags the payload over a floor but never lifts it. The motor runs only while reeling and above the shortest allowed length (04-physics-spec.md §6, ADR-0017).
 
 `RopeEffectRunner` (`lib/game/components/hook/rope_effect_runner.dart`) applies a `RopeTransition`'s effects in order: `SpawnHook` → `hook.launch(launcherPivot, angle)`, `DespawnHook` → `hook.despawn()`, `CreateJoint` → `rope.attach(bodyOf(endA), bodyOf(endB))` (skipped if either body is gone), `DestroyJoint` → `rope.detach()`; `CountMove` and `PlaySfx` go to `onOtherEffect`. Afterwards it sets `rope.reeling = rope.isAttached && transition.to.reeling`.
 
@@ -570,7 +570,7 @@ Rules:
 - HUD widgets use `BlocSelector` on `GameplayState` for fine-grained rebuilds (moves, gears and rope phase change often). They never read the controller or the game directly.
 - **Settings and cosmetics reach the game** as a `GamePresentation` (art tier from Graphics quality, reduce motion, left-handed, the equipped `GameLoadout`). `lib/game` may not import `lib/data` (16-coding-standards.md §2), so the mapping from `Settings` and `CosmeticLoadout` lives in `lib/features/gameplay/models/game_presentation_mapping.dart`. The controller gets the presentation when it is created (factory builder above).
 - Later changes go UI → `PresentationChanged` → `GameplayBloc` → `GamePresentationTarget.applyPresentation` → `HookItGame.presentation`. `GameplayScreen` listens to `SettingsCubit` and `CosmeticsCubit` and adds the event. `GamePresentationTarget` is kept apart from the frozen controller contract; the bloc checks for it with `is`.
-- Only visual code reads the presentation, so replays don't depend on it. A changed art tier applies from the next level (the loaded atlas is kept). Nothing in the game reads `reduceMotion` or the loadout yet: there is no shake, hit-stop or flash, and no skin art.
+- Only visual code reads the presentation, so replays don't depend on it. A changed art tier applies from the next level (the loaded atlas is kept). The feedback effects in `lib/game/fx/` read `reduceMotion` (08-art-and-audio.md §6). Nothing reads the loadout yet: there is no skin art.
 - Planned: inside `HookItGame`, a `FlameMultiBlocProvider` component (holding `CosmeticsCubit` and `SettingsCubit`) wraps only the **visual layer**. `RopeRenderer`, the `LauncherSkin` and `ScreenShake` read them with `FlameBlocListenable`/`FlameBlocReader`. Physics components are added outside this provider (see 15-project-setup.md §7). Not built yet: no game component uses `flame_bloc` so far.
 
 **Blocs and cubits as built.** App-wide: `AppCubit`, `SettingsCubit`, `WalletCubit`, `ProgressCubit`, `CosmeticsCubit` (`lib/app_state/`). Route-scoped: only `GameplayBloc`. There is **no `WorldMapBloc`, `LevelCompleteCubit` or `ShopBloc`** (ADR-0014's catalogue planned them):
@@ -588,7 +588,7 @@ Rules:
 | `/play/:levelId` | GameplayScreen | `GameWidget` + HUD overlay; provides `GameplayBloc` |
 | `/play/:levelId/complete` | LevelCompleteScreen | Stars, coins, next / retry; data via `extra` |
 | `/shop` | ShopScreen | Cosmetics — **not built yet** |
-| `/settings` | SettingsScreen | Audio, haptics, reduce motion, left-hand mode; the language row shows English only (picker not wired) |
+| `/settings` | SettingsScreen | Audio, haptics, reduce motion, left-hand mode, graphics quality; the language row shows English only (picker not wired) |
 | `/debug/sandbox` | SandboxScreen | Physics sandbox; `DEBUG_TOOLS` only |
 | `/debug/editor` | LevelEditorScreen | `DEBUG_TOOLS` only — **not built yet** |
 
