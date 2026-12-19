@@ -1,5 +1,9 @@
 import 'package:flame_forge2d/flame_forge2d.dart';
 import 'package:hook_it/core/constants/collision_categories.dart';
+import 'package:hook_it/core/constants/payload_specs.dart';
+import 'package:hook_it/game/components/payloads/payload_component.dart';
+import 'package:hook_it/game/components/targets/target_marker_painter.dart';
+import 'package:hook_it/game/components/targets/target_markers.dart';
 import 'package:hook_it/game/level_geometry.dart';
 import 'package:hook_it/game/prebuilt_body.dart';
 import 'package:hook_it/levels/model/entity_defs.dart';
@@ -12,9 +16,17 @@ import 'package:material_ui/material_ui.dart';
 /// A static sensor rectangle in [kCategoryTarget]. A payload counts as in
 /// the target when its centre of mass is inside the rectangle; [accepts]
 /// decides which payloads count at all.
+///
+/// Above the rectangle it draws one marker per `accepts` entry (payload
+/// kind glyphs and tag chips, see [targetMarkersFor]); that drawing is
+/// visual only and never touches the body.
 class TargetComponent extends LevelBodyComponent {
   /// Creates the target of [def].
-  TargetComponent(this.def)
+  ///
+  /// [_payloadKinds] maps payload ids to kinds for the markers; when it is
+  /// `null` the kinds are read from the sibling [PayloadComponent]s the
+  /// first time the target is drawn.
+  TargetComponent(this.def, {this._payloadKinds})
     : super(paint: Paint()..color = const Color(0x6648C878));
 
   /// The level-file definition (angles in degrees).
@@ -65,4 +77,44 @@ class TargetComponent extends LevelBodyComponent {
           userData: ref,
         ),
       );
+
+  // ---- Rendering (visual only) ----
+
+  final Map<EntityId, PayloadKind>? _payloadKinds;
+  final TargetMarkerPainter _markerPainter = TargetMarkerPainter();
+  List<TargetMarker>? _markers;
+  List<Vector2> _markerCentres = const [];
+
+  /// The markers drawn above the target, or `null` before they are known.
+  List<TargetMarker>? get markers => _markers;
+
+  void _resolveMarkers() {
+    final kinds =
+        _payloadKinds ??
+        {
+          for (final p
+              in parent?.children.whereType<PayloadComponent>() ??
+                  const <PayloadComponent>[])
+            p.id: p.kind,
+        };
+    final markers = _markers = targetMarkersFor(def.accepts, kinds);
+    _markerCentres = layoutTargetMarkers(markers.length, def.size.vector);
+  }
+
+  @override
+  void render(Canvas canvas) {
+    super.render(canvas);
+    if (_markers == null && (_payloadKinds != null || parent != null)) {
+      _resolveMarkers();
+    }
+    final markers = _markers;
+    if (markers == null || markers.isEmpty) return;
+    _markerPainter.paint(canvas, markers, _markerCentres);
+  }
+
+  @override
+  void onRemove() {
+    _markerPainter.dispose();
+    super.onRemove();
+  }
 }
