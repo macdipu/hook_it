@@ -61,3 +61,6 @@ coverage/
 .claude/settings.local.json
 /android/build/
 test/goldens/failures/
+
+# Agent worktrees (local only)
+.claude/worktrees/
