@@ -30,6 +30,9 @@ abstract interface class RopeEnds {
 /// the arm can reach (`LeverComponent.minRopeLengthFrom`).
 typedef ReelFloor = double Function(Body a, Body b);
 
+/// Lengths within this many metres of [kMinRopeLength] count as reeled in.
+const double _lengthEpsilon = 1e-6;
+
 /// Owns the single physics rope (ADR-0003, ADR-0017,
 /// docs/03-low-level-design.md §2.5).
 ///
@@ -130,9 +133,14 @@ class RopeController implements RopeEnds {
   /// [kMaxReelableMass] payload: enough to drag a heavy payload over a
   /// floor, never enough to lift it against gravity. The motor runs only
   /// while reeling, and stops at the shortest allowed length.
+  ///
+  /// A taut rope at [kMinRopeLength] also brakes the payload's motion round
+  /// end A, reeling or not (see [kReeledInDamping]), so a payload reeled in
+  /// mid-swing settles under the launcher instead of orbiting it.
   void tickReel() {
     final j = joint;
     if (j == null) return;
+    _brakeReeledIn(j);
     final dragOnly = j.bodyB.mass > kMaxReelableMass;
     final floor = reelFloor;
     final shortest = math.max(
@@ -149,6 +157,31 @@ class RopeController implements RopeEnds {
     if (next >= current) return;
     setRopeMaxLength(j, next);
     j.wakeBodies();
+  }
+
+  /// Damps end B's velocity across the rope, relative to end A, by one
+  /// tick of [kReeledInDamping] when [j] is a taut rope at [kMinRopeLength].
+  ///
+  /// Reeling shortens the rope but keeps the payload's angular momentum, so
+  /// its speed round end A grows as the rope shortens. At [kMinRopeLength]
+  /// that speed is far above what a 0.8 m pendulum needs to loop, and
+  /// nothing else removes it. The brake is an impulse at end B's origin
+  /// (its centre of mass, ADR-0013), so jointed bodies such as lever arms
+  /// are braked through their joints. It never acts along the rope, so
+  /// gravity still pulls the payload down under end A.
+  void _brakeReeledIn(DistanceJoint j) {
+    if (j.maxLength > kMinRopeLength + _lengthEpsilon) return;
+    final a = j.bodyA;
+    final b = j.bodyB;
+    if (b.type != BodyType.dynamic) return;
+    final across = b.position - a.position;
+    final distance = across.length;
+    if (distance < kMinRopeLength - kReeledInTautSlack) return;
+    across.scale(1 / distance);
+    final relative = b.linearVelocity - a.linearVelocity;
+    final tangential = relative - across * relative.dot(across);
+    final keep = math.exp(-kReeledInDamping * kFixedDt);
+    b.applyLinearImpulse(tangential * (-(1 - keep) * b.mass));
   }
 
   /// Turns the force-limited reel motor of [j] on or off.

@@ -86,6 +86,8 @@ Rope-cut raycast mask (`kRopeCutRayMask`): `HAZARD_CUTTER`.
 | `kReelSpeed` | 4 m/s | Rate at which `maxLength` shrinks |
 | `kMaxReelableMass` | 3.0 kg | Heavier payloads can't be lifted, only dragged. While reeling one, `maxLength` only takes in slack (never below the current distance), and the rope joint's motor reels at `kReelSpeed` with at most `kMaxReelForce` (ADR-0017) |
 | `kMaxReelForce` | 30 N (`kMaxReelableMass × kGravity`) | Force limit of the reel motor on heavy payloads: it drags them over a floor but can never lift them. The motor is on only while reeling a heavy payload and above the shortest allowed length |
+| `kReeledInDamping` | 8 /s | A taut rope at `kMinRopeLength` (reeling or not) brakes the payload's velocity across the rope, relative to the launcher or anchor end: an impulse each tick that leaves `exp(-kReeledInDamping × kFixedDt)` of it. Reeling keeps the payload's angular momentum, so a payload reeled in mid-swing reaches 0.8 m at up to ~16 m/s; without the brake it orbits the launcher forever. Along the rope nothing changes, so the payload settles under the launcher (ADR-0017) |
+| `kReeledInTautSlack` | 0.05 m | The brake acts only while the ends are at least `kMinRopeLength − kReeledInTautSlack` apart (a slack rope never brakes) |
 | `kAnchorAssistRadius` | 0.45 m | Aim magnetism toward anchors |
 | `kPayloadAssistRadius` | 0.25 m | Aim magnetism toward payloads |
 | `kRopeVisualSegments` | 14 | Verlet points |
