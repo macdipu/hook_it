@@ -5,6 +5,8 @@ import 'package:hook_it/core/constants/render_constants.dart';
 import 'package:hook_it/core/constants/world_constants.dart';
 import 'package:hook_it/game/fx/fx_curves.dart';
 import 'package:hook_it/game/fx/timed_effect.dart';
+import 'package:hook_it/game/render/fx_sprite_frames.dart';
+import 'package:hook_it/game/render/hook_it_atlas.dart';
 import 'package:hook_it/game/render/sprite_art.dart';
 
 /// The pop of a collected gear: the cog swells and shrinks away
@@ -16,6 +18,11 @@ import 'package:hook_it/game/render/sprite_art.dart';
 /// and component are removed on the tick it is collected, exactly as
 /// before, so the pop never changes the simulation. With [reduceMotion]
 /// the cog only fades: no swell, no sparkles.
+///
+/// The sparkles draw the rendered star frames ([kGearSparkleFrameBase])
+/// when the game's atlas has them, twinkling between frames
+/// ([twinkleFrameIndex]) and scaled down as they fly out; without them
+/// they fall back to code-drawn dots.
 class GearPopEffect extends TimedEffect {
   /// Creates a pop at [position] (metres) drawing [art] (or the
   /// placeholder circle in [placeholderColor]) turned [spin] radians.
@@ -25,7 +32,10 @@ class GearPopEffect extends TimedEffect {
     required this.spin,
     this.placeholderColor = const Color(0xFFE8C547),
     this.reduceMotion = false,
-  }) : super(duration: kGearPopSeconds, position: position.clone());
+    FxSpriteFrames? sparkleFrames,
+  }) : _sparkleFrames = sparkleFrames,
+       _settled = sparkleFrames != null,
+       super(duration: kGearPopSeconds, position: position.clone());
 
   /// The cog sprite, or `null` to draw the placeholder circle.
   final SpriteArt? art;
@@ -39,9 +49,41 @@ class GearPopEffect extends TimedEffect {
   /// Whether to skip the swell and the sparkles.
   final bool reduceMotion;
 
+  FxSpriteFrames? _sparkleFrames;
+  bool _settled;
+
+  /// The sparkle frames drawn, or `null` while none were found (dots are
+  /// drawn then). Unless given to the constructor, they come from the
+  /// game's atlas once mounted.
+  FxSpriteFrames? get sparkleFrames => _sparkleFrames;
+
   final Paint _layer = Paint();
   final Paint _fill = Paint();
   final Paint _sparkle = Paint()..color = kGearSparkleColor;
+  final Paint _sparkleSprite = Paint()..filterQuality = FilterQuality.low;
+
+  @override
+  Future<void> onLoad() async {
+    await super.onLoad();
+    _settle();
+  }
+
+  @override
+  void update(double dt) {
+    _settle();
+    super.update(dt);
+  }
+
+  /// Looks up the sparkle frames once the game's atlas has settled.
+  void _settle() {
+    if (_settled) return;
+    final Object? g = findGame();
+    if (g is AtlasProvider) {
+      if (g.atlasPending) return;
+      _sparkleFrames = FxSpriteFrames.resolve(g.atlas, kGearSparkleFrameBase);
+    }
+    _settled = true;
+  }
 
   @override
   void render(Canvas canvas) {
@@ -66,9 +108,28 @@ class GearPopEffect extends TimedEffect {
       canvas.restore();
     }
     if (reduceMotion) return;
-    for (final s in gearSparkles(t, turn: spin)) {
+    final stars = _sparkleFrames;
+    final sparkles = gearSparkles(t, turn: spin);
+    for (var i = 0; i < sparkles.length; i++) {
+      final s = sparkles[i];
       if (s.radius <= 0) continue;
-      canvas.drawCircle(Offset(s.dx, s.dy), s.radius, _sparkle);
+      if (stars == null) {
+        canvas.drawCircle(Offset(s.dx, s.dy), s.radius, _sparkle);
+        continue;
+      }
+      final star =
+          stars[twinkleFrameIndex(
+            t,
+            i,
+            stars.length,
+            steps: kGearSparkleTwinkleSteps,
+          )];
+      canvas
+        ..save()
+        ..translate(s.dx, s.dy)
+        ..scale(s.radius / kGearSparkleRadius);
+      star.atlas.drawFrame(canvas, star.frame, _sparkleSprite);
+      canvas.restore();
     }
   }
 }

@@ -1,0 +1,15 @@
+# Steam puff at the launcher muzzle when the hook fires (docs/08 §6).
+# Clip => one lit frame per scene frame: common_fx_steam_puff_00..05. Modelled
+# at the puff's end size (kSteamPuffEndRadius 0.26 m) along +X from the muzzle
+# (the pivot). The runtime (SteamPuffEffect) picks the frame from the effect's
+# progress and keeps the swell, drift, rise and fade from fx_curves.dart.
+name: steam_puff
+world: common
+category: fx
+atlas: common
+type: clip
+source: art/fx/fx_steam_puff.blend
+collection: fx_steam_puff
+frame_range: [1, 6]
+fps: 12        # 6 frames over kSteamPuffSeconds 0.5 s
+layers: [lit]

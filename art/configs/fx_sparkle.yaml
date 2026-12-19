@@ -1,0 +1,14 @@
+# Gear collect sparkle (docs/08 §6): common_fx_sparkle_00 (upright star) and
+# _01 (turned 45 deg, smaller); alternating them reads as a twinkle. Star tip
+# radius 0.12 m, face-on to the camera. GearPopEffect draws one per fixed
+# sparkle position, scaled down as it flies out.
+name: sparkle
+world: common
+category: fx
+atlas: common
+type: clip
+source: art/fx/fx_sparkle.blend
+collection: fx_sparkle
+frame_range: [1, 2]
+fps: 20
+layers: [lit]

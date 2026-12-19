@@ -11,7 +11,7 @@
    "sourceH": 54,
    "sourceW": 54,
    "w": 32,
-   "x": 1527,
+   "x": 1922,
    "y": 596
   },
   "common_collectible_gear": {
@@ -26,6 +26,126 @@
    "sourceW": 78,
    "w": 62,
    "x": 1136,
+   "y": 596
+  },
+  "common_fx_sparkle_00": {
+   "blend": "srcOver",
+   "h": 27,
+   "offsetX": 9,
+   "offsetY": 9,
+   "pass": "lit",
+   "pivotX": 22.5,
+   "pivotY": 22.5,
+   "scene_frame": 1,
+   "sourceH": 45,
+   "sourceW": 45,
+   "w": 27,
+   "x": 416,
+   "y": 693
+  },
+  "common_fx_sparkle_01": {
+   "blend": "srcOver",
+   "h": 15,
+   "offsetX": 15,
+   "offsetY": 15,
+   "pass": "lit",
+   "pivotX": 22.5,
+   "pivotY": 22.5,
+   "scene_frame": 2,
+   "sourceH": 45,
+   "sourceW": 45,
+   "w": 15,
+   "x": 630,
+   "y": 693
+  },
+  "common_fx_steam_puff_00": {
+   "blend": "srcOver",
+   "h": 49,
+   "offsetX": 56,
+   "offsetY": 44,
+   "pass": "lit",
+   "pivotX": 67.5,
+   "pivotY": 67.5,
+   "scene_frame": 1,
+   "sourceH": 135,
+   "sourceW": 135,
+   "w": 60,
+   "x": 1592,
+   "y": 596
+  },
+  "common_fx_steam_puff_01": {
+   "blend": "srcOver",
+   "h": 48,
+   "offsetX": 56,
+   "offsetY": 43,
+   "pass": "lit",
+   "pivotX": 67.5,
+   "pivotY": 67.5,
+   "scene_frame": 2,
+   "sourceH": 135,
+   "sourceW": 135,
+   "w": 61,
+   "x": 1654,
+   "y": 596
+  },
+  "common_fx_steam_puff_02": {
+   "blend": "srcOver",
+   "h": 47,
+   "offsetX": 57,
+   "offsetY": 41,
+   "pass": "lit",
+   "pivotX": 67.5,
+   "pivotY": 67.5,
+   "scene_frame": 3,
+   "sourceH": 135,
+   "sourceW": 135,
+   "w": 61,
+   "x": 1717,
+   "y": 596
+  },
+  "common_fx_steam_puff_03": {
+   "blend": "srcOver",
+   "h": 50,
+   "offsetX": 57,
+   "offsetY": 38,
+   "pass": "lit",
+   "pivotX": 67.5,
+   "pivotY": 67.5,
+   "scene_frame": 4,
+   "sourceH": 135,
+   "sourceW": 135,
+   "w": 65,
+   "x": 1525,
+   "y": 596
+  },
+  "common_fx_steam_puff_04": {
+   "blend": "srcOver",
+   "h": 54,
+   "offsetX": 58,
+   "offsetY": 36,
+   "pass": "lit",
+   "pivotX": 67.5,
+   "pivotY": 67.5,
+   "scene_frame": 5,
+   "sourceH": 135,
+   "sourceW": 135,
+   "w": 67,
+   "x": 1358,
+   "y": 596
+  },
+  "common_fx_steam_puff_05": {
+   "blend": "srcOver",
+   "h": 56,
+   "offsetX": 58,
+   "offsetY": 35,
+   "pass": "lit",
+   "pivotX": 67.5,
+   "pivotY": 67.5,
+   "scene_frame": 6,
+   "sourceH": 135,
+   "sourceW": 135,
+   "w": 69,
+   "x": 1287,
    "y": 596
   },
   "common_launcher_base": {
@@ -53,7 +173,7 @@
    "sourceH": 156,
    "sourceW": 156,
    "w": 96,
-   "x": 1287,
+   "x": 1427,
    "y": 596
   },
   "common_payload_balloon_albedo": {
@@ -95,8 +215,8 @@
    "sourceH": 222,
    "sourceW": 222,
    "w": 102,
-   "x": 1771,
-   "y": 596
+   "x": 212,
+   "y": 693
   },
   "common_payload_boom_barrel_00": {
    "angle_deg": 0.0,
@@ -589,8 +709,8 @@
    "sourceH": 213,
    "sourceW": 213,
    "w": 99,
-   "x": 1670,
-   "y": 596
+   "x": 111,
+   "y": 693
   },
   "common_payload_ice_block_00": {
    "angle_deg": 0.0,
@@ -1083,8 +1203,8 @@
    "sourceH": 222,
    "sourceW": 222,
    "w": 98,
-   "x": 1875,
-   "y": 596
+   "x": 316,
+   "y": 693
   },
   "common_payload_iron_ball_albedo": {
    "blend": "srcOver",
@@ -1125,7 +1245,7 @@
    "sourceH": 222,
    "sourceW": 222,
    "w": 98,
-   "x": 2,
+   "x": 445,
    "y": 693
   },
   "common_payload_rubber_ball_albedo": {
@@ -1167,7 +1287,7 @@
    "sourceH": 195,
    "sourceW": 195,
    "w": 83,
-   "x": 102,
+   "x": 545,
    "y": 693
   },
   "common_payload_wood_box_00": {
@@ -1661,8 +1781,8 @@
    "sourceH": 225,
    "sourceW": 225,
    "w": 107,
-   "x": 1561,
-   "y": 596
+   "x": 2,
+   "y": 693
   },
   "common_solid_tile_ice": {
    "blend": "srcOver",
@@ -1759,7 +1879,7 @@
    "sourceH": 168,
    "sourceW": 168,
    "w": 140,
-   "x": 1385,
+   "x": 1780,
    "y": 596
   },
   "common_target_pipe": {
@@ -1779,6 +1899,26 @@
  },
  "meta": {
   "alpha": "straight",
+  "clips": {
+   "common_fx_sparkle": {
+    "fps": 20,
+    "frames": [
+     "common_fx_sparkle_00",
+     "common_fx_sparkle_01"
+    ]
+   },
+   "common_fx_steam_puff": {
+    "fps": 12,
+    "frames": [
+     "common_fx_steam_puff_00",
+     "common_fx_steam_puff_01",
+     "common_fx_steam_puff_02",
+     "common_fx_steam_puff_03",
+     "common_fx_steam_puff_04",
+     "common_fx_steam_puff_05"
+    ]
+   }
+  },
   "format": "hook_it_atlas/1",
   "generator": "tool/art/pack_atlases.py",
   "image": "common.atlas.png",

@@ -8,7 +8,8 @@ material library:
 
 Writes one file per asset (``art/payloads/<name>.blend``,
 ``art/props/<name>.blend`` for the launcher, anchor, gear, targets and solid
-tiles, ``art/hookie/hookie_spike.blend``). Each file holds a single collection named
+tiles, ``art/fx/<name>.blend`` for the feedback effects,
+``art/hookie/hookie_spike.blend``). Each file holds a single collection named
 after the asset, with its objects, meshes, materials and animation. Models
 are simple stylised primitives in metres, centred on the physics centre
 (origin) and sized from ``lib/core/constants/payload_specs.dart``; the scene
@@ -30,7 +31,7 @@ sys.dont_write_bytecode = True
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 from hookart import assets  # noqa: E402
-from hookart.blender_util import script_args  # noqa: E402
+from hookart.blender_util import hex_color, script_args, set_if  # noqa: E402
 
 SPECS = assets.parse_payload_specs()
 
@@ -326,6 +327,148 @@ def target_pipe(col):
     cylinder(col, "pipe_band", 0.5, 0.08, loc=(0, 0, -0.2), mat="MAT_metal_dark", bevel=0.01)
 
 
+# --------------------------------------------------------------------------
+# Feedback effects (WP T; docs/08 §6): the steam puff at the launcher muzzle
+# and the sparkles of a collected gear. Both are short `type: clip` frame
+# sequences in the common atlas. The effect's own timing (swell, drift, rise,
+# fade) stays in code (`lib/game/fx/fx_curves.dart`); the frames only carry
+# the look and how the shape changes. Their materials are made here (not in
+# the master scene) so adding them does not rebuild master_scene.blend.
+# --------------------------------------------------------------------------
+
+# Steam blobs, modelled at the puff's *end* size (kSteamPuffEndRadius 0.26 m)
+# along +X from the muzzle (the pivot): (x, z, radius) at the first and the
+# last clip frame. Dense and round at first, looser and torn at the end; the
+# runtime scales the sprite with the puff radius, so the frames do not grow.
+STEAM_FRAMES = 6
+STEAM_BLOBS = (
+    ((0.10, 0.00, 0.20), (0.08, 0.05, 0.16)),
+    ((0.22, -0.03, 0.22), (0.25, 0.10, 0.19)),
+    ((0.31, 0.04, 0.18), (0.40, -0.07, 0.16)),
+    ((0.20, 0.09, 0.14), (0.31, 0.21, 0.12)),
+    ((0.34, -0.03, 0.12), (0.50, 0.08, 0.10)),
+)
+
+# Sparkle: a four-point star (tip radius in metres) with a soft halo, face-on
+# to the camera. Frame 0 is the star upright, frame 1 turned 45° and smaller,
+# so alternating the two reads as a twinkle.
+SPARKLE_TIP = 0.12
+SPARKLE_WAIST = 0.028
+
+
+def _soft_material(name: str, color: str, emission: float, alpha: float, noise: bool):
+    """Principled material whose alpha falls off towards the silhouette
+    (Layer Weight facing), so a sphere reads as a soft puff or halo."""
+    mat = bpy.data.materials.new(name)
+    mat.use_nodes = True
+    nt = mat.node_tree
+    bsdf = nt.nodes["Principled BSDF"]
+    bsdf.inputs["Base Color"].default_value = hex_color(color)
+    bsdf.inputs["Roughness"].default_value = 1.0
+    bsdf.inputs["Specular IOR Level"].default_value = 0.0
+    bsdf.inputs["Emission Color"].default_value = hex_color(color)
+    bsdf.inputs["Emission Strength"].default_value = emission
+    weight = nt.nodes.new("ShaderNodeLayerWeight")
+    weight.inputs["Blend"].default_value = 0.5
+    # 1 - facing: 1 face-on, 0 at the rim; squared for a softer edge.
+    inv = nt.nodes.new("ShaderNodeMath")
+    inv.operation = "SUBTRACT"
+    inv.inputs[0].default_value = 1.0
+    nt.links.new(weight.outputs["Facing"], inv.inputs[1])
+    soft = nt.nodes.new("ShaderNodeMath")
+    soft.operation = "POWER"
+    soft.inputs[1].default_value = 2.0
+    nt.links.new(inv.outputs["Value"], soft.inputs[0])
+    out = soft.outputs["Value"]
+    if noise:
+        # Billowy density: fixed procedural noise (deterministic, no seed).
+        tex = nt.nodes.new("ShaderNodeTexNoise")
+        tex.inputs["Scale"].default_value = 9.0
+        tex.inputs["Detail"].default_value = 3.0
+        rng = nt.nodes.new("ShaderNodeMapRange")
+        rng.inputs["To Min"].default_value = 0.55
+        rng.inputs["To Max"].default_value = 1.15
+        nt.links.new(tex.outputs["Fac"], rng.inputs["Value"])
+        mul = nt.nodes.new("ShaderNodeMath")
+        mul.operation = "MULTIPLY"
+        mul.use_clamp = True
+        nt.links.new(out, mul.inputs[0])
+        nt.links.new(rng.outputs["Result"], mul.inputs[1])
+        out = mul.outputs["Value"]
+    scale = nt.nodes.new("ShaderNodeMath")
+    scale.operation = "MULTIPLY"
+    scale.use_clamp = True
+    scale.inputs[1].default_value = alpha
+    nt.links.new(out, scale.inputs[0])
+    nt.links.new(scale.outputs["Value"], bsdf.inputs["Alpha"])
+    set_if(mat, "surface_render_method", "BLENDED")
+    set_if(mat, "use_transparency_overlap", True)
+    mat.diffuse_color = hex_color(color)
+    return mat
+
+
+def _glow_material(name: str, color: str, strength: float):
+    mat = bpy.data.materials.new(name)
+    mat.use_nodes = True
+    bsdf = mat.node_tree.nodes["Principled BSDF"]
+    bsdf.inputs["Base Color"].default_value = hex_color(color)
+    bsdf.inputs["Emission Color"].default_value = hex_color(color)
+    bsdf.inputs["Emission Strength"].default_value = strength
+    bsdf.inputs["Roughness"].default_value = 0.4
+    mat.diffuse_color = hex_color(color)
+    return mat
+
+
+def fx_steam_puff(col):
+    """Soft cluster of steam blobs drifting out along +X (the barrel)."""
+    mat = _soft_material("MAT_fx_steam", "#EEF2F4", emission=0.35, alpha=0.9, noise=True)
+    for i, ((x0, z0, r0), (x1, z1, r1)) in enumerate(STEAM_BLOBS):
+        bpy.ops.mesh.primitive_uv_sphere_add(radius=1.0, segments=48, ring_count=24)
+        obj = bpy.context.active_object
+        obj.name = obj.data.name = f"steam_blob_{i}"
+        _finish(obj, col, [])
+        obj.data.materials.append(mat)
+        for frame, (x, z, r) in ((1, (x0, z0, r0)), (STEAM_FRAMES, (x1, z1, r1))):
+            obj.location = (x, 0.0, z)
+            obj.scale = (r, r, r)
+            obj.keyframe_insert("location", frame=frame)
+            obj.keyframe_insert("scale", frame=frame)
+
+
+def _star_mesh(name: str, tip: float, waist: float):
+    verts = [(0.0, 0.0, 0.0)]
+    for i in range(8):
+        a = math.pi / 2 - i * math.pi / 4
+        r = tip if i % 2 == 0 else waist
+        verts.append((r * math.cos(a), r * math.sin(a), 0.0))
+    faces = [(0, 1 + i, 1 + (i + 1) % 8) for i in range(8)]
+    mesh = bpy.data.meshes.new(name)
+    mesh.from_pydata(verts, [], faces)
+    mesh.update()
+    return mesh
+
+
+def fx_sparkle(col):
+    """Four-point star with a soft halo; frame 1 turned 45° and smaller."""
+    star = bpy.data.objects.new("sparkle_star", _star_mesh("sparkle_star", SPARKLE_TIP, SPARKLE_WAIST))
+    col.objects.link(star)
+    star.data.materials.append(_glow_material("MAT_fx_sparkle", "#FFF1B0", 6.0))
+    bpy.ops.mesh.primitive_uv_sphere_add(radius=0.06, segments=32, ring_count=16)
+    halo = bpy.context.active_object
+    halo.name = halo.data.name = "sparkle_halo"
+    _finish(halo, col, [])
+    halo.data.materials.append(_soft_material("MAT_fx_sparkle_halo", "#FFD27A", emission=3.0, alpha=0.8,
+                                              noise=False))
+    for frame, angle, s in ((1, 0.0, 1.0), (2, math.pi / 4, 0.7)):
+        star.rotation_euler = (0.0, 0.0, angle)
+        star.scale = (s, s, s)
+        star.keyframe_insert("rotation_euler", index=2, frame=frame)
+        star.keyframe_insert("scale", frame=frame)
+        halo.scale = (s, s, s)
+        halo.keyframe_insert("scale", frame=frame)
+    _tilt_root(col, "sparkle_tilt")
+
+
 MODELS = {
     "rubber_ball": ("payloads", rubber_ball),
     "iron_ball": ("payloads", iron_ball),
@@ -346,6 +489,8 @@ MODELS = {
     "target_basket": ("props", target_basket),
     "target_pad": ("props", target_pad),
     "target_pipe": ("props", target_pipe),
+    "fx_steam_puff": ("fx", fx_steam_puff),
+    "fx_sparkle": ("fx", fx_sparkle),
 }
 
 
