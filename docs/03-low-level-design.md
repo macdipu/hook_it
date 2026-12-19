@@ -267,7 +267,7 @@ abstract interface class TickRules {
 
 1. `applyCommands` drains the queue for the tick and feeds each command to the rope rules. Only accepted commands (a transition that is not `none`) are recorded, so `log.moveCount == moves`. After a win or fail, commands are drained and dropped.
 2. `preStep` runs `worldRules.preStep` (movers, gates, electric barriers, zone forces), then `rope.tickReel()`, then advances the hook and feeds hits and misses to the rope rules.
-3. `postStep` runs `worldRules.postStep` **first** (contacts, hazards, gears, barrels, out of bounds, targets), emits `GearCollected` / `PayloadLost`, cuts the rope if an end body was destroyed (`CutReason.payloadDestroyed`) or `rope.findCutter()` finds a cutter (electric → `electricBarrier`, otherwise `hazard`), then feeds `worldRules.lastReport` to the `WinEvaluator` and emits `LevelWon` / `LevelFailed`.
+3. `postStep` runs `worldRules.postStep` **first** (contacts, hazards, gears, barrels, out of bounds, targets), emits `GearCollected` / `PayloadLost`, cuts the rope if an end body was destroyed (`CutReason.payloadDestroyed`) or `rope.findCutter()` finds a cutter (electric → `electricBarrier`, otherwise `hazard`), then feeds `worldRules.lastReport` to the `WinEvaluator` and emits `LevelWon` / `LevelFailed`. Last, it flushes `visualEvents` (below).
 
 `WorldRules` (`lib/game/world_rules.dart`) holds no commands and no rope logic; it is composed before the rope rules inside `SimulationRules`.
 
@@ -505,6 +505,8 @@ final class LevelWon extends GameEvent { final int moves, gears, tick; }
 final class LevelFailed extends GameEvent { final FailReason reason; final EntityId payloadId; } // auto-reset follows
 final class LevelReset extends GameEvent {}
 ```
+
+**Visual event channel (ADR-0018, `lib/game/events/`).** Separate from `GameEvent`s, `SimulationRules.visualEvents` (a `VisualEventBus`) carries sealed `VisualEvent`s with their tick: `HookFired`, `HookAttached`, `RopeRetargeted`, `RopeReleased`, `RopeCut`, `ShotMissed`, `GearPickedUp`. Rope events are mapped from each `RopeTransition` by `ropeVisualEvents`. Events are recorded during the tick and delivered synchronously, in order, at the end of `postStep`. With no listeners nothing is recorded. Nothing in the simulation reads the bus, so replays are unaffected. Only visual components listen, through the `ListensToVisualEvents` mixin.
 
 `main.dart` gives `AppScope.controllerFactory` a `GameControllerFactoryBuilder`: `(presentation) => GameController.factory(levels: levels, presentation: presentation)`. `AppScope` calls it once with a reader that maps the current `SettingsCubit` and `CosmeticsCubit` state through `gamePresentationFrom` (`lib/features/gameplay/models/game_presentation_mapping.dart`), and provides the resulting `HookItGameControllerFactory`. Each controller reads the presentation when it is created. Tests inject a fake factory. The controller has no HUD notifier: the HUD reads only `GameplayState`.
 

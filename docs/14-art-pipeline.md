@@ -6,7 +6,7 @@ How 3D models become game-ready 2D assets (ADR-0015).
 
 ```
 tool/art/build_master_scene.py ──► art/master_scene.blend (camera, lights, materials, render settings)
-tool/art/build_models.py       ──► art/payloads/*.blend, art/props/*.blend, art/hookie/*.blend (one collection per asset)
+tool/art/build_models.py       ──► art/payloads/*.blend, art/props/*.blend, art/fx/*.blend, art/hookie/*.blend (one collection per asset)
                                          │
 Blender (.blend) + art/configs/<name>.yaml
   model → materials → rig/animate  ──►  render_sprites.py  ──►  art/out/renders/<atlas>/*.png (per layer, 128 px/m; not in git)
@@ -46,7 +46,8 @@ Every asset is rendered from the **same scene**, so they all look like they belo
 | Boxy payloads (box, barrel, ice) | 32 rotation frames (`lit`) + `shadow` | Frame `i` is the body rotated `i × 360/32°` **clockwise on screen** (the physics angle convention, y down). Pick `i = round(angle / (2π/N)) mod N` |
 | Static props (launcher base and turret, anchor, gear) | Single lit render | `SpriteArt` drawn about its pivot (anchor, gear); `LauncherArt` (base + turret) (§5) |
 | Solids | One lit 1 m block per material (`common_solid_tile_<material>`) | `SolidArt`: boxes are a **tiled** 9-slice (fixed 0.1 m borders, `kSolidTileInsets`, shrinking in proportion on solids thinner than 0.2 m; edges and middle repeated about once a metre); polygons and circles are clipped and filled with whole tiles; chains draw a `kChainSolidWidth` (0.14 m) strip along each segment, the tile repeating along it, with round caps of the material at every point (`renderChainArt`) |
-| Effects (steam puff, gear sparkles, anchor glow) | None | Drawn in code (`lib/game/fx/`); no atlas frames (08-art-and-audio.md §6) |
+| Effects (steam puff, gear sparkles) | Steam puff 6-frame clip, sparkle 2 frames (`art/configs/fx_*.yaml`, models in `art/fx/`) | `FxSpriteFrames` in `lib/game/fx/`; clips carry only the shape, timing stays in code; code-drawn fallback (08-art-and-audio.md §6) |
+| Effects (anchor glow, recoil) | None | Drawn in code |
 | Targets | One lit render per kind (`common_target_<basket\|pad\|pipe>`) | `TargetArt`: a **stretched** 9-slice (`kTarget*Insets`) filling exactly the target rectangle |
 | Mechanisms | Parts rendered separately (base, arm, handle) | Parts attached to the joint bodies |
 | Hookie | Sprite-sheet clips **or** rendered parts for a Rive/Spine rig | See §4 |
@@ -118,7 +119,7 @@ assets/images/
 ```
 Atlases so far: `common` (payloads and scene props). Its pages as packed: 2048² (high), 2048 × 1024 (standard), 1024² (low). Planned: `hookie`, `ui`, `w1_workshop`, `w2_forest`, `w3_factory`.
 
-Frame names: `<world|common>_<category>_<name>[_<layer|state>][_<frame>]`, for example `common_payload_wood_box_07` or `common_payload_rubber_ball_shadow`.
+Frame names: `<world|common>_<category>_<name>[_<layer|state>][_<frame>]`, for example `common_payload_wood_box_07`, `common_payload_rubber_ball_shadow` or `common_fx_steam_puff_03`.
 
 **Atlas JSON (`"format": "hook_it_atlas/1"`):**
 - `frames.<name>`: `x, y, w, h` (trimmed rect in the atlas), `offsetX, offsetY` and `sourceW, sourceH` (where the trimmed rect sits in the untrimmed canvas), `pivotX, pivotY` (source px; the physics centre), `pass` (`lit` | `albedo` | `shading` | `shadow` | …), `blend` (`srcOver`, or `hardLight` for `shading`), and `angle_deg` (rotation frames) or `scene_frame` (clips).

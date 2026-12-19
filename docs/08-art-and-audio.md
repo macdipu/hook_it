@@ -79,12 +79,14 @@ Delivered either as layered sprite sheets or as a Rive/Spine rig built from rend
 Sound · particles · squash/stretch · camera shake · hit-stop (2–4 frames) · flash/glow · Hookie reaction · haptic.
 Reduce-motion mode turns off shake, hit-stop and large flashes.
 
-**Effects as built (WP P, `lib/game/fx/`, constants in `lib/core/constants/render_constants.dart`).** All cosmetic and deterministic (no randomness); they never touch a body.
-- **Launcher recoil + steam puff:** when the move count rises (a fire), the turret kicks back 0.12 m along its barrel over 0.22 s, and a steam puff (three soft blobs drawn in code) swells, drifts and rises from the muzzle, 0.7 m from the pivot, over 0.5 s.
-- **Anchor glow:** a halo that fades in while the aim line or hint snaps to the anchor or the rope is tied to it, and pulses with a 1.1 s period while shown; it fades out otherwise.
-- **Gear pop:** when a collected gear is removed, a stand-in cog swells to 1.4× then shrinks and fades over 0.3 s, with 6 sparkles at fixed angles. The gear's body is still removed on the collecting tick.
-- **Reduce motion:** no recoil (the puff stays), a steady glow without pulse, and the gear only fades (no swell, no sparkles). The setting reaches the game as `GamePresentation.reduceMotion` (03-low-level-design.md §4.1); every new effect must check it. There is no camera shake, hit-stop or flash yet.
-- Not done yet: the anchor's "spin on attach", the launcher gears spinning while reeling.
+**Effects as built (WP P, R, T; `lib/game/fx/`, constants in `lib/core/constants/render_constants.dart`).** All cosmetic and deterministic (no randomness); they never touch a body.
+- **Launcher recoil + steam puff:** on `HookFired` (the visual event channel, ADR-0018), the turret kicks back 0.12 m along its barrel over 0.22 s, and a steam puff swells, drifts and rises from the muzzle, 0.7 m from the pivot, over 0.5 s. The puff plays the 6-frame atlas clip `common_fx_steam_puff_00`–`_05`, mirrored when the barrel points left.
+- **Anchor glow:** a halo that fades in while the aim line or hint snaps to the anchor, or while the rope is tied to it (set by `HookAttached`/`RopeRetargeted`, cleared by `RopeReleased`/`RopeCut`), and pulses with a 1.1 s period while shown; it fades out otherwise.
+- **Gear pop:** when a collected gear is removed, a stand-in cog swells to 1.4× then shrinks and fades over 0.3 s, with 6 sparkles at fixed angles, drawn from `common_fx_sparkle_00`/`_01` and twinkling between them. The gear's body is still removed on the collecting tick.
+- **Anchor spin:** when a rope ties to an anchor, its ring turns once clockwise over 0.45 s, eased out (`kAnchorSpinSeconds`, `kAnchorSpinTurns`).
+- **Fallback:** without the atlas frames, the puff and sparkles are drawn as code circles.
+- **Reduce motion:** no recoil (the puff stays), no anchor spin, a steady glow without pulse, and the gear only fades (no swell, no sparkles). The setting reaches the game as `GamePresentation.reduceMotion` (03-low-level-design.md §4.1); every new effect must check it. There is no camera shake, hit-stop or flash yet.
+- Not done yet: the launcher gears spinning while reeling.
 
 Outside the game, the Level Complete stars appear without animation when reduce motion is on. The equipped cosmetics (`GamePresentation.loadout`) also reach the game, but there is no skin art yet.
 
