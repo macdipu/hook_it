@@ -1,0 +1,25 @@
+name: rive_spike
+description: "WP Y throwaway spike: Rive (flame_rive) vs rendered sprite clips for Hookie. Not part of the app."
+publish_to: 'none'
+version: 0.1.0+1
+
+environment:
+  sdk: ^3.14.0
+
+# Versions as checked on 2026-12-20 (ADR-0019): flame_rive 1.11.2 is the newest
+# release for Flame 1.x (2.0.0-dev.* needs Flame 2), it needs rive ^0.14.6;
+# rive 0.14.11 pins rive_native 0.1.11.
+dependencies:
+  flame: 1.38.2
+  flame_rive: 1.11.2
+  flutter:
+    sdk: flutter
+  rive: 0.14.11
+
+dev_dependencies:
+  flutter_lints: ^6.0.0
+
+flutter:
+  assets:
+    - assets/hookie/
+    - assets/rive/
