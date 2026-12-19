@@ -160,6 +160,19 @@ Owns: `docs/**` (not docs/04)
 - [ ] J and K requests
 
 ---
+## M: UX gaps
+**IN PROGRESS (agent-m, chowdhury, 2026-12-19)** · branch `wp/m-ux`
+Owns: `lib/features/settings/**`, `lib/game/components/targets/**` (visuals only), `lib/l10n/**`, matching tests
+- [ ] Settings: Graphics quality control
+- [ ] Targets show what they accept (payload kind / tag icon)
+
+## N: Scene art (launcher, anchors, gears, targets, solids)
+**IN PROGRESS (agent-n, chowdhury, 2026-12-19)** · branch `wp/n-scene-art`
+Owns: `art/**`, `tool/art/**`, `assets/images/**`, `lib/game/render/**` (additions), rendering in `lib/game/components/{launcher,anchors,collectibles,solids}/**`, matching tests
+- [ ] Blender models + renders + atlas for launcher, anchor, gear, target kinds, solid materials
+- [ ] Draw them in game with placeholder fallback
+
+---
 
 ## Requests (cross-lane changes for the integrator)
 Format: `- [ ] <WP>: <what> — <why>`
