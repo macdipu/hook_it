@@ -11,6 +11,7 @@ import 'package:hook_it/levels/model/level_definition.dart';
 import 'package:hook_it/simulation/commands.dart';
 import 'package:hook_it/simulation/entity_ref.dart';
 import 'package:hook_it/simulation/game_events.dart';
+import 'package:hook_it/simulation/rope_state.dart';
 
 import '../level_fixtures.dart';
 import '../render/art_test_game.dart';
@@ -63,7 +64,7 @@ void main() {
   ) async {
     await game.ready();
     final launcher = game.entities.launcher;
-    expect(FxProbe.movesOf(launcher), 0);
+    expect(launcher.visualEventBus, isNotNull);
     expect(game.enqueue(FireCommand(game.tick + 1, _angleToAnchor)), isTrue);
     frames(game, 3);
     await game.ready();
@@ -145,5 +146,87 @@ void main() {
     expect(old.children.whereType<GearPopEffect>(), isEmpty);
     expect(game.world.children.whereType<GearPopEffect>(), isEmpty);
     await game.destroy();
+  });
+
+  group('anchor attach', () {
+    // No gravity; a ball straight above the launcher and the anchor of
+    // [_level] up and to the right.
+    final level = testLevel(
+      gravity: [0, 0],
+      anchors: [
+        {
+          'id': 'a1',
+          'position': [5, 10],
+        },
+      ],
+      payloads: [
+        {
+          'id': 'p1',
+          'kind': 'rubberBall',
+          'position': [0.5, 12],
+        },
+      ],
+    );
+    final up = quantiseAngle(-math.pi / 2);
+
+    HookItGame createAnchored({bool reduceMotion = false}) => HookItGame(
+      level: level,
+      onEvent: events.add,
+      presentation: GamePresentation(reduceMotion: reduceMotion),
+    )..useAtlas(null);
+
+    /// Tethers the ball, then swings the rope onto the anchor.
+    Future<void> hangFromAnchor(HookItGame game) async {
+      await game.ready();
+      game.enqueue(FireCommand(game.tick + 1, up));
+      frames(game, 20);
+      expect(game.rules.ropeState.phase, RopePhase.tethered);
+      game.enqueue(FireCommand(game.tick + 1, _angleToAnchor));
+      var n = 0;
+      while (game.rules.ropeState.phase != RopePhase.anchored && n < 60) {
+        frames(game, 1);
+        n++;
+      }
+      expect(game.rules.ropeState.phase, RopePhase.anchored);
+    }
+
+    testWithGame(
+      'a rope tied to an anchor spins it and lights it',
+      createAnchored,
+      (game) async {
+        final anchor = game.entities.anchors['a1']!;
+        await hangFromAnchor(game);
+        expect(anchor.tied, isTrue);
+        expect(anchor.spin.active, isTrue);
+        expect(anchor.lit, isTrue);
+        frames(game, 60);
+        expect(anchor.spin.active, isFalse);
+        expect(anchor.spin.angle, 0);
+        expect(anchor.glow.level, greaterThan(0.9));
+        expect(anchor.body.position.x, 5);
+        expect(anchor.body.position.y, 10);
+
+        game.enqueue(ReleaseCommand(game.tick + 1));
+        frames(game, 2);
+        expect(anchor.tied, isFalse);
+        expect(anchor.lit, isFalse);
+        frames(game, 60);
+        expect(anchor.glow.level, 0);
+        await game.destroy();
+      },
+    );
+
+    testWithGame(
+      'reduced motion ties and lights the anchor without a spin',
+      () => createAnchored(reduceMotion: true),
+      (game) async {
+        final anchor = game.entities.anchors['a1']!;
+        await hangFromAnchor(game);
+        expect(anchor.tied, isTrue);
+        expect(anchor.spin.active, isFalse);
+        expect(anchor.lit, isTrue);
+        await game.destroy();
+      },
+    );
   });
 }

@@ -3,6 +3,9 @@ import 'dart:ui' as ui;
 import 'package:flame_forge2d/flame_forge2d.dart';
 import 'package:hook_it/core/constants/collision_categories.dart';
 import 'package:hook_it/core/constants/render_constants.dart';
+import 'package:hook_it/game/components/anchors/anchor_spin.dart';
+import 'package:hook_it/game/events/listens_to_visual_events.dart';
+import 'package:hook_it/game/events/visual_event.dart';
 import 'package:hook_it/game/fx/anchor_glow.dart';
 import 'package:hook_it/game/fx/fx_probe.dart';
 import 'package:hook_it/game/render/hook_it_atlas.dart';
@@ -21,8 +24,11 @@ import 'package:material_ui/material_ui.dart';
 ///
 /// A soft halo ([glow]) fades in and pulses behind it while it is [lit]:
 /// while the aim line (or a hint) snaps to it, or while the rope is tied
-/// to it. Cosmetic only.
-class AnchorComponent extends BodyComponent with SceneArtRendering {
+/// to it. When a rope is tied to it the ring spins once ([spin]; not with
+/// reduced motion). Whether the rope is tied comes from the attempt's
+/// visual events (ADR-0018). Cosmetic only.
+class AnchorComponent extends BodyComponent
+    with SceneArtRendering, ListensToVisualEvents {
   /// Creates anchor [id] at [position] (metres).
   AnchorComponent({required this.id, required Vector2 position})
     : _position = position.clone(),
@@ -57,15 +63,45 @@ class AnchorComponent extends BodyComponent with SceneArtRendering {
       kAnchorGlowColor.withValues(alpha: 0),
     ]);
 
-  /// Whether the aim line snaps to this anchor or the rope is tied to it
-  /// (read through [FxProbe]; `false` outside a level).
-  bool get lit =>
-      FxProbe.aimSnapOf(this) == ref || FxProbe.isRopeEnd(this, ref);
+  /// The cosmetic spin on attach.
+  final AnchorSpin spin = AnchorSpin();
+
+  bool _tied = false;
+
+  /// Whether the rope is tied to this anchor, as the last rope event
+  /// ([HookAttached], [RopeRetargeted], [RopeReleased], [RopeCut]) left it.
+  bool get tied => _tied;
+
+  /// Whether the aim line snaps to this anchor (read through [FxProbe]) or
+  /// the rope is [tied] to it; `false` outside a level.
+  bool get lit => _tied || FxProbe.aimSnapOf(this) == ref;
 
   @override
   void update(double dt) {
     super.update(dt);
+    spin.update(dt);
     glow.update(dt, lit: lit);
+  }
+
+  @override
+  void onVisualEvent(VisualEvent event) {
+    switch (event) {
+      case HookAttached(:final endA, :final endB) ||
+          RopeRetargeted(:final endA, :final endB):
+        final tiedNow = endA == ref || endB == ref;
+        if (tiedNow && !_tied) onAttached();
+        _tied = tiedNow;
+      case RopeReleased() || RopeCut():
+        _tied = false;
+      case HookFired() || ShotMissed() || GearPickedUp():
+        break;
+    }
+  }
+
+  /// Plays the attach feedback: the ring spins once (skipped with reduced
+  /// motion). Called when a rope is newly tied to this anchor; visual only.
+  void onAttached() {
+    if (!FxProbe.reduceMotion(this)) spin.start();
   }
 
   @override
@@ -79,7 +115,7 @@ class AnchorComponent extends BodyComponent with SceneArtRendering {
     if (a == null) {
       super.render(canvas);
     } else {
-      a.render(canvas);
+      a.render(canvas, angle: spin.angle);
     }
   }
 
