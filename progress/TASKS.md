@@ -195,6 +195,24 @@ Owns: `assets/levels/w1/w1_010.json`, `assets/solutions/w1_010*`, `levels/briefs
 - [ ] Boss level with its own layout (not w1_006 top half), fuzz ≥ 85 %
 
 ---
+## R: Visual events (fire / attach) + anchor spin
+**IN PROGRESS (agent-r, chowdhury, 2026-12-20)** · branch `wp/r-visual-events`
+Owns: `lib/game/components/hook/**` (event emission only), `lib/game/simulation_rules.dart` (events only), new `lib/game/events/**`, `lib/game/fx/{fx_probe,launcher_recoil,anchor_glow}.dart`, rendering in `lib/game/components/{launcher,anchors}/**`, matching tests
+- [ ] Read-only visual event stream (fired, hooked, retargeted, released, missed, gear collected); fx use it instead of polling
+- [ ] Anchor spin on attach
+
+## T: FX sprites (steam puff, sparkles)
+**IN PROGRESS (agent-t, chowdhury, 2026-12-20)** · branch `wp/t-fx-sprites`
+Owns: `art/**`, `tool/art/**`, `assets/images/**`, `lib/game/fx/{steam_puff_effect,gear_pop_effect}.dart`, ADD-only `lib/game/render/**` and `render_constants.dart`, matching tests
+- [ ] Rendered steam-puff and sparkle frames; effects draw them with the code-drawn fallback
+
+## U: Tooling (args/path, CI asset validation)
+**IN PROGRESS (agent-u, chowdhury, 2026-12-20)** · branch `wp/u-tooling`
+Owns: `tool/*.dart`, `pubspec.yaml` dev_dependencies only, `.github/workflows/**`, `tool/art/validate_assets.py` (CI path only), `scripts/**`, matching tests
+- [ ] `args` + `path` dev deps; tool CLIs use them
+- [ ] CI runs asset validation without Blender on art changes
+
+---
 
 ## Requests (cross-lane changes for the integrator)
 Format: `- [ ] <WP>: <what> — <why>`
