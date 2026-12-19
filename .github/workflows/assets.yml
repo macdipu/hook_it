@@ -1,0 +1,37 @@
+name: Assets
+
+# Validates art configs and the committed atlases (docs/14-art-pipeline.md)
+# without Blender: `tool/art/validate_assets.py --skip-renders` imports only
+# the standard library, numpy and tool/art/hookart (no bpy, no Pillow).
+# Renders in art/out/ are not in git, hence --skip-renders.
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'art/**'
+      - 'assets/images/**'
+      - 'tool/art/**'
+      - 'lib/core/constants/payload_specs.dart'
+      - '.github/workflows/assets.yml'
+  pull_request:
+    paths:
+      - 'art/**'
+      - 'assets/images/**'
+      - 'tool/art/**'
+      - 'lib/core/constants/payload_specs.dart'
+      - '.github/workflows/assets.yml'
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          lfs: true
+      - uses: actions/setup-python@v5
+        with:
+          # Same minor version as the Python bundled with Blender 4.5.
+          python-version: '3.11'
+      # numpy 1.x, as bundled with Blender 4.5 (1.26).
+      - run: python -m pip install 'numpy>=1.26,<2'
+      - run: python tool/art/validate_assets.py --skip-renders
