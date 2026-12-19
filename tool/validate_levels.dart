@@ -12,6 +12,7 @@
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:args/args.dart';
 import 'package:hook_it/levels/level_load_exception.dart';
 import 'package:hook_it/levels/level_parser.dart';
 import 'package:hook_it/levels/level_validator.dart';
@@ -19,32 +20,113 @@ import 'package:hook_it/levels/model/level_definition.dart';
 import 'package:hook_it/levels/model/level_manifest.dart';
 import 'package:hook_it/levels/validation_issue.dart';
 import 'package:hook_it/simulation/command_log.dart';
+import 'package:path/path.dart' as p;
 
-const _usage = '''
+import 'cli_args.dart';
+
+const _usageHeader = '''
 Validates level JSON files.
 
 Usage: dart run tool/validate_levels.dart [options]
 
-Options:
-  --levels-dir=<dir>   Folder with manifest.json and <worldId>/<levelId>.json
-                       (default: assets/levels)
-  --sandbox=<file>     Sandbox level to validate as well
-                       (default: <levels-dir>/sandbox.json)
-  --no-sandbox         Skip the sandbox level
-  --solutions-dir=<dir>
-                       Folder with <worldId>/<levelId>.solution.json
-                       (default: <levels-dir>/../solutions)
-  --require-solutions  Report a missing solution (L009) as an error (CI)
-  -h, --help           Show this help
+Options:''';
 
+const _usageFooter = '''
 Prints one line per issue: <path>: <CODE> <severity> [<entity>] <message>.
 Exits with 1 if any error is found, 0 if only warnings are found.''';
 
-const _exitOk = 0;
-const _exitErrors = 1;
-const _exitUsage = 64;
+const _defaultLevelsDir = 'assets/levels';
 
 final RegExp _levelIdPattern = RegExp(r'^(w\d+)_\d+$');
+
+final ArgParser _parser = ArgParser(usageLineLength: 80)
+  ..addOption(
+    'levels-dir',
+    valueHelp: 'dir',
+    defaultsTo: _defaultLevelsDir,
+    help: 'Folder with manifest.json and <worldId>/<levelId>.json',
+  )
+  ..addOption(
+    'sandbox',
+    valueHelp: 'file',
+    help:
+        'Sandbox level to validate as well '
+        '(default: <levels-dir>/sandbox.json)',
+  )
+  ..addFlag('no-sandbox', negatable: false, help: 'Skip the sandbox level')
+  ..addOption(
+    'solutions-dir',
+    valueHelp: 'dir',
+    help:
+        'Folder with <worldId>/<levelId>.solution.json '
+        '(default: <levels-dir>/../solutions)',
+  )
+  ..addFlag(
+    'require-solutions',
+    negatable: false,
+    help: 'Report a missing solution (L009) as an error (CI)',
+  )
+  ..addFlag('help', abbr: 'h', negatable: false, help: 'Show this help');
+
+/// The help text printed by `--help` and after a usage error.
+String get validateLevelsUsage =>
+    '$_usageHeader\n${_parser.usage}\n\n$_usageFooter';
+
+/// The parsed command line of `tool/validate_levels.dart`.
+final class ValidateLevelsOptions {
+  /// Creates options; the defaults match an invocation without arguments.
+  const ValidateLevelsOptions({
+    this.help = false,
+    this.levelsDir = _defaultLevelsDir,
+    this.sandbox,
+    this.checkSandbox = true,
+    this.solutionsDir,
+    this.requireSolutions = false,
+  });
+
+  /// `-h` / `--help`: print usage and exit 0.
+  final bool help;
+
+  /// `--levels-dir`: folder with `manifest.json` and the level files.
+  final String levelsDir;
+
+  /// `--sandbox`: explicit sandbox level, or `null` for the default.
+  final String? sandbox;
+
+  /// `false` with `--no-sandbox`.
+  final bool checkSandbox;
+
+  /// `--solutions-dir`: explicit solutions folder, or `null` for the default.
+  final String? solutionsDir;
+
+  /// `--require-solutions`: a missing solution is an error.
+  final bool requireSolutions;
+
+  /// The sandbox level to validate (`<levels-dir>/sandbox.json` by default).
+  String get sandboxPath => sandbox ?? p.join(levelsDir, 'sandbox.json');
+
+  /// The solutions folder (`<levels-dir>/../solutions` by default).
+  String get solutionsPath =>
+      solutionsDir ?? p.join(levelsDir, '..', 'solutions');
+}
+
+/// Parses [args] into [ValidateLevelsOptions].
+///
+/// Throws a [FormatException] with a one-line message on bad arguments.
+ValidateLevelsOptions parseValidateLevelsArgs(List<String> args) {
+  final results = parseArgs(_parser, args);
+  if (results.rest.isNotEmpty) {
+    throw FormatException('Unknown argument: ${results.rest.first}');
+  }
+  return ValidateLevelsOptions(
+    help: results.flag('help'),
+    levelsDir: results.option('levels-dir')!,
+    sandbox: results.option('sandbox'),
+    checkSandbox: !results.flag('no-sandbox'),
+    solutionsDir: results.option('solutions-dir'),
+    requireSolutions: results.flag('require-solutions'),
+  );
+}
 
 Future<void> main(List<String> args) async {
   exitCode = runValidateLevels(args, out: stdout, err: stderr);
@@ -57,65 +139,37 @@ int runValidateLevels(
   required StringSink out,
   required StringSink err,
 }) {
-  var levelsDir = 'assets/levels';
-  String? sandbox;
-  var checkSandbox = true;
-  String? solutionsDir;
-  var requireSolutions = false;
-
-  for (var i = 0; i < args.length; i++) {
-    final arg = args[i];
-    String value(String name) {
-      if (arg.startsWith('$name=')) return arg.substring(name.length + 1);
-      if (i + 1 < args.length) return args[++i];
-      throw FormatException('Missing value for $name');
-    }
-
-    try {
-      switch (arg) {
-        case '-h' || '--help':
-          out.writeln(_usage);
-          return _exitOk;
-        case '--no-sandbox':
-          checkSandbox = false;
-        case '--require-solutions':
-          requireSolutions = true;
-        case _ when _isOption(arg, '--solutions-dir'):
-          solutionsDir = value('--solutions-dir');
-        case _ when _isOption(arg, '--levels-dir'):
-          levelsDir = value('--levels-dir');
-        case _ when _isOption(arg, '--sandbox'):
-          sandbox = value('--sandbox');
-        default:
-          throw FormatException('Unknown argument: $arg');
-      }
-    } on FormatException catch (e) {
-      err
-        ..writeln(e.message)
-        ..writeln(_usage);
-      return _exitUsage;
-    }
+  final ValidateLevelsOptions options;
+  try {
+    options = parseValidateLevelsArgs(args);
+  } on FormatException catch (e) {
+    err
+      ..writeln(e.message)
+      ..writeln(validateLevelsUsage);
+    return exitUsage;
   }
+  if (options.help) {
+    out.writeln(validateLevelsUsage);
+    return exitOk;
+  }
+  final levelsDir = options.levelsDir;
 
   final report = _Report(out);
   const parser = LevelParser();
   final validator = LevelValidator(
     extraChecks: [
-      solutionCheck(
-        solutionsDir ?? '$levelsDir/../solutions',
-        required: requireSolutions,
-      ),
+      solutionCheck(options.solutionsPath, required: options.requireSolutions),
     ],
   );
 
-  final manifestPath = '$levelsDir/manifest.json';
+  final manifestPath = p.join(levelsDir, 'manifest.json');
   final manifest = _readManifest(manifestPath, parser, report);
   if (manifest != null) {
     var levelCount = 0;
     for (final world in manifest.worlds) {
       for (final levelId in world.levels) {
         levelCount++;
-        final path = '$levelsDir/${world.id}/$levelId.json';
+        final path = p.join(levelsDir, world.id, '$levelId.json');
         final level = _readLevel(path, parser, report);
         if (level == null) continue;
         if (level.id != levelId) {
@@ -145,8 +199,8 @@ int runValidateLevels(
     );
   }
 
-  if (checkSandbox) {
-    final path = sandbox ?? '$levelsDir/sandbox.json';
+  if (options.checkSandbox) {
+    final path = options.sandboxPath;
     final level = _readLevel(path, parser, report);
     // The sandbox has no solution file.
     if (level != null) {
@@ -155,7 +209,7 @@ int runValidateLevels(
   }
 
   out.writeln('${report.errors} errors, ${report.warnings} warnings.');
-  return report.errors > 0 ? _exitErrors : _exitOk;
+  return report.errors > 0 ? exitFailed : exitOk;
 }
 
 LevelManifest? _readManifest(String path, LevelParser parser, _Report report) {
@@ -253,9 +307,6 @@ final class _Report {
   }
 }
 
-bool _isOption(String arg, String name) =>
-    arg == name || arg.startsWith('$name=');
-
 /// L009 and the static part of L010 for levels whose solutions live in
 /// [solutionsDir] as `<worldId>/<levelId>.solution.json`.
 ///
@@ -263,7 +314,11 @@ bool _isOption(String arg, String name) =>
 /// (docs/05-level-format-spec.md §4).
 LevelCheck solutionCheck(String solutionsDir, {required bool required}) =>
     (level) {
-      final path = '$solutionsDir/${level.worldId}/${level.id}.solution.json';
+      final path = p.join(
+        solutionsDir,
+        level.worldId,
+        '${level.id}.solution.json',
+      );
       final file = File(path);
       if (!file.existsSync()) {
         const message = 'No solution file';
