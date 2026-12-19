@@ -2,6 +2,9 @@ import 'dart:math' as math;
 
 import 'package:flame_forge2d/flame_forge2d.dart';
 import 'package:hook_it/game/components/launcher/aim_math.dart';
+import 'package:hook_it/game/render/hook_it_atlas.dart';
+import 'package:hook_it/game/render/launcher_art.dart';
+import 'package:hook_it/game/render/scene_art_rendering.dart';
 import 'package:hook_it/simulation/entity_ref.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -9,8 +12,9 @@ import 'package:material_ui/material_ui.dart';
 ///
 /// A static body with no shapes: it is only a rope end, so nothing collides
 /// with it and no ray finds it. The turret drawn on top rotates to
-/// [aimAngle]; that is visual only.
-class LauncherComponent extends BodyComponent {
+/// [aimAngle]; that is visual only. With the common atlas loaded it draws
+/// the rendered base and turret ([LauncherArt]), otherwise a placeholder.
+class LauncherComponent extends BodyComponent with SceneArtRendering {
   /// Creates a launcher [id] at [position] (metres) that can aim between
   /// [minAngle] and [maxAngle] (radians, clockwise from +x).
   ///
@@ -60,12 +64,25 @@ class LauncherComponent extends BodyComponent {
     ..strokeWidth = 0.22
     ..strokeCap = StrokeCap.round;
 
+  /// The base and turret sprites, or `null` to draw the placeholder.
+  ///
+  /// Set from the game's atlas when it settles; tests may set it directly.
+  LauncherArt? art;
+
+  @override
+  void resolveArt(HookItAtlas? atlas) => art ??= LauncherArt.resolve(atlas);
+
   @override
   Body createBody() =>
       world.createBody(BodyDef(position: _position))..userData = ref;
 
   @override
   void render(Canvas canvas) {
+    final a = art;
+    if (a != null) {
+      a.render(canvas, aimAngle);
+      return;
+    }
     final tip = Offset(
       math.cos(aimAngle) * barrelLength,
       math.sin(aimAngle) * barrelLength,

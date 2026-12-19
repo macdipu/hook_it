@@ -1,8 +1,13 @@
+import 'dart:ui' show Picture, PictureRecorder;
+
 import 'package:flame_forge2d/flame_forge2d.dart';
 import 'package:hook_it/core/constants/collision_categories.dart';
 import 'package:hook_it/core/constants/world_constants.dart';
 import 'package:hook_it/game/level_geometry.dart';
 import 'package:hook_it/game/prebuilt_body.dart';
+import 'package:hook_it/game/render/hook_it_atlas.dart';
+import 'package:hook_it/game/render/scene_art_rendering.dart';
+import 'package:hook_it/game/render/solid_art.dart';
 import 'package:hook_it/levels/model/entity_defs.dart';
 import 'package:hook_it/simulation/entity_ref.dart';
 import 'package:material_ui/material_ui.dart';
@@ -35,7 +40,12 @@ const Map<SolidMaterial, SurfaceValues> kSolidSurfaces = {
 /// points in world coordinates. A `chain` is built from one two-sided
 /// segment per pair of points, so every listed segment is solid (Box2D's
 /// own chains turn the end segments into invisible ghosts).
-class SolidComponent extends LevelBodyComponent {
+///
+/// With the common atlas loaded, boxes draw their material tile 9-slice
+/// and polygons and circles are filled with it ([SolidArt]); the drawing is
+/// recorded once, since the body never moves. Chains, and every solid
+/// without art, keep the flat placeholder colour.
+class SolidComponent extends LevelBodyComponent with SceneArtRendering {
   /// Creates the solid of [def].
   SolidComponent(this.def)
     : super(paint: Paint()..color = _colors[def.material]!);
@@ -56,6 +66,61 @@ class SolidComponent extends LevelBodyComponent {
     SolidMaterial.rubber: Color(0xFF3B3B44),
     SolidMaterial.ice: Color(0xFF8FC6DA),
   };
+
+  /// The material tile, or `null` to draw the placeholder.
+  ///
+  /// Set from the game's atlas when it settles; tests may set it directly.
+  SolidArt? art;
+
+  Picture? _picture;
+
+  @override
+  void resolveArt(HookItAtlas? atlas) =>
+      art ??= SolidArt.resolve(atlas, def.material);
+
+  @override
+  void render(Canvas canvas) {
+    final a = art;
+    if (a == null || def is ChainSolidDef) {
+      super.render(canvas);
+      return;
+    }
+    canvas.drawPicture(_picture ??= _record(a));
+  }
+
+  /// Records the art in the body's frame (metres).
+  Picture _record(SolidArt a) {
+    final recorder = PictureRecorder();
+    final canvas = Canvas(recorder);
+    switch (def) {
+      case BoxSolidDef(:final size):
+        a.renderBox(
+          canvas,
+          Rect.fromCenter(center: Offset.zero, width: size.x, height: size.y),
+        );
+      case CircleSolidDef(:final radius):
+        a.renderShape(
+          canvas,
+          Path()..addOval(Rect.fromCircle(center: Offset.zero, radius: radius)),
+        );
+      case PolySolidDef(:final points):
+        // The body sits at the origin, so world points are body points.
+        a.renderShape(
+          canvas,
+          Path()..addPolygon([for (final p in points) Offset(p.x, p.y)], true),
+        );
+      case ChainSolidDef():
+        break;
+    }
+    return recorder.endRecording();
+  }
+
+  @override
+  void onRemove() {
+    _picture?.dispose();
+    _picture = null;
+    super.onRemove();
+  }
 
   ShapeDef _shapeDef() {
     final surface = kSolidSurfaces[def.material]!;
