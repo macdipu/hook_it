@@ -188,6 +188,24 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsLanguage => 'Language';
 
   @override
+  String get settingsGraphics => 'Graphics quality';
+
+  @override
+  String get settingsGraphicsHint => 'Applies from the next level';
+
+  @override
+  String get settingsGraphicsAuto => 'Auto';
+
+  @override
+  String get settingsGraphicsLow => 'Low';
+
+  @override
+  String get settingsGraphicsStandard => 'Standard';
+
+  @override
+  String get settingsGraphicsHigh => 'High';
+
+  @override
   String get languageEnglish => 'English';
 
   @override

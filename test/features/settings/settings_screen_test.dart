@@ -36,6 +36,11 @@ void main() {
         tester.widget<Slider>(find.byKey(const Key('settings_music'))).value,
         const Settings().musicVolume,
       );
+      await tester.scrollUntilVisible(
+        find.text('English'),
+        100,
+        scrollable: find.byType(Scrollable),
+      );
       expect(find.text('English'), findsOneWidget);
     });
 
