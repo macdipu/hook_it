@@ -214,13 +214,13 @@ Owns: `tool/*.dart`, `pubspec.yaml` dev_dependencies only, `.github/workflows/**
 
 ---
 ## V: Restitution mixing
-**REVIEW (wp/v-restitution)** · rubber ball 0.8 → 0.45 under max mixing; breaks w1_007 only; merges together with W
+**DONE (2026-12-20)** · merged with W · rubber ball 0.45 under max mixing; forge2d exposes no restitution callback
 Owns: `lib/game/**` restitution/material setup, `lib/core/constants/{gameplay,material}*`, `docs/04`, `docs/adr/**`, matching tests
 - [ ] Rubber bounces only where intended; no solution re-recorded without user approval
 
 ---
 ## W: w1_007 redesign for new restitution
-**IN PROGRESS (agent-w, chowdhury, 2026-12-20)** · branch `wp/w-w1-007` (on top of `wp/v-restitution`) · user approved redesign + re-record of w1_007 (2026-12-20)
+**DONE (2026-12-20)** · merged · wall → trampoline rubber route required, 1 move, fuzz 188/200 (94 %), gear 174/200
 Owns: `assets/levels/w1/w1_007.json`, `assets/solutions/w1/w1_007.solution.json`, `levels/briefs/w1_007.md`, docs/07 w1_007 row
 - [ ] Bounce off rubber needed again, gear on that path, fuzz ≥ 85 %
 
@@ -284,7 +284,7 @@ Format: `- [ ] <WP>: <what> — <why>`
 - [x] Physics: `kMaxReelableMass` ineffective when taut (`max(L-0.067, dist-0.2)` = L-0.067) — heavy payloads lift
 - [x] Physics: MECHANISM (gates/platforms) not in `kHookRayMask` — hook passes through a closed gate
 - [x] UX: target `accepts` / payload tags not drawn — player cannot tell which bin takes which payload
-- [ ] Physics: restitution mixes by max — rubber bounces on everything, settles slowly
+- [x] Physics: restitution mixes by max — rubber bounces on everything, settles slowly
 - [x] Physics: reeling to min length orbits the payload round the launcher
 - [x] Levels: w1_010 reuses w1_006 top half
 - [x] CI: checkout with `lfs: true` (atlas tests need real PNGs)
@@ -298,6 +298,7 @@ Format: `- [ ] <WP>: <what> — <why>`
 - [x] Art: rendered steam-puff/sparkle sprites; anchor spin on attach
 - [x] Docs: docs/03 §2.2/§4 visual event channel (ADR-0018); docs/08 §6 fx triggers + anchor spin as built
 - [ ] Gear pop could trigger from `GearPickedUp` (optional)
+- [ ] forge2d upstream: expose `WorldDef.restitutionCallback` for a true material pair table
 
 ## History
 - **M1 (DONE 2026-12-12):** `LevelWorld` fixed tick + `TickRules`; Box2D v3 rope spike → ADR-0017; payload specs; sandbox at `/debug/sandbox`.
