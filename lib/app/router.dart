@@ -80,7 +80,10 @@ GoRouter createRouter({
           ),
           GoRoute(
             path: 'play/:levelId',
+            // Keyed by level: "Next" goes from one play route to another,
+            // and an unkeyed provider would keep the previous level's bloc.
             builder: (context, state) => BlocProvider(
+              key: ValueKey(state.pathParameters['levelId']),
               create: (c) => GameplayBloc(
                 levels: c.read(),
                 controllerFactory: c.read(),

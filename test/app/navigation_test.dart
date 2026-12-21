@@ -1,3 +1,4 @@
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hook_it/app/app.dart';
@@ -5,6 +6,8 @@ import 'package:hook_it/app/app_scope.dart';
 import 'package:hook_it/app/router.dart';
 import 'package:hook_it/data/repositories/prefs_progress_repository.dart';
 import 'package:hook_it/data/repositories/prefs_settings_repository.dart';
+import 'package:hook_it/features/gameplay/bloc/gameplay_bloc.dart';
+import 'package:hook_it/features/gameplay/view/gameplay_screen.dart';
 import 'package:hook_it/game/hook_it_game_controller.dart';
 import 'package:hook_it/levels/asset_level_repository.dart';
 import 'package:hook_it/levels/model/level_definition.dart';
@@ -46,6 +49,27 @@ Future<bool> _systemBack(WidgetTester tester) async {
 }
 
 void main() {
+  group('Next', () {
+    testWidgets('going from one level to the next twice builds a new '
+        'gameplay bloc each time', (tester) async {
+      final router = await _pumpAt(tester, Routes.play('w1_001'));
+      String levelShown() => tester
+          .element(find.byType(GameplayScreen))
+          .read<GameplayBloc>()
+          .state
+          .levelId;
+      expect(levelShown(), 'w1_001');
+
+      router.go(Routes.play('w1_002'));
+      await tester.pumpAndSettle();
+      expect(levelShown(), 'w1_002');
+
+      router.go(Routes.play('w1_003'));
+      await tester.pumpAndSettle();
+      expect(levelShown(), 'w1_003');
+    });
+  });
+
   group('back stack', () {
     testWidgets('a deep link to gameplay has Home beneath it', (tester) async {
       final router = await _pumpAt(tester, Routes.play('w1_001'));
