@@ -104,6 +104,14 @@ class GameController implements HookItGameController, GamePresentationTarget {
     _game.showAimHint(fires[next].angleRad);
   }
 
+  @override
+  Future<void> autoplay() async {
+    final solution = await (_solution ??= _loadSolution());
+    if (solution == null || _game.isDestroyed) return;
+    await _game.resetLevel();
+    solution.commands.forEach(_game.enqueue);
+  }
+
   Future<Solution?> _loadSolution() async {
     final json = await levels?.loadSolution(level.id);
     if (json == null) return null;

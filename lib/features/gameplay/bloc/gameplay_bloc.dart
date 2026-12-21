@@ -52,6 +52,7 @@ class GameplayBloc extends Bloc<GameplayEvent, GameplayState> {
     on<ReelReleased>(_onReelReleased);
     on<ResetPressed>(_onReset, transformer: droppable());
     on<HintPressed>(_onHint, transformer: droppable());
+    on<AutoplayPressed>(_onAutoplay, transformer: droppable());
     on<PauseToggled>(_onPauseToggled);
     on<HintAdRequested>(_onHintAd, transformer: droppable());
     on<HintPromptDismissed>(_onHintPromptDismissed);
@@ -225,6 +226,20 @@ class GameplayBloc extends Bloc<GameplayEvent, GameplayState> {
       emit(state.copyWith(status: GameplayStatus.playing));
     }
     await controller.reset();
+  }
+
+  Future<void> _onAutoplay(
+    AutoplayPressed event,
+    Emitter<GameplayState> emit,
+  ) async {
+    final controller = _controller;
+    if (controller == null) return;
+    _resetRequested = true;
+    if (state.status == GameplayStatus.paused) {
+      controller.resume();
+      emit(state.copyWith(status: GameplayStatus.playing));
+    }
+    await controller.autoplay();
   }
 
   Future<void> _onHint(HintPressed event, Emitter<GameplayState> emit) async {

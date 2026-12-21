@@ -55,6 +55,13 @@ final class HintPressed extends GameplayEvent {
   const HintPressed();
 }
 
+/// The tester asked the game to play the level's recorded solution
+/// (`DEBUG_TOOLS` builds only).
+final class AutoplayPressed extends GameplayEvent {
+  /// Creates the event.
+  const AutoplayPressed();
+}
+
 /// The player pressed Pause or Resume.
 final class PauseToggled extends GameplayEvent {
   /// Creates the event.

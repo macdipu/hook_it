@@ -2,6 +2,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:hook_it/app/theme.dart';
 import 'package:hook_it/app_state/settings_cubit.dart';
 import 'package:hook_it/core/constants/economy_constants.dart';
+import 'package:hook_it/core/constants/flags.dart';
 import 'package:hook_it/features/gameplay/bloc/gameplay_bloc.dart';
 import 'package:hook_it/features/gameplay/widgets/reel_button.dart';
 import 'package:hook_it/l10n/app_localizations.dart';
@@ -36,6 +37,14 @@ class GameplayHud extends StatelessWidget {
                 context.read<GameplayBloc>().add(const HintPressed()),
           ),
         ),
+        if (kDebugTools)
+          _HudIconButton(
+            key: const Key('hud_autoplay'),
+            icon: Icons.smart_toy_outlined,
+            tooltip: 'Auto-play (debug)',
+            onPressed: () =>
+                context.read<GameplayBloc>().add(const AutoplayPressed()),
+          ),
         _HudIconButton(
           key: const Key('hud_reset'),
           icon: Icons.replay,

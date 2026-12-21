@@ -52,6 +52,7 @@ void main() {
     when(() => controller.events).thenAnswer((_) => events.stream);
     when(controller.reset).thenAnswer((_) async {});
     when(controller.showHint).thenAnswer((_) async {});
+    when(controller.autoplay).thenAnswer((_) async {});
     when(controller.dispose).thenAnswer((_) => events.close());
     when(() => progress.state).thenReturn(const ProgressState());
     when(() => progress.recordResult(any())).thenAnswer((_) async {});
@@ -320,6 +321,24 @@ void main() {
       verify: (_) {
         verify(controller.resume).called(1);
         verify(controller.reset).called(1);
+      },
+    );
+
+    blocTest<GameplayBloc, GameplayState>(
+      'AutoplayPressed asks the controller to play the solution; its '
+      'LevelReset starts a new attempt',
+      build: build,
+      act: (bloc) async {
+        await start(bloc);
+        bloc.add(const AutoplayPressed());
+        await Future<void>.delayed(Duration.zero);
+        await send(const LevelReset());
+      },
+      skip: 2,
+      expect: () => [playing.copyWith(attempt: 2)],
+      verify: (_) {
+        verify(controller.autoplay).called(1);
+        verifyNever(controller.reset);
       },
     );
 

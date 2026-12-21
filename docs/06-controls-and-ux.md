@@ -16,6 +16,7 @@ One finger on the play field, plus one HUD button for reeling. Only the first fi
 | Reset button | Any | Instant restart |
 | Hint button | Playing | Show the aim line of the next step from the recorded solution for 3 s. The first hint on this level visit is free, later ones cost 100 coins or a rewarded ad (see "Hints" below, 09-economy-and-monetization.md §4) |
 | Pause button | Any | Pause menu (resume, restart, level select, settings) |
+| Auto-play button (robot icon, `DEBUG_TOOLS` builds only) | Any | Restarts the level and plays its recorded solution at the solution's exact ticks, through the normal command queue. A win counts like any other (stars, coins, unlocks). For testers |
 
 ### Aim details
 - The aim direction runs from the launcher pivot toward the finger's **current** position. The finger doesn't need to start at the launcher.

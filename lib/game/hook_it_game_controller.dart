@@ -33,6 +33,11 @@ abstract interface class HookItGameController {
   /// Shows the next step of the recorded solution as an aim hint.
   Future<void> showHint();
 
+  /// Restarts the level and plays its recorded solution at the solution's
+  /// own ticks (debug tool, `DEBUG_TOOLS` builds only). Does nothing
+  /// without a solution.
+  Future<void> autoplay();
+
   /// Stops the game, closes [events] and frees the native physics world.
   Future<void> dispose();
 }
