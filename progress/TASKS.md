@@ -241,6 +241,17 @@ Owns: `tool/difficulty_report.dart` (new), `test/replay/difficulty_*` (new), `le
 - [ ] Measure timing/angle tolerance per W1 level; recommend tuning (no level changes)
 
 ---
+## AA: Back stack after level complete
+**IN PROGRESS (agent-aa, chowdhury, 2026-12-21)** · branch `wp/aa-back-stack`
+Owns: `lib/app/router.dart`, `lib/app/routes.dart`, navigation calls in `lib/features/**/view/**`, matching tests
+- [ ] Level complete → Levels keeps Home in the back stack; back never exits the app from an inner screen
+
+## AB: Mechanism and zone art
+**IN PROGRESS (agent-ab, chowdhury, 2026-12-21)** · branch `wp/ab-mechanism-art`
+Owns: `art/**`, `tool/art/**`, `assets/images/**`, ADD-only `lib/game/render/**` and `render_constants.dart`, rendering in `lib/game/components/{mechanisms,zones,hazards}/**`, matching tests
+- [ ] Lever, gate, platform, button, seesaw, spring art; water and wind zone visuals; hazard art if missing
+
+---
 
 ## Requests (cross-lane changes for the integrator)
 Format: `- [ ] <WP>: <what> — <why>`
