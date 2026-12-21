@@ -16,8 +16,9 @@ const int kLayerSolid = 20;
 /// Mechanisms (levers, gates, platforms …).
 const int kLayerMechanism = 30;
 
-/// Hazards (spikes, saws …).
-const int kLayerHazard = 30;
+/// Hazards (spikes, saws …): behind solids, so a spike strip never covers
+/// the wall or pillar it is mounted on.
+const int kLayerHazard = 15;
 
 /// Anchors.
 const int kLayerAnchor = 40;

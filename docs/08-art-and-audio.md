@@ -50,8 +50,9 @@ Delivered as rendered sprite clips (no Rive rig; decided by the WP Y spike, ADR-
 | Target accepts markers | Vector glyphs on a dark disc with a light outline, in a row 0.12 m above the target: one per accepted payload kind (rubber ball: red ball with a seam; iron ball: grey ball with a highlight; wooden box: brown crossed square; balloon: pink oval on a string; boom barrel: red barrel with a yellow band), a letter chip per `tag:<t>`, a grey "?" for an unknown id; none when `accepts` is empty (05-level-format-spec.md §3.4) | Static |
 | Solids | 1 m material tile per material (wood, metal, stone, rubber, ice), tiled across boxes and clipped into polygons and circles (14-art-pipeline.md §3); `chain` ground is a 0.14 m strip of the tile with round caps at every point | Static |
 | Gear collectible | Shiny golden cog | Rotation loop, magnet pop when collected |
-| Lever, gate, platforms | Mechanical, with bolts | Clunk, slide with dust, light indicators |
-| Saws, spikes, fire, electric | Readable danger silhouettes | Spin blur, heat haze shader, electric arcs |
+| Lever, gate, platforms | Mechanical, with bolts. As built (WP AB): lever = bracket at the pivot + 9-slice arm turning with the body + red knob; gate = steel panel with fixed hazard-striped caps, stretched to any length (horizontal gates turned a quarter turn); platform and seesaw plank = tiled 9-slice, seesaw with an upright fulcrum; button = 2 frames (up, pressed) on the sensor bottom edge; spring = 3 compression frames, fully compressed after a fire, easing back over 0.25 s | Clunk, slide with dust, light indicators |
+| Saws, spikes, fire, electric | Readable danger silhouettes. As built: spikes = seamless 1 m strip (tall boxes are wall spikes pointing left); saw blade scaled to its radius and spun; electric = emitter sprites at both ends + an arc drawn in code (fixed flicker pattern while live, faint line while off); fire drawn in code (glow + swaying tongues) | Spin blur, heat haze shader, electric arcs |
+| Water and wind zones | Water: gradient fill, caustic lines and a 1 m periodic surface strip scrolling with time. Wind: very faint fill and streaks drifting downwind (golden-ratio positions, no randomness). Both drawn in code apart from the water strip | With reduced motion the cosmetic clock stays at 0: water, wind, saw, arc and flames hold still |
 
 ## 4. World themes
 

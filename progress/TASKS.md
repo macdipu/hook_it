@@ -247,7 +247,7 @@ Owns: `lib/app/router.dart`, `lib/app/routes.dart`, navigation calls in `lib/fea
 - [ ] Level complete → Levels keeps Home in the back stack; back never exits the app from an inner screen
 
 ## AB: Mechanism and zone art
-**IN PROGRESS (agent-ab, chowdhury, 2026-12-21)** · branch `wp/ab-mechanism-art`
+**DONE (2026-12-21)** · merged · lever, gate, platform, button, seesaw, spring, spikes, saw, electric, fire, water, wind; conveyor, pulley and low-gravity zone skipped (World 3)
 Owns: `art/**`, `tool/art/**`, `assets/images/**`, ADD-only `lib/game/render/**` and `render_constants.dart`, rendering in `lib/game/components/{mechanisms,zones,hazards}/**`, matching tests
 - [ ] Lever, gate, platform, button, seesaw, spring art; water and wind zone visuals; hazard art if missing
 
