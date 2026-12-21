@@ -4,6 +4,7 @@ import 'package:flame/components.dart';
 import 'package:flame/events.dart';
 import 'package:flame_forge2d/flame_forge2d.dart';
 import 'package:flutter/services.dart';
+import 'package:hook_it/core/constants/render_layers.dart';
 import 'package:hook_it/game/components/hook/aim_preview.dart';
 import 'package:hook_it/game/components/hook/hook_projectile.dart';
 import 'package:hook_it/game/components/hook/hook_sweep.dart';
@@ -166,7 +167,12 @@ class SandboxGame extends Forge2DGame<LevelWorld> with HasCommonAtlas {
         if (angle != null) launcher.aimAngle = angle;
       },
     );
-    await world.addAll([RopeRenderer(rope), preview, hook, input]);
+    await world.addAll([
+      RopeRenderer(rope)..priority = kLayerRope,
+      preview..priority = kLayerRope,
+      hook..priority = kLayerRope,
+      input,
+    ]);
   }
 }
 
@@ -180,6 +186,14 @@ class _ReelButton extends PositionComponent with TapCallbacks {
 
   static final Paint _up = Paint()..color = const Color(0xFF3A6B5A);
   static final Paint _held = Paint()..color = const Color(0xFF6FBF9A);
+
+  static final TextPaint _label = TextPaint(
+    style: const TextStyle(
+      fontSize: 0.32,
+      fontWeight: FontWeight.bold,
+      color: Color(0xFFE8F5EF),
+    ),
+  );
 
   @override
   void onTapDown(TapDownEvent event) {
@@ -205,5 +219,6 @@ class _ReelButton extends PositionComponent with TapCallbacks {
       RRect.fromRectAndRadius(size.toRect(), const Radius.circular(0.2)),
       _down ? _held : _up,
     );
+    _label.render(canvas, 'REEL', size / 2, anchor: Anchor.center);
   }
 }
