@@ -103,7 +103,9 @@ All `type: static` (one lit frame each) in the common atlas, modelled in
 - Sizes in `size_m` for the base and targets were measured from the model
   (they guard against accidental model changes); the rest are design sizes.
 - New materials in the master scene: `MAT_gold`, `MAT_steel_blue`,
-  `MAT_pipe_green`, `MAT_hole`, `MAT_wicker`, `MAT_pad_glow`.
+  `MAT_pipe_green`, `MAT_hole`, `MAT_wicker`, `MAT_pad_glow`, and
+  `MAT_steel_plate` (light brushed steel, half metallic, for the metal solid
+  tile only; `MAT_steel_blue` stays on the launcher and mechanisms).
 
 To rebuild only the props after a model change:
 

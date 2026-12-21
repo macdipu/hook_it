@@ -236,14 +236,27 @@ def tile_rubber(col):
 
 
 def tile_metal(col):
-    _solid_tile(col, "tile_metal", "MAT_steel_blue", 0.025)
-    # Rivets in the four corners (they land in the 9-slice corners).
+    """Light brushed steel plate with bevelled edges and domed rivets.
+
+    Rivets sit on dark washers near the four corners and at the middle of
+    each edge (they repeat with the 9-slice edges, about once a metre), so
+    the plate reads as metal even against dark backgrounds.
+    """
+    _solid_tile(col, "tile_metal", "MAT_steel_plate", 0.03)
     y = -SOLID_TILE_DEPTH / 2
-    for sx in (-1, 1):
-        for sz in (-1, 1):
-            r = sphere(col, f"tile_metal_rivet_{'p' if sx > 0 else 'n'}{'p' if sz > 0 else 'n'}", 0.028,
-                       loc=(sx * 0.44, y, sz * 0.44), mat="MAT_metal", segments=24, rings=12)
-            r.scale = (1.0, 0.45, 1.0)
+    # No washer straddles a 0.1 m 9-slice border (kSolidTileInsets), so no
+    # rivet is cut where slices repeat. The sides and bottom sit inside their
+    # borders; the top border is mostly the visible top face, so the top row
+    # sits just below it and repeats with the middle (a rivet row a metre).
+    e, top = 0.46, 0.42
+    spots = [(sx * e, z) for sx in (-1, 1) for z in (top, -e)]
+    spots += [(0.0, top), (0.0, -e), (e, 0.0), (-e, 0.0)]
+    for i, (x, z) in enumerate(spots):
+        cylinder(col, f"tile_metal_washer_{i}", 0.03, 0.01, loc=(x, y - 0.002, z), rot=(math.pi / 2, 0, 0),
+                 mat="MAT_metal_dark", vertices=24)
+        r = sphere(col, f"tile_metal_rivet_{i}", 0.025, loc=(x, y - 0.007, z), mat="MAT_steel_plate",
+                   segments=24, rings=12)
+        r.scale = (1.0, 0.5, 1.0)
 
 
 def launcher_base(col):

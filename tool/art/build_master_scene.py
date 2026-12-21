@@ -184,6 +184,37 @@ def make_stone(name="MAT_stone"):
     return mat
 
 
+def make_steel_plate(name="MAT_steel_plate"):
+    """Light brushed steel plate for the metal solid tile: horizontal brush
+    streaks (noise stretched along X) in pale blue-grey, half metallic so it
+    reads lit against dark backgrounds instead of mirroring the dark world."""
+    mat = make_material(name, "#AEBBC9", roughness=0.38, metallic=0.5, coat=0.25)
+    nt, bsdf = _principled(mat)
+    brush_map = nt.nodes.new("ShaderNodeMapping")
+    brush_map.location = (-1000, 100)
+    brush_map.inputs["Scale"].default_value = (0.4, 30.0, 70.0)
+    nt.links.new(_object_coords(nt), brush_map.inputs["Vector"])
+    brush = nt.nodes.new("ShaderNodeTexNoise")
+    brush.location = (-850, 100)
+    brush.inputs["Scale"].default_value = 2.0
+    brush.inputs["Detail"].default_value = 6.0
+    nt.links.new(brush_map.outputs["Vector"], brush.inputs["Vector"])
+    ramp = _ramp(nt, brush.outputs["Fac"], [(0.3, "#93A2B3"), (0.5, "#AEBBC9"), (0.7, "#C8D2DC")], (-600, 100))
+    nt.links.new(ramp.outputs["Color"], bsdf.inputs["Base Color"])
+    rough = nt.nodes.new("ShaderNodeMapRange")
+    rough.location = (-600, -100)
+    rough.inputs["To Min"].default_value = 0.3
+    rough.inputs["To Max"].default_value = 0.46
+    nt.links.new(brush.outputs["Fac"], rough.inputs["Value"])
+    nt.links.new(rough.outputs["Result"], bsdf.inputs["Roughness"])
+    bump = nt.nodes.new("ShaderNodeBump")
+    bump.location = (-300, -250)
+    bump.inputs["Strength"].default_value = 0.06
+    nt.links.new(brush.outputs["Fac"], bump.inputs["Height"])
+    nt.links.new(bump.outputs["Normal"], bsdf.inputs["Normal"])
+    return mat
+
+
 def make_iron(name="MAT_iron"):
     """Dark metal with dents (Voronoi bump) and patchy roughness."""
     mat = make_material(name, "#3A3D42", roughness=0.38, metallic=1.0)
@@ -236,6 +267,7 @@ def build_materials() -> None:
     # Scene props (WP N): launcher, anchor, gear collectible, targets.
     make_material("MAT_gold", "#F2CF4E", roughness=0.18, metallic=1.0)
     make_material("MAT_steel_blue", "#8197B0", roughness=0.36, metallic=0.85, coat=0.3)
+    make_steel_plate("MAT_steel_plate")  # metal solid tile only (WP AC)
     make_material("MAT_pipe_green", "#3C8D5A", roughness=0.4, coat=0.4)
     make_material("MAT_hole", "#0E0F12", roughness=0.9)
     make_wicker("MAT_wicker")
