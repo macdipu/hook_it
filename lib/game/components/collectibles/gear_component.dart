@@ -1,11 +1,10 @@
 import 'dart:async';
-
 import 'dart:math' as math;
 
 import 'package:flame_forge2d/flame_forge2d.dart';
-
 import 'package:hook_it/core/constants/collision_categories.dart';
 import 'package:hook_it/core/constants/render_constants.dart';
+import 'package:hook_it/core/constants/render_layers.dart';
 import 'package:hook_it/core/constants/world_constants.dart';
 import 'package:hook_it/game/fx/fx_probe.dart';
 import 'package:hook_it/game/fx/gear_pop_effect.dart';
@@ -94,7 +93,7 @@ class GearComponent extends LevelBodyComponent with SceneArtRendering {
             spin: spin,
             placeholderColor: paint.color,
             reduceMotion: FxProbe.reduceMotion(this),
-          ),
+          )..priority = kLayerEffect,
         ]),
       );
     }

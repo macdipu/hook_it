@@ -3,6 +3,7 @@ import 'dart:math' as math;
 
 import 'package:flame_forge2d/flame_forge2d.dart';
 import 'package:hook_it/core/constants/render_constants.dart';
+import 'package:hook_it/core/constants/render_layers.dart';
 import 'package:hook_it/game/components/launcher/aim_math.dart';
 import 'package:hook_it/game/events/listens_to_visual_events.dart';
 import 'package:hook_it/game/events/visual_event.dart';
@@ -112,7 +113,10 @@ class LauncherComponent extends BodyComponent
         Vector2(math.cos(aimAngle), math.sin(aimAngle)) *
             kLauncherMuzzleDistance;
     unawaited(
-      p.addAll([SteamPuffEffect(muzzle: muzzle, barrelAngle: aimAngle)]),
+      p.addAll([
+        SteamPuffEffect(muzzle: muzzle, barrelAngle: aimAngle)
+          ..priority = kLayerEffect,
+      ]),
     );
   }
 

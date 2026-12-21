@@ -4,6 +4,7 @@ import 'package:flame/components.dart';
 import 'package:flame_forge2d/flame_forge2d.dart';
 import 'package:hook_it/core/constants/gameplay_constants.dart';
 import 'package:hook_it/core/constants/physics_constants.dart';
+import 'package:hook_it/core/constants/render_layers.dart';
 import 'package:hook_it/game/components/hook/aim_preview.dart';
 import 'package:hook_it/game/components/hook/rope_renderer.dart';
 import 'package:hook_it/game/input/input_router.dart';
@@ -236,7 +237,12 @@ class HookItGame extends Forge2DGame<LevelWorld> with HasCommonAtlas {
     );
     // Not awaited: a fresh world mounts on the next game update.
     unawaited(
-      target.addAll([RopeRenderer(rules.rope), aimPreview, rules.hook, input]),
+      target.addAll([
+        RopeRenderer(rules.rope)..priority = kLayerRope,
+        aimPreview..priority = kLayerRope,
+        rules.hook..priority = kLayerRope,
+        input,
+      ]),
     );
     _built = true;
   }

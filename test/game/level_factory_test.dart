@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 
+import 'package:flame/components.dart';
 import 'package:flame_forge2d/flame_forge2d.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hook_it/core/constants/collision_categories.dart';
@@ -39,6 +40,15 @@ void main() {
       // launcher + 6 payloads + 3 anchors + 1 target + 5 solids
       // + lever (pivot + arm) + gate + 2 zones + 1 gear.
       expect(level.world.bodies, hasLength(22));
+    });
+
+    test('payloads draw above targets, solids and the launcher', () {
+      int layer(Object c) => LevelFactory.renderLayerOf(c as Component);
+      final payload = layer(e.payloads['p1']!);
+      expect(payload, greaterThan(layer(e.targets['t1']!)));
+      expect(payload, greaterThan(layer(e.solids['shelf']!)));
+      expect(payload, greaterThan(layer(e.launcher)));
+      expect(layer(e.zones['water1']!), lessThan(layer(e.targets['t1']!)));
     });
 
     test('every body and shape carries an EntityRef', () {

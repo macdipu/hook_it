@@ -1,6 +1,8 @@
 import 'dart:async';
 
+import 'package:flame/components.dart';
 import 'package:flame_forge2d/flame_forge2d.dart';
+import 'package:hook_it/core/constants/render_layers.dart';
 import 'package:hook_it/game/components/anchors/anchor_component.dart';
 import 'package:hook_it/game/components/collectibles/gear_component.dart';
 import 'package:hook_it/game/components/hazards/hazard_component.dart';
@@ -133,9 +135,28 @@ class LevelFactory {
           ),
       ],
     );
-    if (addComponents) unawaited(world.addAll(entities.components));
+    if (addComponents) {
+      for (final c in entities.components) {
+        c.priority = renderLayerOf(c);
+      }
+      unawaited(world.addAll(entities.components));
+    }
     return entities;
   }
+
+  /// The draw layer of a level entity component (visual only).
+  static int renderLayerOf(Component c) => switch (c) {
+    ZoneComponent() => kLayerZone,
+    TargetComponent() => kLayerTarget,
+    SolidComponent() => kLayerSolid,
+    MechanismComponent() => kLayerMechanism,
+    HazardComponent() => kLayerHazard,
+    AnchorComponent() => kLayerAnchor,
+    GearComponent() => kLayerGear,
+    LauncherComponent() => kLayerLauncher,
+    PayloadComponent() => kLayerPayload,
+    _ => 0,
+  };
 
   static MechanismComponent _mechanism(MechanismDef def) => switch (def) {
     final LeverDef d => LeverComponent(d),
