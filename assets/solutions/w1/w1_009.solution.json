@@ -4,34 +4,38 @@
   "recordedWith": "1.0.0+1",
   "expect": {
     "result": "won",
-    "maxTick": 823,
+    "maxTick": 580,
     "moves": 2
   },
   "commands": [
     {
       "t": 10,
       "type": "fire",
-      "angle": 0.773
+      "angle": 0.812
     },
     {
-      "t": 40,
+      "t": 38,
       "type": "reelStart"
     },
     {
-      "t": 90,
+      "t": 100,
       "type": "reelStop"
     },
     {
-      "t": 150,
+      "t": 148,
       "type": "fire",
-      "angle": 1.376
+      "angle": 1.758
     },
     {
-      "t": 182,
+      "t": 180,
       "type": "reelStart"
     },
     {
-      "t": 535,
+      "t": 238,
+      "type": "reelStop"
+    },
+    {
+      "t": 260,
       "type": "release"
     }
   ]
