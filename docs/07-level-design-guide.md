@@ -107,8 +107,8 @@ Fuzz: 200 runs, seed 1, ±6 ticks / ±0.03 rad. Slots are the ones written in th
 | w1_006 | Pull the Lever | Introduce | Hook and reel a lever handle; the lever opens a gate elsewhere | 3 | 1 | 183/200 (91.5 %) |
 | w1_007 | Bounce House | Introduce | Rubber ball off a rubber wall onto a rubber trampoline, over a stone wall into a V cup; a swing or a bounce off wood cannot clear the wall | 1 | 1 | 188/200 (94 %) |
 | w1_008 | Spiky Floor | Twist | Spike floor; swing the box onto a high pad | 2 | 1 | 186/200 (93 %) |
-| w1_009 | Sorting Day | Combine | Tag-based deliveries (iron → left bin, crate → centre basket); launcher in the middle aims both ways | 2 | 1 | 188/200 (94 %) |
-| w1_010 | The Workbench | Boss | Lever opens a door under the workbench; anchor swing, rubber bank shot back under the bench over spikes | 3 | 1 | 191/200 (95.5 %) |
+| w1_009 | Sorting Day | Combine | Tag-based deliveries (iron → left bin, crate → right basket); launcher in the middle aims both ways; the crate is thrown off its swing into the basket | 2 | 1 | 200/200 (100 %) |
+| w1_010 | The Workbench | Boss | Lever opens a door under the workbench; anchor swing, rubber bank shot back under the bench over spikes | 3 | 1 | 193/200 (96.5 %) |
 
 Launchers: (1.4, 2) or (1.6, 2) top left, except w1_009 at (5, 2), aiming −15..195°.
 
@@ -129,17 +129,17 @@ Read the windows like this:
 | Rank | Level | Slot | Tightest ticks (command) | Tightest angle, rad (shot) | ±0.05 rad | ±0.08 rad | ±6 t | ±12 t | Verdict |
 |---|---|---|---|---|---|---|---|---|---|
 | 1 | w1_007 | Introduce | 16 (reel start) | 0.330 (ball) | 100 % | 100 % | 92 % | 47 % | Too tight in timing for an Introduce slot |
-| 2 | w1_010 | Boss | 17 (anchor fire, release) | 0.060 (lever) | 66 % | 40 % | 90 % | 74 % | Right for a boss; recorded pair sits on the edge |
+| 2 | w1_010 | Boss | 17 (anchor fire, release) | 0.060 (lever) | 66 % | 40 % | 97 % | 68 % | Right for a boss; re-recorded (WP AE) so the pair sits mid-window |
 | 3 | w1_008 | Twist | 22 (anchor fire) | 0.135 (box) | 100 % | 82 % | 92 % | 52 % | OK |
 | 4 | w1_006 | Introduce | 23 (box reel start) | 0.100 (lever) | 100 % | 54 % | 91 % | 55 % | Too tight for an Introduce slot |
-| 5 | w1_009 | Combine | 46 (iron reel) | 0.180 (crate) | 100 % | 100 % | 100 % | 93 % | Too easy for slot 9 |
+| 5 | w1_009 | Combine | 30 (crate reel start) | 0.140 (iron) | 100 % | 85 % | 100 % | 73 % | OK after WP AE (was 46 t / 0.180 rad / 93 % at ±12 t: too easy) |
 | 6 | w1_001 | Teach | 54 (fire) | 0.220 (ball) | 100 % | 100 % | 100 % | 100 % | OK for Teach |
 | 7 | w1_004 | Practice | 56 (box reel) | 0.135 (box) | 100 % | 84 % | 100 % | 98 % | OK |
 | 8 | w1_003 | Practice | 58 (release) | 0.135 (box) | 100 % | 79 % | 100 % | 98 % | OK |
 | 9 | w1_005 | Combine | 71 (box reel) | 0.130 (2nd box, over the held one) | 82 % | 56 % | 100 % | 100 % | Angle OK; timing too loose |
 | 10 | w1_002 | Teach | 109 (reel) | 0.135 (box) | 100 % | 85 % | 100 % | 100 % | OK for Teach |
 
-All levels win 100 % at ±0.03 rad alone and ±3 ticks alone, except w1_010 (90 % at ±3 ticks).
+All levels win 100 % at ±0.03 rad alone and ±3 ticks alone. w1_010 was the exception (90 % at ±3 ticks) until WP AE re-recorded it (2026-12-21).
 
 **Compared with the arc (§5):** levels 1–4 rise gently, as intended. The board's worry that "W1 1–5 fuzz 100 %" means too easy holds only for the Teach levels, where it is intended. w1_003 and w1_004 have real release and reel windows (58 and 56 ticks) and lose about 20 % at ±0.08 rad. Three levels break the arc:
 - **w1_007 (Introduce, redesigned)** has the tightest timing in W1: its reel start has a 16-tick window and it loses half its runs at ±12 ticks, though its angle is very forgiving (0.330 rad). Widen the reel window (e.g. a longer shelf lip or a softer swing) before it ships as an Introduce level.
@@ -149,9 +149,9 @@ All levels win 100 % at ±0.03 rad alone and ±3 ticks alone, except w1_010 (90 
 w1_005 is in the right place for angle: the second shot has to clear the held box, a 0.130 rad window that is lopsided at −0.100..+0.030. But its timing never matters: both boxes are reeled up over a basket under the launcher, so the release can move ±120 ticks.
 
 **Recommendations (not applied; level changes need their own WP):**
-- **w1_009:** move the centre basket t2 about 1.5–2 m off the launcher's vertical (e.g. x 5 → 7), so the crate is released on its sway. Aim for a release window of 40–60 ticks.
-- **w1_009:** the iron shot window is 0.220 rad. Narrow the right ledge, or move the iron ball about 1 m further from the launcher, to bring it to about 0.15 rad.
+- **w1_009 (applied, WP AE, 2026-12-21):** the crate basket t2 moved from under the launcher to the right (x 5.0 → 8.2, 1.9 → 1.6 m wide), and the crate and its shelf moved to the left of the launcher (x 6.5 → 3.6). The crate is reeled up, the reel is stopped, and it is released as it swings right, so it flies into the basket. Release window 41 ticks (was ±120); the crate reel stop has 36. 73 % at ±12 ticks (was 93 %), 85 % at ±0.08 rad (was 100 %); fuzz 200/200.
+- **w1_009 (applied, WP AE):** a metal hanger post (x 8.5, from the ceiling down to y 5.05) now hides the top of the iron ball, so the iron shot window is 0.140 rad (was 0.220). The ball and its ledge stay where they were: moving the ball 1.4 m lower only reached 0.20 rad and broke the iron swing and the gear.
 - **w1_006:** loosen it to suit an Introduce slot. Enlarge or lower the lever handle so the opening shot's window grows from 0.100 to about 0.15 rad. Widen the gate gap about 0.5 m, so a wider range of reel lengths (now 23 ticks for the box reel start) swings through.
 - **w1_005:** keep the angle challenge. Shift the basket about 1.5 m right of the launcher (x 1.7 → 3.2), so at least one box must be released mid-swing.
-- **w1_010:** the layout is right for a boss. But in the recorded solution, the anchor fire (tick 150) and the release (tick 350) each sit on the edge of their windows: one tick earlier for the fire, or one tick later for the release, loses. Moving the pair toward the middle of the window would make the replay less brittle; the two windows depend on each other, so check each candidate with the tool. Re-recording needs approval (AGENTS.md rule 8). Its lever shot, 0.060 rad (66 % at ±0.05 rad), is the tightest aim in W1; that is fine for slot 10.
+- **w1_010 (applied, WP AE, 2026-12-21):** layout unchanged. Only the gap between the anchor fire and the release decides the outcome: it wins for a gap of 184–219 ticks except 201, 211 and 212, and the gear needs 197 or more. The release moved from tick 350 to 344 (gap 194, the anchor fire stays at 150), so both now sit mid-window (anchor fire −6..+10, release −10..+6). ±3 ticks 100 % (was 90 %), fuzz 193/200 (was 191). The recorded solution now skips the gear: a gear-taking gap (202–210) has only a 9-tick window. The lever shot (0.060 rad) is unchanged and fine for slot 10.
 - **w1_001, w1_002, w1_003, w1_004, w1_008:** no change.

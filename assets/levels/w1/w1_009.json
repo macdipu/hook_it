@@ -10,14 +10,14 @@
 
   "payloads": [
     { "id": "p1", "kind": "ironBall", "position": [9.1, 6.0], "tags": ["iron"] },
-    { "id": "p2", "kind": "woodBox", "position": [6.5, 9.6], "tags": ["crate"] }
+    { "id": "p2", "kind": "woodBox", "position": [3.6, 9.6], "tags": ["crate"] }
   ],
 
   "anchors": [],
 
   "targets": [
     { "id": "t1", "kind": "basket", "position": [1.65, 16.4], "size": [2.5, 1.6], "accepts": ["tag:iron"] },
-    { "id": "t2", "kind": "basket", "position": [5.0, 16.4], "size": [1.9, 1.6], "accepts": ["tag:crate"] }
+    { "id": "t2", "kind": "basket", "position": [8.2, 16.4], "size": [1.6, 1.6], "accepts": ["tag:crate"] }
   ],
 
   "solids": [
@@ -25,11 +25,12 @@
     { "id": "wallL", "type": "box", "position": [0.15, 8.89], "size": [0.3, 17.78], "material": "wood" },
     { "id": "wallR", "type": "box", "position": [9.85, 8.89], "size": [0.3, 17.78], "material": "wood" },
     { "id": "ceiling", "type": "box", "position": [5, 0.5], "size": [10, 1.0], "material": "wood" },
-    { "id": "boxShelf", "type": "box", "position": [6.6, 10.2], "size": [1.2, 0.4], "material": "wood" },
+    { "id": "boxShelf", "type": "box", "position": [3.7, 10.2], "size": [1.2, 0.4], "material": "wood" },
     { "id": "ironLedge", "type": "box", "position": [9.15, 6.6], "size": [1.1, 0.4], "material": "metal" },
+    { "id": "hanger", "type": "box", "position": [8.5, 3.025], "size": [0.3, 4.05], "material": "metal" },
     { "id": "binWall", "type": "box", "position": [3.05, 16.1], "size": [0.3, 2.2], "material": "metal" },
-    { "id": "basketL", "type": "box", "position": [3.9, 16.1], "size": [0.3, 2.2], "material": "wood" },
-    { "id": "basketR", "type": "box", "position": [6.1, 16.1], "size": [0.3, 2.2], "material": "wood" }
+    { "id": "basketL", "type": "box", "position": [7.25, 16.1], "size": [0.3, 2.2], "material": "wood" },
+    { "id": "basketR", "type": "box", "position": [9.15, 16.1], "size": [0.3, 2.2], "material": "wood" }
   ],
 
   "mechanisms": [],
