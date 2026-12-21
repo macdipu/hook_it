@@ -1,0 +1,10 @@
+# Lever handle knob, kLeverHandleRadius 0.2 m (the hook target); drawn at the arm body origin (the tip).
+name: lever_handle
+world: common
+category: mechanism
+atlas: common
+type: static
+source: art/props/lever_handle.blend
+collection: lever_handle
+layers: [lit]
+size_m: [0.38, 0.38]

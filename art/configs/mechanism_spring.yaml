@@ -1,0 +1,11 @@
+# Spring pad (kSpringPadWidth x kSpringPadHeight 1 x 0.25 m): common_mechanism_spring_00 rest, _01, _02 compressed. SpringArt plays 02 -> 00 after a fire.
+name: spring
+world: common
+category: mechanism
+atlas: common
+type: clip
+source: art/props/spring.blend
+collection: spring
+layers: [lit]
+frame_range: [1, 3]
+fps: 12

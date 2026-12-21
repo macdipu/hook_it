@@ -1,0 +1,10 @@
+# Lever pivot bracket (docs/08 §3), face-on; drawn fixed at LeverDef.position (LeverArt).
+name: lever_base
+world: common
+category: mechanism
+atlas: common
+type: static
+source: art/props/lever_base.blend
+collection: lever_base
+layers: [lit]
+size_m: [0.44, 0.44]

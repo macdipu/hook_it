@@ -1,0 +1,10 @@
+# Saw blade, r 0.5 m nominal, face-on; HazardArt scales it to SawDef.radius and spins it (cosmetic).
+name: saw
+world: common
+category: hazard
+atlas: common
+type: static
+source: art/props/saw.blend
+collection: saw
+layers: [lit]
+size_m: [1.0, 1.0]

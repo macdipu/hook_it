@@ -1,0 +1,10 @@
+# Sliding gate panel (docs/08 §3), 0.3 x 2.2 x 0.3 m nominal with hazard-striped ends. GateArt 9-slices it over GateDef.size (ends fixed, panel tiled).
+name: gate
+world: common
+category: mechanism
+atlas: common
+type: static
+source: art/props/gate.blend
+collection: gate
+layers: [lit]
+size_m: [0.3, 2.2]

@@ -1,0 +1,11 @@
+# Pressure plate: common_mechanism_button_00 (up) and _01 (pressed). 1.0 m wide; ButtonArt draws it 9-sliced across ButtonDef.size, standing on the rect's bottom edge.
+name: button
+world: common
+category: mechanism
+atlas: common
+type: clip
+source: art/props/button.blend
+collection: button
+layers: [lit]
+frame_range: [1, 2]
+fps: 2

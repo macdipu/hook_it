@@ -1,0 +1,10 @@
+# Electric barrier emitter, drawn at both ends of the segment; the arc between them is drawn in code.
+name: electric_node
+world: common
+category: hazard
+atlas: common
+type: static
+source: art/props/electric_node.blend
+collection: electric_node
+layers: [lit]
+size_m: [0.26, 0.26]

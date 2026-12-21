@@ -1,0 +1,10 @@
+# Spike strip (docs/08 §4): 4 steel spikes on a rail per 1 m, so it tiles seamlessly; HazardArt repeats it along the spikes box.
+name: spikes
+world: common
+category: hazard
+atlas: common
+type: static
+source: art/props/spikes.blend
+collection: spikes
+layers: [lit]
+size_m: [1.0, 0.5]

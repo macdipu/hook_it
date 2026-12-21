@@ -1,0 +1,9 @@
+# Water zone surface strip: foam crest over translucent water, exactly 1 m wide and 1 m periodic, so it tiles seamlessly; ZoneArt scrolls it along the zone's top edge. Origin = mean surface line. No size_m: the translucent body is below the 50 % silhouette alpha.
+name: water_surface
+world: common
+category: zone
+atlas: common
+type: static
+source: art/props/water_surface.blend
+collection: water_surface
+layers: [lit]

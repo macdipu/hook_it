@@ -7,8 +7,8 @@ material library:
         --python tool/art/build_models.py -- [--only rubber_ball,wood_box]
 
 Writes one file per asset (``art/payloads/<name>.blend``,
-``art/props/<name>.blend`` for the launcher, anchor, gear, targets and solid
-tiles, ``art/fx/<name>.blend`` for the feedback effects,
+``art/props/<name>.blend`` for the launcher, anchor, gear, targets, solid
+tiles, mechanisms, hazards and the water strip, ``art/fx/<name>.blend`` for the feedback effects,
 ``art/hookie/hookie_spike.blend``). Each file holds a single collection named
 after the asset, with its objects, meshes, materials and animation. Models
 are simple stylised primitives in metres, centred on the physics centre
@@ -469,6 +469,284 @@ def fx_sparkle(col):
     _tilt_root(col, "sparkle_tilt")
 
 
+
+# --------------------------------------------------------------------------
+# Mechanisms, hazards and zone strips (WP AB; docs/08 Â§3-Â§4). Sizes come
+# from the component code and docs/04: lever arm thickness kLeverArmThickness
+# 0.14, handle r kLeverHandleRadius 0.2, spring pad kSpringPadWidth x
+# kSpringPadHeight 1 x 0.25. Bars, slabs and strips are modelled at a nominal
+# size and centred on the origin; the runtime 9-slices or tiles them over
+# the body's rectangle (lib/game/render/mechanism_art.dart, hazard_art.dart,
+# zone_art.dart). Their extra materials are made here, like the effects, so
+# master_scene.blend is not rebuilt.
+# --------------------------------------------------------------------------
+
+LEVER_ARM_LENGTH = 1.0
+LEVER_ARM_THICKNESS = 0.14
+LEVER_ARM_DEPTH = 0.1
+LEVER_HANDLE_RADIUS = 0.2
+LEVER_BASE_RADIUS = 0.22
+GATE_SIZE = (0.3, 2.2, 0.3)  # width, height, depth
+PLATFORM_SIZE = (2.0, 0.3, 0.6)
+SEESAW_SIZE = (3.0, 0.2, 0.5)
+SPRING_FRAMES = 3
+SPIKE_COUNT = 4  # per 1 m tile, so tiles repeat seamlessly
+WATER_WAVE_AMPLITUDE = 0.035
+
+
+def _mech_material(name: str, color: str, metallic: float = 0.0, roughness: float = 0.5,
+                   emission: float = 0.0, alpha: float = 1.0):
+    mat = bpy.data.materials.get(name)
+    if mat is not None:
+        return mat
+    mat = bpy.data.materials.new(name)
+    mat.use_nodes = True
+    bsdf = mat.node_tree.nodes["Principled BSDF"]
+    bsdf.inputs["Base Color"].default_value = hex_color(color)
+    bsdf.inputs["Metallic"].default_value = metallic
+    bsdf.inputs["Roughness"].default_value = roughness
+    if emission:
+        bsdf.inputs["Emission Color"].default_value = hex_color(color)
+        bsdf.inputs["Emission Strength"].default_value = emission
+    if alpha < 1.0:
+        bsdf.inputs["Alpha"].default_value = alpha
+        set_if(mat, "surface_render_method", "BLENDED")
+    mat.diffuse_color = hex_color(color)
+    return mat
+
+
+def _mech_materials():
+    _mech_material("MAT_mech_red", "#C8392B", roughness=0.35)
+    _mech_material("MAT_mech_yellow", "#F2B632", roughness=0.45)
+    _mech_material("MAT_mech_black", "#1E1F24", roughness=0.6)
+    _mech_material("MAT_mech_green", "#4CB867", roughness=0.4)
+    _mech_material("MAT_mech_spike", "#C9CED6", metallic=0.9, roughness=0.25)
+    _mech_material("MAT_mech_electric", "#7FD8FF", emission=1.2, roughness=0.3)
+    _mech_material("MAT_water_body", "#3C8CE6", roughness=0.1, emission=0.4, alpha=0.6)
+    _mech_material("MAT_water_foam", "#E8F6FF", roughness=0.3, emission=0.6, alpha=0.9)
+
+
+def _hazard_stripes(col, prefix, width, height, depth, z):
+    """A yellow cap with three black diagonal-looking bars across its face."""
+    box(col, f"{prefix}_cap", (width, depth, height), loc=(0, 0, z), mat="MAT_mech_yellow", bevel=0.01)
+    # Kept inside the cap's width so the silhouette stays the gate's width.
+    for i, x in enumerate((-width / 4, 0.0, width / 4)):
+        s = box(col, f"{prefix}_stripe_{i}", (width / 7, 0.01, height * 0.9), loc=(x, -depth / 2 - 0.004, z),
+                mat="MAT_mech_black")
+        s.rotation_euler = (0, math.radians(30), 0)
+
+
+def lever_base(col):
+    """Round steel bracket plate with a brass hub, face-on; fixed at the pivot."""
+    _mech_materials()
+    cylinder(col, "lever_base_plate", LEVER_BASE_RADIUS, 0.06, mat="MAT_steel_blue", vertices=8, bevel=0.012)
+    cylinder(col, "lever_base_hub", 0.09, 0.1, loc=(0, 0, 0.04), mat="MAT_brass", bevel=0.01)
+    for i in range(4):
+        a = math.pi / 4 + i * math.pi / 2
+        cylinder(col, f"lever_base_bolt_{i}", 0.025, 0.08, loc=(0.15 * math.cos(a), 0.15 * math.sin(a), 0.02),
+                 mat="MAT_metal", vertices=6)
+    _tilt_root(col, "lever_base_tilt")
+
+
+def lever_arm(col):
+    """Wooden arm with steel bands at both ends, 1 m along X (9-sliced)."""
+    _mech_materials()
+    L, t, d = LEVER_ARM_LENGTH, LEVER_ARM_THICKNESS, LEVER_ARM_DEPTH
+    box(col, "lever_arm_bar", (L, d, t), mat="MAT_wood", bevel=0.02)
+    for side, x in (("n", -L / 2 + 0.04), ("p", L / 2 - 0.04)):
+        box(col, f"lever_arm_band_{side}", (0.06, d + 0.012, t + 0.012), loc=(x, 0, 0), mat="MAT_metal_dark",
+            bevel=0.006)
+
+
+def lever_handle(col):
+    """Red knob at the tip of the arm: the hookable handle (r 0.2 m)."""
+    _mech_materials()
+    sphere(col, "lever_handle_knob", LEVER_HANDLE_RADIUS * 0.92, mat="MAT_mech_red")
+    torus(col, "lever_handle_collar", LEVER_HANDLE_RADIUS * 0.62, 0.03, loc=(0, 0, 0),
+          rot=(FACE_TILT, 0, 0), mat="MAT_brass")
+
+
+def gate(col):
+    """Sliding steel door panel with hazard-striped ends (9-sliced in Y)."""
+    _mech_materials()
+    w, h, d = GATE_SIZE
+    cap = 0.18
+    box(col, "gate_panel", (w * 0.9, d * 0.9, h - 2 * cap), mat="MAT_steel_blue", bevel=0.015)
+    box(col, "gate_groove", (w * 0.3, 0.02, h - 2 * cap - 0.1), loc=(0, -d * 0.45 - 0.005, 0), mat="MAT_metal_dark")
+    _hazard_stripes(col, "gate_top", w, cap, d, h / 2 - cap / 2)
+    _hazard_stripes(col, "gate_bottom", w, cap, d, -h / 2 + cap / 2)
+
+
+def platform(col):
+    """Steel girder platform with brass end caps (9-sliced, middle tiled)."""
+    _mech_materials()
+    w, h, d = PLATFORM_SIZE
+    box(col, "platform_deck", (w - 0.2, d, h), mat="MAT_steel_blue", bevel=0.02)
+    box(col, "platform_trim", (w - 0.2, 0.02, h * 0.25), loc=(0, -d / 2 - 0.006, h * 0.18), mat="MAT_brass")
+    for side, x in (("n", -w / 2 + 0.05), ("p", w / 2 - 0.05)):
+        box(col, f"platform_cap_{side}", (0.1, d, h), loc=(x, 0, 0), mat="MAT_metal_dark", bevel=0.02)
+        sphere(col, f"platform_bolt_{side}", 0.025, loc=(x, -d / 2 - 0.005, 0), mat="MAT_brass", segments=16,
+               rings=8)
+
+
+def button(col):
+    """Pressure plate: red plate in a dark housing; frame 1 up, frame 2 down."""
+    _mech_materials()
+    box(col, "button_housing", (1.0, 0.5, 0.1), loc=(0, 0, -0.07), mat="MAT_metal_dark", bevel=0.02)
+    plate = box(col, "button_plate", (0.8, 0.4, 0.08), mat="MAT_mech_red", bevel=0.015)
+    for frame, z in ((1, 0.03), (2, -0.03)):
+        plate.location = (0, 0, z)
+        plate.keyframe_insert("location", index=2, frame=frame)
+
+
+def seesaw_plank(col):
+    """Wooden plank with steel bands, 3 m long (9-sliced, middle tiled)."""
+    _mech_materials()
+    w, h, d = SEESAW_SIZE
+    box(col, "seesaw_plank_board", (w, d, h), mat="MAT_wood", bevel=0.02)
+    for side, x in (("n", -w / 2 + 0.06), ("p", w / 2 - 0.06)):
+        box(col, f"seesaw_plank_band_{side}", (0.06, d + 0.012, h + 0.012), loc=(x, 0, 0), mat="MAT_metal_dark",
+            bevel=0.006)
+
+
+def _prism(col, name, outline, depth, mat, plane="xz", bevel=0.0):
+    """Extrudes the 2D [outline] by [depth]: drawn in the screen plane (XZ,
+    extruded along Y) or, for face-on parts that are tilted later, in XY
+    (extruded along Z)."""
+    n = len(outline)
+    if plane == "xz":
+        verts = [(u, -depth / 2, v) for u, v in outline] + [(u, depth / 2, v) for u, v in outline]
+    else:
+        verts = [(u, v, depth / 2) for u, v in outline] + [(u, v, -depth / 2) for u, v in outline]
+    faces = [tuple(range(n)), tuple(range(2 * n - 1, n - 1, -1))]
+    faces += [(i, (i + 1) % n, n + (i + 1) % n, n + i) for i in range(n)]
+    mesh = bpy.data.meshes.new(name)
+    mesh.from_pydata(verts, [], faces)
+    mesh.update()
+    mesh.validate()
+    obj = bpy.data.objects.new(name, mesh)
+    col.objects.link(obj)
+    obj.data.materials.append(bpy.data.materials[mat])
+    # Consistent outward normals whatever the outline's winding.
+    import bmesh
+    bm = bmesh.new()
+    bm.from_mesh(mesh)
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    bm.to_mesh(mesh)
+    bm.free()
+    if bevel:
+        _bevel(obj, bevel)
+    return obj
+
+
+def seesaw_pivot(col):
+    """Steel fulcrum; its apex (the origin) is the hinge point."""
+    _mech_materials()
+    _prism(col, "seesaw_pivot_wedge", [(0.0, 0.0), (0.32, -0.42), (-0.32, -0.42)], 0.3, "MAT_steel_blue",
+           bevel=0.015)
+    box(col, "seesaw_pivot_foot", (0.76, 0.36, 0.06), loc=(0, 0, -0.42), mat="MAT_metal_dark", bevel=0.01)
+    cylinder(col, "seesaw_pivot_pin", 0.05, 0.36, rot=(math.pi / 2, 0, 0), mat="MAT_brass")
+
+
+def spring(col):
+    """Impulse pad: green top on a coil; frames 1-3 compress the coil."""
+    _mech_materials()
+    box(col, "spring_base", (1.0, 0.5, 0.06), loc=(0, 0, -0.095), mat="MAT_metal_dark", bevel=0.015)
+    top = box(col, "spring_top", (1.0, 0.5, 0.06), mat="MAT_mech_green", bevel=0.015)
+    coils = []
+    for i in range(3):
+        c = torus(col, f"spring_coil_{i}", 0.12, 0.026, mat="MAT_metal")
+        c.scale = (2.4, 1.0, 1.0)
+        coils.append(c)
+    # Rest: top at z +0.095 (pad 0.25 m tall); compressed: top 0.1 m lower.
+    for frame, top_z in ((1, 0.095), (2, 0.045), (3, -0.005)):
+        top.location = (0, 0, top_z)
+        top.keyframe_insert("location", index=2, frame=frame)
+        lo, hi = -0.065, top_z - 0.03
+        for i, c in enumerate(coils):
+            c.location = (0, 0, lo + (hi - lo) * (i + 0.5) / len(coils))
+            c.keyframe_insert("location", index=2, frame=frame)
+
+
+def spikes(col):
+    """1 m strip of steel spikes on a dark rail; tiles seamlessly along X."""
+    _mech_materials()
+    box(col, "spikes_rail", (1.0, 0.3, 0.12), loc=(0, 0, -0.19), mat="MAT_mech_black")
+    step = 1.0 / SPIKE_COUNT
+    for i in range(SPIKE_COUNT):
+        x = -0.5 + step * (i + 0.5)
+        bpy.ops.mesh.primitive_cone_add(vertices=4, radius1=step * 0.68, depth=0.38,
+                                        location=(x, 0, 0.06), rotation=(0, 0, math.pi / 4))
+        cone = bpy.context.active_object
+        cone.name = cone.data.name = f"spikes_spike_{i}"
+        _finish(cone, col, ["MAT_mech_spike"], smooth=False)
+
+
+def saw(col):
+    """Toothed steel saw blade, face-on (r 0.5 m nominal); spun at runtime."""
+    _mech_materials()
+    cylinder(col, "saw_disc", 0.43, 0.04, mat="MAT_mech_spike", bevel=0.006)
+    teeth = 16
+    for i in range(teeth):
+        a = 2 * math.pi * i / teeth
+        b = a + 2 * math.pi / teeth
+        # A hooked tooth: rises from the rim at a, peaks just before b.
+        pts = [(0.42 * math.cos(a), 0.42 * math.sin(a)),
+               (0.5 * math.cos(b - 0.08), 0.5 * math.sin(b - 0.08)),
+               (0.42 * math.cos(b), 0.42 * math.sin(b)),
+               (0.3 * math.cos((a + b) / 2), 0.3 * math.sin((a + b) / 2))]
+        _prism(col, f"saw_tooth_{i:02d}", pts, 0.035, "MAT_mech_spike", plane="xy")
+    cylinder(col, "saw_hub", 0.1, 0.07, mat="MAT_mech_yellow", bevel=0.01)
+    cylinder(col, "saw_axle", 0.04, 0.09, mat="MAT_metal_dark", vertices=6)
+    _tilt_root(col, "saw_tilt")
+
+
+def electric_node(col):
+    """Emitter post of an electric barrier: dark collar and a glowing orb."""
+    _mech_materials()
+    sphere(col, "electric_node_orb", 0.09, mat="MAT_mech_electric", segments=32, rings=16)
+    torus(col, "electric_node_collar", 0.1, 0.03, mat="MAT_metal_dark")
+    _tilt_root(col, "electric_node_tilt")
+
+
+def _ribbon(col, name, z_top, z_bottom, mat, segments=64):
+    """Face-on ribbon over x in [-0.5, 0.5] whose edges follow z_top(x) and
+    z_bottom(x); periodic functions with a 1 m period tile seamlessly."""
+    verts, faces = [], []
+    for i in range(segments + 1):
+        x = -0.5 + i / segments
+        verts += [(x, 0.0, z_bottom(x)), (x, 0.0, z_top(x))]
+        if i:
+            b = 2 * (i - 1)
+            faces.append((b, b + 2, b + 3, b + 1))
+    mesh = bpy.data.meshes.new(name)
+    mesh.from_pydata(verts, [], faces)
+    mesh.update()
+    obj = bpy.data.objects.new(name, mesh)
+    col.objects.link(obj)
+    obj.data.materials.append(bpy.data.materials[mat])
+    return obj
+
+
+def water_surface(col):
+    """1 m wave crest strip (foam over translucent water), 1 m periodic.
+
+    Face-on to the camera; the origin is the mean surface line. The runtime
+    tiles it along the top of a water zone and scrolls it with time.
+    """
+    _mech_materials()
+    a = WATER_WAVE_AMPLITUDE
+    k = 2 * math.pi
+
+    def wave(x):
+        return a * math.sin(k * x) + a * 0.35 * math.sin(2 * k * x + 1.0)
+
+    _ribbon(col, "water_surface_body", wave, lambda x: -0.16, "MAT_water_body")
+    foam = _ribbon(col, "water_surface_foam", lambda x: wave(x) + 0.012, lambda x: wave(x) - 0.022,
+                   "MAT_water_foam")
+    foam.location = (0, -0.01, 0)
+
+
 MODELS = {
     "rubber_ball": ("payloads", rubber_ball),
     "iron_ball": ("payloads", iron_ball),
@@ -491,6 +769,19 @@ MODELS = {
     "target_pipe": ("props", target_pipe),
     "fx_steam_puff": ("fx", fx_steam_puff),
     "fx_sparkle": ("fx", fx_sparkle),
+    "lever_base": ("props", lever_base),
+    "lever_arm": ("props", lever_arm),
+    "lever_handle": ("props", lever_handle),
+    "gate": ("props", gate),
+    "platform": ("props", platform),
+    "button": ("props", button),
+    "seesaw_plank": ("props", seesaw_plank),
+    "seesaw_pivot": ("props", seesaw_pivot),
+    "spring": ("props", spring),
+    "spikes": ("props", spikes),
+    "saw": ("props", saw),
+    "electric_node": ("props", electric_node),
+    "water_surface": ("props", water_surface),
 }
 
 
