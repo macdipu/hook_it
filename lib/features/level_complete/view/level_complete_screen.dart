@@ -18,10 +18,14 @@ export 'package:hook_it/features/level_complete/models/level_complete_data.dart'
 class LevelCompleteScreen extends StatelessWidget {
   /// Creates the screen; [data] is `null` when opened without a result
   /// (for example from a deep link).
-  const LevelCompleteScreen({required this.data, super.key});
+  const LevelCompleteScreen({required this.data, this.levelId, super.key});
 
   /// The result to show.
   final LevelCompleteData? data;
+
+  /// The completed level, from the route; picks the world whose level
+  /// select "Levels" opens when there is no [data].
+  final String? levelId;
 
   @override
   Widget build(BuildContext context) {
@@ -43,7 +47,7 @@ class LevelCompleteScreen extends StatelessWidget {
                       children: [
                         Text(l10n.completeUnavailable),
                         FilledButton(
-                          onPressed: () => context.go(Routes.worlds),
+                          onPressed: () => context.goToLevelSelect(levelId),
                           child: Text(l10n.levels),
                         ),
                       ],

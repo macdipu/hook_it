@@ -1,5 +1,6 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
+import 'package:hook_it/app_state/progress_cubit.dart';
 import 'package:hook_it/core/constants/flags.dart';
 import 'package:hook_it/features/debug/view/sandbox_screen.dart';
 import 'package:hook_it/features/gameplay/bloc/gameplay_bloc.dart';
@@ -36,6 +37,19 @@ abstract final class Routes {
   static String complete(String levelId) => '/play/$levelId/complete';
 }
 
+/// Level-select navigation shared by gameplay and level complete.
+extension LevelSelectNavigation on BuildContext {
+  /// Goes to the level select of the world holding [levelId], or to the
+  /// world map when the level is in no known world. The stack becomes
+  /// Home > World map > Level select (docs/06-controls-and-ux.md §4).
+  void goToLevelSelect(String? levelId) {
+    final worldId = levelId == null
+        ? null
+        : read<ProgressCubit>().state.worldOfLevel(levelId)?.id;
+    go(worldId == null ? Routes.worlds : Routes.world(worldId));
+  }
+}
+
 /// Creates the app router.
 GoRouter createRouter({
   String initialLocation = Routes.home,
@@ -44,55 +58,62 @@ GoRouter createRouter({
   return GoRouter(
     initialLocation: initialLocation,
     errorBuilder: (context, state) => const _NotFoundScreen(),
+    // Every screen is a sub-route of Home, so `go` to any location (a deep
+    // link, or "Levels" after a win) still builds Home beneath it and the
+    // system back never leaves the app early.
     routes: [
       GoRoute(
         path: Routes.home,
         builder: (context, state) => HomeScreen(debugTools: debugTools),
-      ),
-      GoRoute(
-        path: Routes.worlds,
-        builder: (context, state) => const WorldMapScreen(),
         routes: [
           GoRoute(
-            path: ':worldId',
-            builder: (context, state) =>
-                LevelSelectScreen(worldId: state.pathParameters['worldId']!),
+            path: 'worlds',
+            builder: (context, state) => const WorldMapScreen(),
+            routes: [
+              GoRoute(
+                path: ':worldId',
+                builder: (context, state) => LevelSelectScreen(
+                  worldId: state.pathParameters['worldId']!,
+                ),
+              ),
+            ],
           ),
-        ],
-      ),
-      GoRoute(
-        path: '/play/:levelId',
-        builder: (context, state) => BlocProvider(
-          create: (c) => GameplayBloc(
-            levels: c.read(),
-            controllerFactory: c.read(),
-            progress: c.read(),
-            wallet: c.read(),
-            analytics: c.read(),
-            ads: c.read(),
-          )..add(GameplayStarted(state.pathParameters['levelId']!)),
-          child: const GameplayScreen(),
-        ),
-        routes: [
           GoRoute(
-            path: 'complete',
-            builder: (context, state) => LevelCompleteScreen(
-              data: state.extra is LevelCompleteData
-                  ? state.extra! as LevelCompleteData
-                  : null,
+            path: 'play/:levelId',
+            builder: (context, state) => BlocProvider(
+              create: (c) => GameplayBloc(
+                levels: c.read(),
+                controllerFactory: c.read(),
+                progress: c.read(),
+                wallet: c.read(),
+                analytics: c.read(),
+                ads: c.read(),
+              )..add(GameplayStarted(state.pathParameters['levelId']!)),
+              child: const GameplayScreen(),
             ),
+            routes: [
+              GoRoute(
+                path: 'complete',
+                builder: (context, state) => LevelCompleteScreen(
+                  levelId: state.pathParameters['levelId'],
+                  data: state.extra is LevelCompleteData
+                      ? state.extra! as LevelCompleteData
+                      : null,
+                ),
+              ),
+            ],
           ),
+          GoRoute(
+            path: 'settings',
+            builder: (context, state) => const SettingsScreen(),
+          ),
+          if (debugTools)
+            GoRoute(
+              path: 'debug/sandbox',
+              builder: (context, state) => const SandboxScreen(),
+            ),
         ],
       ),
-      GoRoute(
-        path: Routes.settings,
-        builder: (context, state) => const SettingsScreen(),
-      ),
-      if (debugTools)
-        GoRoute(
-          path: Routes.sandbox,
-          builder: (context, state) => const SandboxScreen(),
-        ),
     ],
   );
 }

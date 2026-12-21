@@ -2,10 +2,24 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hook_it/app/router.dart';
 
-List<String> _paths(GoRouter router) => [
-  for (final route in router.configuration.routes.whereType<GoRoute>())
-    route.path,
-];
+/// Full paths of every registered route.
+List<String> _paths(GoRouter router) {
+  final paths = <String>[];
+  void walk(List<RouteBase> routes, String parent) {
+    for (final route in routes.whereType<GoRoute>()) {
+      final path = route.path.startsWith('/')
+          ? route.path
+          : parent == '/'
+          ? '/${route.path}'
+          : '$parent/${route.path}';
+      paths.add(path);
+      walk(route.routes, path);
+    }
+  }
+
+  walk(router.configuration.routes, '');
+  return paths;
+}
 
 void main() {
   group('createRouter', () {

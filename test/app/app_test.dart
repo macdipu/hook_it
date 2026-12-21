@@ -74,6 +74,6 @@ void main() {
     expect(find.byKey(const Key('gameplay_error')), findsOneWidget);
     await tester.tap(find.text('Back'));
     await tester.pumpAndSettle();
-    expect(find.byKey(const Key('home_title')), findsOneWidget);
+    expect(find.byKey(const Key('level_w1_001')), findsOneWidget);
   });
 }

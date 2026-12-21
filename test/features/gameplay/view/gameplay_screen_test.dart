@@ -129,6 +129,60 @@ void main() {
       verify(() => bloc.add(any(that: isA<ResetPressed>()))).called(1);
     });
 
+    testWidgets("a win then Levels opens the level's world level select", (
+      tester,
+    ) async {
+      whenListen(
+        bloc,
+        Stream.value(
+          playing.copyWith(
+            status: GameplayStatus.won,
+            result: testResult('w1_001'),
+          ),
+        ),
+        initialState: playing,
+      );
+      await pump(
+        tester,
+        playing,
+        routes: [
+          GoRoute(
+            path: '/play/:id/complete',
+            builder: (context, state) => TextButton(
+              onPressed: () => context.pop(LevelCompleteAction.levels),
+              child: const Text('levels'),
+            ),
+          ),
+          GoRoute(
+            path: '/worlds/:worldId',
+            builder: (context, state) =>
+                Text('select ${state.pathParameters['worldId']}'),
+          ),
+        ],
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('levels'));
+      await tester.pumpAndSettle();
+      expect(find.text('select w1'), findsOneWidget);
+    });
+
+    testWidgets('system back opens the level select', (tester) async {
+      await pump(
+        tester,
+        playing,
+        routes: [
+          GoRoute(
+            path: '/worlds/:worldId',
+            builder: (context, state) =>
+                Text('select ${state.pathParameters['worldId']}'),
+          ),
+        ],
+      );
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+      expect(find.text('select w1'), findsOneWidget);
+    });
+
     group('hint prompt', () {
       testWidgets('offers an ad when coins are short; Watch ad asks for it', (
         tester,

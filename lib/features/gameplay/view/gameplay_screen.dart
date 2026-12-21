@@ -56,26 +56,35 @@ class GameplayScreen extends StatelessWidget {
           listener: (context, _) => _presentationChanged(context),
         ),
       ],
-      child: Scaffold(
-        body: BlocBuilder<GameplayBloc, GameplayState>(
-          buildWhen: (a, b) => a.status != b.status,
-          builder: (context, state) => switch (state.status) {
-            GameplayStatus.loading => const _Loading(),
-            GameplayStatus.error => const _ErrorView(),
-            GameplayStatus.playing ||
-            GameplayStatus.paused ||
-            GameplayStatus.won ||
-            GameplayStatus.failed => Stack(
-              fit: StackFit.expand,
-              children: [
-                const _GameView(),
-                const GameplayHud(),
-                if (state.status == GameplayStatus.failed)
-                  const _FailedBanner(),
-                if (state.status == GameplayStatus.paused) const _PauseMenu(),
-              ],
-            ),
-          },
+      // System back leaves to the level's level select (docs/06 §4), even
+      // when the gameplay was deep-linked or reached through "Next".
+      child: PopScope(
+        canPop: false,
+        onPopInvokedWithResult: (didPop, _) {
+          if (didPop) return;
+          context.goToLevelSelect(context.read<GameplayBloc>().state.levelId);
+        },
+        child: Scaffold(
+          body: BlocBuilder<GameplayBloc, GameplayState>(
+            buildWhen: (a, b) => a.status != b.status,
+            builder: (context, state) => switch (state.status) {
+              GameplayStatus.loading => const _Loading(),
+              GameplayStatus.error => const _ErrorView(),
+              GameplayStatus.playing ||
+              GameplayStatus.paused ||
+              GameplayStatus.won ||
+              GameplayStatus.failed => Stack(
+                fit: StackFit.expand,
+                children: [
+                  const _GameView(),
+                  const GameplayHud(),
+                  if (state.status == GameplayStatus.failed)
+                    const _FailedBanner(),
+                  if (state.status == GameplayStatus.paused) const _PauseMenu(),
+                ],
+              ),
+            },
+          ),
         ),
       ),
     );
@@ -128,7 +137,6 @@ class GameplayScreen extends StatelessWidget {
     if (result == null) return;
     final bloc = context.read<GameplayBloc>();
     final progress = context.read<ProgressCubit>().state;
-    final worldId = progress.worldOfLevel(state.levelId)?.id;
     final nextLevelId = progress.nextLevelId(state.levelId);
     final action = await context.push<LevelCompleteAction>(
       Routes.complete(state.levelId),
@@ -148,7 +156,7 @@ class GameplayScreen extends StatelessWidget {
       case LevelCompleteAction.retry:
         bloc.add(const ResetPressed());
       case LevelCompleteAction.next || LevelCompleteAction.levels || null:
-        context.go(worldId == null ? Routes.worlds : Routes.world(worldId));
+        context.goToLevelSelect(state.levelId);
     }
   }
 }
@@ -279,11 +287,6 @@ class _PauseMenu extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final bloc = context.read<GameplayBloc>();
-    final worldId = context
-        .read<ProgressCubit>()
-        .state
-        .worldOfLevel(bloc.state.levelId)
-        ?.id;
     return ColoredBox(
       color: HookItColors.hudScrim,
       child: SafeArea(
@@ -315,9 +318,8 @@ class _PauseMenu extends StatelessWidget {
                     ),
                     OutlinedButton(
                       key: const Key('pause_levels'),
-                      onPressed: () => context.go(
-                        worldId == null ? Routes.worlds : Routes.world(worldId),
-                      ),
+                      onPressed: () =>
+                          context.goToLevelSelect(bloc.state.levelId),
                       child: Text(l10n.levels),
                     ),
                     OutlinedButton(
@@ -358,9 +360,9 @@ class _ErrorView extends StatelessWidget {
               ),
               Text(l10n.gameplayErrorBody, textAlign: TextAlign.center),
               FilledButton(
-                onPressed: () => context.canPop()
-                    ? context.pop()
-                    : context.go(Routes.worlds),
+                onPressed: () => context.goToLevelSelect(
+                  context.read<GameplayBloc>().state.levelId,
+                ),
                 child: Text(l10n.back),
               ),
             ],
