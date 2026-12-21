@@ -343,6 +343,40 @@ void main() {
     );
 
     blocTest<GameplayBloc, GameplayState>(
+      'an auto-played win shows the result but saves nothing',
+      build: build,
+      act: (bloc) async {
+        await start(bloc);
+        bloc.add(const AutoplayPressed());
+        await Future<void>.delayed(Duration.zero);
+        await send(const LevelReset());
+        await send(const LevelWon(moves: 2, gears: 2, tick: 300));
+      },
+      verify: (bloc) {
+        expect(bloc.state.status, GameplayStatus.won);
+        expect(bloc.state.reward, CoinReward.none);
+        verifyNever(() => progress.recordResult(any()));
+        verifyNever(() => wallet.earnReward(any()));
+      },
+    );
+
+    blocTest<GameplayBloc, GameplayState>(
+      'after a manual reset an auto-played level saves wins again',
+      build: build,
+      act: (bloc) async {
+        await start(bloc);
+        bloc.add(const AutoplayPressed());
+        await Future<void>.delayed(Duration.zero);
+        await send(const LevelReset());
+        bloc.add(const ResetPressed());
+        await Future<void>.delayed(Duration.zero);
+        await send(const LevelReset());
+        await send(const LevelWon(moves: 2, gears: 2, tick: 300));
+      },
+      verify: (_) => verify(() => progress.recordResult(any())).called(1),
+    );
+
+    blocTest<GameplayBloc, GameplayState>(
       'ResetPressed before loading does nothing',
       build: build,
       act: (bloc) => bloc.add(const ResetPressed()),

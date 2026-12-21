@@ -72,6 +72,13 @@ class GameplayBloc extends Bloc<GameplayEvent, GameplayState> {
   DateTime? _startedAt;
   bool _resetRequested = false;
 
+  /// An Auto-play restart is on its way: its `LevelReset` starts an
+  /// auto-played attempt.
+  bool _autoplayRequested = false;
+
+  /// The current attempt is auto-played (debug): a win records nothing.
+  bool _autoplaying = false;
+
   /// The controller of the running level; `null` until it has loaded.
   HookItGameController? get controller => _controller;
 
@@ -138,6 +145,8 @@ class GameplayBloc extends Bloc<GameplayEvent, GameplayState> {
       case LevelReset():
         final manual = _resetRequested;
         _resetRequested = false;
+        _autoplaying = _autoplayRequested;
+        _autoplayRequested = false;
         unawaited(
           _analytics.log(AnalyticsEvents.levelReset, {
             'level_id': state.levelId,
@@ -181,6 +190,21 @@ class GameplayBloc extends Bloc<GameplayEvent, GameplayState> {
       allGears: won.gears >= state.gearsTotal,
       completedAt: _now(),
     );
+    if (_autoplaying) {
+      // Debug Auto-play: show the result, but save no stars, coins or
+      // unlocks and log nothing.
+      emit(
+        state.copyWith(
+          status: GameplayStatus.won,
+          moves: won.moves,
+          gears: won.gears,
+          result: result,
+          previousStars: previous?.stars ?? 0,
+          reward: CoinReward.none,
+        ),
+      );
+      return;
+    }
     final reward = calculateCoinReward(stars: stars, previous: previous);
     await _progress.recordResult(result);
     await _wallet.earnReward(reward);
@@ -235,6 +259,7 @@ class GameplayBloc extends Bloc<GameplayEvent, GameplayState> {
     final controller = _controller;
     if (controller == null) return;
     _resetRequested = true;
+    _autoplayRequested = true;
     if (state.status == GameplayStatus.paused) {
       controller.resume();
       emit(state.copyWith(status: GameplayStatus.playing));
