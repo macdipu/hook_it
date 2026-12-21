@@ -594,6 +594,8 @@ Rules:
 | `/debug/sandbox` | SandboxScreen | Physics sandbox; `DEBUG_TOOLS` only |
 | `/debug/editor` | LevelEditorScreen | `DEBUG_TOOLS` only — **not built yet** |
 
+All routes are sub-routes of `/` (URLs unchanged), so `go` to any location, including a deep link, builds Home beneath it and the system back never closes the app early. Gameplay intercepts the system back (`PopScope`) and goes to its world's level select; "Levels" on Level complete and in the pause menu do the same (`context.goToLevelSelect`), leaving the stack Home > World map > Level select.
+
 ### 4.3 Persistence models
 
 ```dart

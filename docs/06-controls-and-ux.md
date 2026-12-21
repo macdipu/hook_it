@@ -93,6 +93,11 @@ Splash → Home ─┬─► World Map ─► Level Select ─► Gameplay ─�
                └─► Settings
 ```
 
+### Back behaviour
+- Every screen has Home beneath it, even after a deep link; the system back on Home closes the app, and nowhere else.
+- Back from gameplay (system back, pause > Levels, or Levels on Level complete) opens the level select of that level's world. Back from there goes to the world map, then Home.
+- Next opens the next level in place of the current one; Retry restarts it.
+
 ### Level Complete sheet
 - Stars animate in one at a time. A missed star shows why ("Collect all gears" or "Finish in 3 moves").
 - Coin breakdown: completion + new stars + perfect bonus.
