@@ -251,6 +251,19 @@ Owns: `lib/app/router.dart`, `lib/app/routes.dart`, navigation calls in `lib/fea
 Owns: `art/**`, `tool/art/**`, `assets/images/**`, ADD-only `lib/game/render/**` and `render_constants.dart`, rendering in `lib/game/components/{mechanisms,zones,hazards}/**`, matching tests
 - [ ] Lever, gate, platform, button, seesaw, spring art; water and wind zone visuals; hazard art if missing
 
+## AC: Lighter metal solid tile
+**DONE (2026-12-21)** · merged · metal tile L* 28.5 → 52 (stone 49); new `MAT_steel_plate`
+
+## AD: Tune w1_005, w1_006, w1_007 (re-records approved by the user, 2026-12-21)
+**IN PROGRESS (agent, 2026-12-21)** · branch `wp/ad-tune-w1-a`
+Owns: `assets/levels/w1/w1_00{5,6,7}.json`, `assets/solutions/w1/w1_00{5,6,7}.solution.json`, `levels/briefs/w1_00{5,6,7}.md`, docs/07 W1 rows for these levels
+- [ ] Windows fit the slot (docs/07 §5 tolerance table); fuzz ≥ 90 %; replay + validate green
+
+## AE: Tune w1_009, w1_010 (re-records approved by the user, 2026-12-21)
+**IN PROGRESS (agent, 2026-12-21)** · branch `wp/ae-tune-w1-b`
+Owns: `assets/levels/w1/w1_0{09,10}.json`, `assets/solutions/w1/w1_0{09,10}.solution.json`, `levels/briefs/w1_0{09,10}.md`, docs/07 W1 rows for these levels
+- [ ] w1_009 harder (release window 40–60 t, iron shot ~0.15 rad); w1_010 recorded pair moved off the window edges
+
 ---
 
 ## Requests (cross-lane changes for the integrator)
