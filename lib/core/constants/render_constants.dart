@@ -202,3 +202,197 @@ const String kGearSparkleFrameBase = 'common_fx_sparkle';
 /// How many times each sparkle sprite changes frame (twinkles) over
 /// [kGearPopSeconds].
 const int kGearSparkleTwinkleSteps = 4;
+
+// ---------------------------------------------------------------------------
+// Mechanism, hazard and zone art (WP AB; tool/art/README.md, docs/08 §3-§4).
+// ---------------------------------------------------------------------------
+
+/// Atlas name of the lever's pivot bracket, drawn fixed at the pivot.
+const String kLeverBaseFrame = 'common_mechanism_lever_base';
+
+/// Atlas name of the lever arm, 9-sliced from the pivot to the handle tip.
+const String kLeverArmFrame = 'common_mechanism_lever_arm';
+
+/// Atlas name of the lever handle knob, drawn at the handle tip.
+const String kLeverHandleFrame = 'common_mechanism_lever_handle';
+
+/// 9-slice border of the lever arm sprite: the steel end bands.
+const SliceInsetsMetres kLeverArmInsets = (
+  left: 0.08,
+  top: 0,
+  right: 0.08,
+  bottom: 0,
+);
+
+/// How far the drawn arm reaches past the pivot, in metres, so its end
+/// band sits under the bracket's hub.
+const double kLeverArmOverhang = 0.08;
+
+/// Atlas name of the sliding gate panel.
+const String kGateFrame = 'common_mechanism_gate';
+
+/// 9-slice border of the gate sprite (vertical): the striped end caps.
+const SliceInsetsMetres kGateInsets = (
+  left: 0,
+  top: 0.24,
+  right: 0,
+  bottom: 0.2,
+);
+
+/// Atlas name of the moving platform slab.
+const String kPlatformFrame = 'common_mechanism_platform';
+
+/// 9-slice border of the platform sprite: the end caps and the top face.
+const SliceInsetsMetres kPlatformInsets = (
+  left: 0.12,
+  top: 0.16,
+  right: 0.12,
+  bottom: 0.06,
+);
+
+/// Frame-name base of the pressure plate (`_00` up, `_01` pressed).
+const String kButtonFrameBase = 'common_mechanism_button';
+
+/// 9-slice border of the pressure plate frames: the housing's ends.
+const SliceInsetsMetres kButtonInsets = (
+  left: 0.14,
+  top: 0,
+  right: 0.14,
+  bottom: 0,
+);
+
+/// Atlas name of the seesaw plank.
+const String kSeesawPlankFrame = 'common_mechanism_seesaw_plank';
+
+/// Atlas name of the seesaw fulcrum, its apex at the pivot.
+const String kSeesawPivotFrame = 'common_mechanism_seesaw_pivot';
+
+/// 9-slice border of the seesaw plank: the steel end bands and top face.
+const SliceInsetsMetres kSeesawPlankInsets = (
+  left: 0.12,
+  top: 0.1,
+  right: 0.12,
+  bottom: 0.03,
+);
+
+/// Frame-name base of the spring pad clip (`_00` rest … last compressed).
+const String kSpringFrameBase = 'common_mechanism_spring';
+
+/// How long the spring pad's bounce plays after it fires, in seconds
+/// (compressed, then back to rest).
+const double kSpringBounceSeconds = 0.25;
+
+/// Atlas name of the spike strip tile (1 m, seamless along its length).
+const String kSpikesFrame = 'common_hazard_spikes';
+
+/// Atlas name of the saw blade.
+const String kSawFrame = 'common_hazard_saw';
+
+/// Radius of the saw blade as rendered, in metres; the sprite is scaled by
+/// `SawDef.radius / kSawArtRadius`.
+const double kSawArtRadius = 0.5;
+
+/// Cosmetic spin of a saw blade, in radians per second (clockwise).
+const double kSawSpinRadPerSecond = 9;
+
+/// Atlas name of an electric barrier's emitter, drawn at both ends.
+const String kElectricNodeFrame = 'common_hazard_electric_node';
+
+/// Colour of a live electric arc's core.
+const Color kElectricArcColor = Color(0xFFE6F8FF);
+
+/// Colour of a live electric arc's glow.
+const Color kElectricGlowColor = Color(0x667FD8FF);
+
+/// Colour of an electric barrier while it is off.
+const Color kElectricOffColor = Color(0x337FD8FF);
+
+/// Core stroke width of an electric arc, in metres.
+const double kElectricArcWidth = 0.035;
+
+/// Glow stroke width of an electric arc, in metres.
+const double kElectricGlowWidth = 0.14;
+
+/// Distance between the kinks of an electric arc, in metres.
+const double kElectricArcStep = 0.25;
+
+/// Largest sideways jitter of an electric arc, in metres.
+const double kElectricArcAmplitude = 0.08;
+
+/// How many times a second the electric arc changes shape.
+const double kElectricFlickerHz = 15;
+
+/// Bottom (hottest) colour of a fire hazard's glow.
+const Color kFireBaseColor = Color(0xCCFF6A1A);
+
+/// Top colour of a fire hazard's glow (fades out).
+const Color kFireTipColor = Color(0x00FFD04A);
+
+/// Colour of a fire hazard's flame tongues.
+const Color kFireTongueColor = Color(0xAAFFB43A);
+
+/// How many flame tongues a fire hazard draws per metre of width.
+const double kFireTonguesPerMetre = 3;
+
+/// Atlas name of the water surface strip (1 m wide, 1 m periodic).
+const String kWaterSurfaceFrame = 'common_zone_water_surface';
+
+/// Width of one water surface tile, in metres (the strip's period).
+const double kWaterSurfaceTileMetres = 1;
+
+/// How fast the water surface scrolls, in metres per second.
+const double kWaterSurfaceScrollSpeed = 0.35;
+
+/// Water colour at the surface.
+const Color kWaterTopColor = Color(0x664FA8F0);
+
+/// Water colour at the bottom of the zone.
+const Color kWaterDeepColor = Color(0x99205A9E);
+
+/// Colour of the drifting caustic light lines in water.
+const Color kWaterCausticColor = Color(0x30E8F6FF);
+
+/// Colour of the code-drawn surface line when the atlas has no strip.
+const Color kWaterFoamColor = Color(0xCCE8F6FF);
+
+/// Stroke width of the caustic lines, in metres.
+const double kWaterCausticWidth = 0.035;
+
+/// Wavelength of the caustic lines and the fallback surface, in metres.
+const double kWaterWaveLength = 1.3;
+
+/// Height of the caustic lines' and fallback surface's waves, in metres.
+const double kWaterWaveAmplitude = 0.04;
+
+/// How fast the caustic lines sway, in radians per second.
+const double kWaterCausticRadPerSecond = 1.2;
+
+/// Number of caustic lines in a water zone.
+const int kWaterCausticLines = 3;
+
+/// Faint fill of a wind zone, under its streaks.
+const Color kWindFillColor = Color(0x0AE6F0FF);
+
+/// Colour of a wind streak at its brightest.
+const Color kWindStreakColor = Color(0x66F2F7FF);
+
+/// Wind streaks per square metre of zone.
+const double kWindStreaksPerSquareMetre = 0.8;
+
+/// The most streaks one wind zone draws.
+const int kWindStreakMax = 64;
+
+/// Length of a wind streak, in metres.
+const double kWindStreakLength = 0.6;
+
+/// Stroke width of a wind streak, in metres.
+const double kWindStreakWidth = 0.03;
+
+/// Streak drift speed per unit of wind strength, in metres per second.
+const double kWindStreakSpeedPerStrength = 0.4;
+
+/// Slowest streak drift, in metres per second.
+const double kWindStreakMinSpeed = 0.6;
+
+/// Fastest streak drift, in metres per second.
+const double kWindStreakMaxSpeed = 4;

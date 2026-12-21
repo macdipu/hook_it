@@ -1,0 +1,10 @@
+# Moving platform slab, 2.0 x 0.3 x 0.6 m nominal; 9-sliced over PlatformDef.size (end caps fixed, deck tiled).
+name: platform
+world: common
+category: mechanism
+atlas: common
+type: static
+source: art/props/platform.blend
+collection: platform
+layers: [lit]
+size_m: [2.0, 0.45]

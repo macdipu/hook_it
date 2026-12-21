@@ -1,9 +1,17 @@
+import 'dart:math' as math;
+
 import 'package:flame_forge2d/flame_forge2d.dart';
 import 'package:hook_it/core/constants/collision_categories.dart';
 import 'package:hook_it/core/constants/physics_constants.dart';
+import 'package:hook_it/core/constants/render_constants.dart';
 import 'package:hook_it/game/components/mechanisms/movement_path.dart';
+import 'package:hook_it/game/fx/fx_probe.dart';
 import 'package:hook_it/game/level_geometry.dart';
 import 'package:hook_it/game/prebuilt_body.dart';
+import 'package:hook_it/game/render/hazard_art.dart';
+import 'package:hook_it/game/render/hook_it_atlas.dart';
+import 'package:hook_it/game/render/scene_art_rendering.dart';
+import 'package:hook_it/game/render/sprite_art.dart';
 import 'package:hook_it/levels/model/entity_defs.dart';
 import 'package:hook_it/simulation/entity_ref.dart';
 import 'package:material_ui/material_ui.dart';
@@ -21,7 +29,14 @@ import 'package:material_ui/material_ui.dart';
 ///
 /// Cutters collide with nothing: their mask is [kCategoryQueryOnly], so
 /// only the rope-cut ray finds them.
-class HazardComponent extends LevelBodyComponent {
+///
+/// Drawing (visual only, never touches the body): spikes tile the
+/// [SpikesArt] strip, a saw spins the [kSawFrame] blade, an electric
+/// barrier draws a flickering [ElectricArt] arc while live and fire is
+/// drawn in code ([FireArt]). Without the atlas, spikes and saws keep the
+/// flat placeholder. With reduced motion the saw, arc and flames hold
+/// still.
+class HazardComponent extends LevelBodyComponent with SceneArtRendering {
   /// Creates the hazard of [def].
   HazardComponent(this.def)
     : path = switch (def) {
@@ -92,6 +107,80 @@ class HazardComponent extends LevelBodyComponent {
   );
 
   ShapeDef _cutter() => ShapeDef(filter: _cutterFilter(), userData: ref);
+
+  // ---- Rendering (visual only) ----
+
+  /// The spike strip, for `spikes` with the atlas loaded.
+  SpikesArt? spikesArt;
+
+  /// The saw blade, for `saw` with the atlas loaded.
+  SpriteArt? sawArt;
+
+  /// The barrier art, for `electric` (its emitters may be dots).
+  ElectricArt? electricArt;
+
+  /// The flames, for `fire`.
+  FireArt? fireArt;
+
+  /// Cosmetic time in seconds, frozen at 0 with reduced motion.
+  double get seconds => _seconds;
+  double _seconds = 0;
+
+  /// The saw's cosmetic spin in radians (0 to 2π).
+  double get spin => _spin;
+  double _spin = 0;
+
+  @override
+  void resolveArt(HookItAtlas? atlas) {
+    switch (def) {
+      case SpikesDef():
+        spikesArt ??= SpikesArt.resolve(atlas);
+      case SawDef():
+        sawArt ??= SpriteArt.resolve(atlas, kSawFrame);
+      case ElectricDef():
+        electricArt ??= ElectricArt(
+          SpriteArt.resolve(atlas, kElectricNodeFrame),
+        );
+      case FireDef(:final size):
+        fireArt ??= FireArt(
+          Rect.fromCenter(center: Offset.zero, width: size.x, height: size.y),
+        );
+    }
+  }
+
+  @override
+  void update(double dt) {
+    super.update(dt);
+    if (FxProbe.reduceMotion(this)) {
+      _seconds = 0;
+      return;
+    }
+    _seconds += dt;
+    _spin = (_spin + dt * kSawSpinRadPerSecond) % (2 * math.pi);
+  }
+
+  @override
+  void render(Canvas canvas) {
+    switch (def) {
+      case SpikesDef(:final size) when spikesArt != null:
+        spikesArt!.render(canvas, size.x, size.y);
+      case SawDef(:final radius) when sawArt != null:
+        renderSaw(canvas, sawArt!, radius, _spin);
+      case ElectricDef(:final from, :final to) when electricArt != null:
+        // The body sits at the origin, so world points are body points.
+        electricArt!.render(
+          canvas,
+          Offset(from.x, from.y),
+          Offset(to.x, to.y),
+          live: _live,
+          seconds: _seconds,
+        );
+      case FireDef() when fireArt != null:
+        fireArt!.render(canvas, _seconds);
+      default:
+        super.render(canvas);
+    }
+  }
 
   @override
   Body buildBody() {

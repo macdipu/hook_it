@@ -1,0 +1,10 @@
+# Lever arm, wood with steel end bands, 1 m nominal (kLeverArmThickness 0.14 m thick, 0.1 m deep). LeverArt 9-slices it from the pivot to the handle tip and turns it with the arm body.
+name: lever_arm
+world: common
+category: mechanism
+atlas: common
+type: static
+source: art/props/lever_arm.blend
+collection: lever_arm
+layers: [lit]
+size_m: [1.0, 0.18]

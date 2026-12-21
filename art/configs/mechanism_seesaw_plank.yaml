@@ -1,0 +1,10 @@
+# Seesaw plank, 3.0 x 0.2 x 0.5 m nominal; 9-sliced over SeesawDef.size (ends fixed, boards tiled), turned with the plank body.
+name: seesaw_plank
+world: common
+category: mechanism
+atlas: common
+type: static
+source: art/props/seesaw_plank.blend
+collection: seesaw_plank
+layers: [lit]
+size_m: [3.0, 0.32]

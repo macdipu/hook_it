@@ -5,6 +5,9 @@ import 'package:hook_it/core/constants/collision_categories.dart';
 import 'package:hook_it/core/constants/world_constants.dart';
 import 'package:hook_it/game/components/mechanisms/mechanism_component.dart';
 import 'package:hook_it/game/level_geometry.dart';
+import 'package:hook_it/game/render/hook_it_atlas.dart';
+import 'package:hook_it/game/render/mechanism_art.dart';
+import 'package:hook_it/game/render/scene_art_rendering.dart';
 import 'package:hook_it/levels/model/entity_defs.dart';
 import 'package:hook_it/simulation/entity_ref.dart';
 import 'package:material_ui/material_ui.dart';
@@ -20,7 +23,10 @@ import 'package:material_ui/material_ui.dart';
 /// mechanism part.
 ///
 /// Angles are radians, 0 = +x, positive = clockwise.
-class LeverComponent extends MechanismComponent {
+///
+/// With the common atlas loaded it draws [LeverArt] (bracket, arm, knob);
+/// otherwise the flat placeholder. Drawing never touches the bodies.
+class LeverComponent extends MechanismComponent with SceneArtRendering {
   /// Creates the lever of [def].
   LeverComponent(this.def)
     : restAngle = degToRad(def.restAngle),
@@ -89,6 +95,26 @@ class LeverComponent extends MechanismComponent {
     final atLower = pivot + unitVector(lowerAngle) * length;
     final atUpper = pivot + unitVector(upperAngle) * length;
     return math.min(end.distanceTo(atLower), end.distanceTo(atUpper));
+  }
+
+  // ---- Rendering (visual only) ----
+
+  /// The lever art, or `null` to draw the placeholder.
+  ///
+  /// Set from the game's atlas when it settles; tests may set it directly.
+  LeverArt? art;
+
+  @override
+  void resolveArt(HookItAtlas? atlas) => art ??= LeverArt.resolve(atlas);
+
+  @override
+  void render(Canvas canvas) {
+    final a = art;
+    if (a == null) {
+      super.render(canvas);
+      return;
+    }
+    a.render(canvas, length: def.handleLength, angle: body.angle);
   }
 
   @override

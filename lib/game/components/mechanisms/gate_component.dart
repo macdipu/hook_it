@@ -1,8 +1,12 @@
 import 'package:flame_forge2d/flame_forge2d.dart';
 import 'package:hook_it/core/constants/physics_constants.dart';
+import 'package:hook_it/core/constants/render_constants.dart';
 import 'package:hook_it/core/constants/world_constants.dart';
 import 'package:hook_it/game/components/mechanisms/mechanism_component.dart';
 import 'package:hook_it/game/level_geometry.dart';
+import 'package:hook_it/game/render/hook_it_atlas.dart';
+import 'package:hook_it/game/render/scene_art_rendering.dart';
+import 'package:hook_it/game/render/slice_art.dart';
 import 'package:hook_it/levels/model/entity_defs.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -12,7 +16,11 @@ import 'package:material_ui/material_ui.dart';
 /// tick [preStep] sets the velocity that moves it towards its goal at
 /// [GateDef.speed] m/s, landing exactly on the goal in the last step. Links
 /// `open`, `close` and `toggle` change the goal.
-class GateComponent extends MechanismComponent {
+///
+/// With the common atlas loaded it draws the striped steel panel
+/// ([kGateFrame]) 9-sliced over its size (end caps fixed, the plain panel
+/// stretched); otherwise the flat placeholder.
+class GateComponent extends MechanismComponent with SceneArtRendering {
   /// Creates the gate of [def].
   GateComponent(this.def)
     : isOpen = def.startsOpen,
@@ -59,6 +67,36 @@ class GateComponent extends MechanismComponent {
     } else {
       body.linearVelocity = delta..scale(def.speed / distance);
     }
+  }
+
+  // ---- Rendering (visual only) ----
+
+  /// The panel art, or `null` to draw the placeholder.
+  SliceArt? art;
+
+  @override
+  void resolveArt(HookItAtlas? atlas) => art ??= SliceArt.resolve(
+    atlas,
+    kGateFrame,
+    insets: kGateInsets,
+    vertical: true,
+  );
+
+  @override
+  void render(Canvas canvas) {
+    final a = art;
+    if (a == null) {
+      super.render(canvas);
+      return;
+    }
+    a.render(
+      canvas,
+      Rect.fromCenter(
+        center: Offset.zero,
+        width: def.size.x,
+        height: def.size.y,
+      ),
+    );
   }
 
   @override

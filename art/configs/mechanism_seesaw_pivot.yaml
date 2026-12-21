@@ -1,0 +1,9 @@
+# Seesaw fulcrum: apex (the pivot, canvas centre) at SeesawDef.pivot, wedge below. Drawn upright behind the plank.
+name: seesaw_pivot
+world: common
+category: mechanism
+atlas: common
+type: static
+source: art/props/seesaw_pivot.blend
+collection: seesaw_pivot
+layers: [lit]
