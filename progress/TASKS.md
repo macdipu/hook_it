@@ -260,7 +260,7 @@ Owns: `assets/levels/w1/w1_00{5,6,7}.json`, `assets/solutions/w1/w1_00{5,6,7}.so
 - [ ] Windows fit the slot (docs/07 §5 tolerance table); fuzz ≥ 90 %; replay + validate green
 
 ## AE: Tune w1_009, w1_010 (re-records approved by the user, 2026-12-21)
-**IN PROGRESS (agent, 2026-12-21)** · branch `wp/ae-tune-w1-b`
+**DONE (2026-12-21)** · merged · w1_009 release window 41 t, iron 0.140 rad, fuzz 200/200; w1_010 release 350→344, ±3 t 100 %, fuzz 193/200 (recorded run skips the gear)
 Owns: `assets/levels/w1/w1_0{09,10}.json`, `assets/solutions/w1/w1_0{09,10}.solution.json`, `levels/briefs/w1_0{09,10}.md`, docs/07 W1 rows for these levels
 - [ ] w1_009 harder (release window 40–60 t, iron shot ~0.15 rad); w1_010 recorded pair moved off the window edges
 
