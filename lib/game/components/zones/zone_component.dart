@@ -2,8 +2,14 @@ import 'dart:math' as math;
 
 import 'package:flame_forge2d/flame_forge2d.dart';
 import 'package:hook_it/core/constants/collision_categories.dart';
+import 'package:hook_it/core/constants/render_constants.dart';
+import 'package:hook_it/game/fx/fx_probe.dart';
 import 'package:hook_it/game/level_geometry.dart';
 import 'package:hook_it/game/prebuilt_body.dart';
+import 'package:hook_it/game/render/hook_it_atlas.dart';
+import 'package:hook_it/game/render/scene_art_rendering.dart';
+import 'package:hook_it/game/render/sprite_art.dart';
+import 'package:hook_it/game/render/zone_art.dart';
 import 'package:hook_it/levels/model/entity_defs.dart';
 import 'package:hook_it/simulation/entity_ref.dart';
 import 'package:material_ui/material_ui.dart';
@@ -14,7 +20,14 @@ import 'package:material_ui/material_ui.dart';
 /// themselves are applied by the world rules in `preStep`, from geometry
 /// (see [overlapFraction] and [coversPoint]), so they never depend on
 /// when Box2D reports sensor events.
-class ZoneComponent extends LevelBodyComponent {
+///
+/// Drawing (visual only, never touches the body): water draws [WaterArt]
+/// (translucent fill, caustics and the scrolling [kWaterSurfaceFrame]
+/// strip, or a code-drawn wave line without the atlas); wind draws
+/// [WindArt] streaks drifting downwind. Both animate from cosmetic time
+/// and hold still with reduced motion. Low-gravity zones keep the flat
+/// placeholder.
+class ZoneComponent extends LevelBodyComponent with SceneArtRendering {
   /// Creates the zone of [def].
   ZoneComponent(this.def) : super(paint: Paint()..color = _colorOf(def));
 
@@ -68,6 +81,62 @@ class ZoneComponent extends LevelBodyComponent {
         (box.upperBound.x - box.lowerBound.x) *
         (box.upperBound.y - box.lowerBound.y);
     return area <= 0 ? 0 : math.min(1, w * h / area);
+  }
+
+  // ---- Rendering (visual only) ----
+
+  /// The water art, for water zones once the atlas has settled.
+  WaterArt? waterArt;
+
+  /// The wind art, for wind zones once the atlas has settled.
+  WindArt? windArt;
+
+  /// Cosmetic time in seconds, frozen at 0 with reduced motion.
+  double get seconds => _seconds;
+  double _seconds = 0;
+
+  Rect get _localRect => Rect.fromCenter(
+    center: Offset.zero,
+    width: def.size.x,
+    height: def.size.y,
+  );
+
+  @override
+  void resolveArt(HookItAtlas? atlas) {
+    switch (def) {
+      case WaterZoneDef():
+        waterArt ??= WaterArt(
+          _localRect,
+          SpriteArt.resolve(atlas, kWaterSurfaceFrame),
+        );
+      case WindZoneDef(:final strength):
+        windArt ??= WindArt(
+          _localRect,
+          Offset(windDirection.x, windDirection.y),
+          windStreakSpeed(strength),
+        );
+      case LowGravityZoneDef():
+        break;
+    }
+  }
+
+  @override
+  void update(double dt) {
+    super.update(dt);
+    _seconds = FxProbe.reduceMotion(this) ? 0 : _seconds + dt;
+  }
+
+  @override
+  void render(Canvas canvas) {
+    final water = waterArt;
+    final wind = windArt;
+    if (water != null) {
+      water.render(canvas, _seconds);
+    } else if (wind != null) {
+      wind.render(canvas, _seconds);
+    } else {
+      super.render(canvas);
+    }
   }
 
   @override

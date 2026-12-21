@@ -23,7 +23,7 @@ PY="/c/Program Files/Blender Foundation/Blender 4.5/4.5/python/bin/python.exe"
 ## Rebuild everything from scratch
 
 ```bash
-bash tool/art/build_all.sh        # ~2 min: scene, models, 139 renders, 6 atlases, validation
+bash tool/art/build_all.sh        # ~2 min: scene, models, 155 renders, 6 atlases, validation
 ```
 
 That runs these five steps (each one can also be run by itself):
@@ -138,6 +138,50 @@ To rebuild only the effects after a model or material change:
 ```bash
 "$BLENDER" -b art/master_scene.blend --python tool/art/build_models.py -- --only fx_steam_puff,fx_sparkle
 "$BLENDER" -b art/master_scene.blend --python tool/art/render_sprites.py -- --config fx_steam_puff --config fx_sparkle
+"$PY" tool/art/pack_atlases.py --atlas common   # needs every common render in art/out (run --all once)
+"$PY" tool/art/validate_assets.py
+```
+
+## Mechanisms, hazards and zones (WP AB)
+
+Modelled in `build_models.py` under `art/props/` (docs/08 §3–§4); their extra
+materials (`MAT_mech_*`, `MAT_water_*`) are made in the model script, so
+`art/master_scene.blend` is not rebuilt. All frames are in the common atlas.
+
+| Config | Frame(s) | Nominal size (m) | Runtime |
+|---|---|---|---|
+| `mechanism_lever_base` | `common_mechanism_lever_base` | 0.44 face-on | `LeverArt`: fixed at the pivot, turned back by the arm angle |
+| `mechanism_lever_arm` | `common_mechanism_lever_arm` | 1.0 × 0.17 | `LeverArt`: 9-slice (`kLeverArmInsets`) from the pivot to the tip, turns with the arm body |
+| `mechanism_lever_handle` | `common_mechanism_lever_handle` | r 0.2 | `LeverArt`: at the arm body origin (the tip) |
+| `mechanism_gate` | `common_mechanism_gate` | 0.3 × 2.2 (vertical) | `SliceArt`: striped caps fixed (`kGateInsets`), panel stretched; a quarter turn for horizontal gates |
+| `mechanism_platform` | `common_mechanism_platform` | 2.0 × 0.45 | `SliceArt`, deck tiled |
+| `mechanism_button` | `common_mechanism_button_00` (up), `_01` (pressed) | 1.0 wide | `ButtonArt`: 9-slice across the sensor width, standing on its bottom edge |
+| `mechanism_seesaw_plank` / `_pivot` | `common_mechanism_seesaw_plank`, `_pivot` | 3.0 × 0.33 / apex at origin | `SeesawArt`: fulcrum upright at the pivot, plank tiled and turned with the body |
+| `mechanism_spring` | `common_mechanism_spring_00`..`_02` | 1.0 × 0.25 | `SpringArt`: after a fire shows `_02` and eases back to `_00` over `kSpringBounceSeconds` |
+| `hazard_spikes` | `common_hazard_spikes` | 1.0 × 0.5, seamless | `SpikesArt`: whole tiles along the box; tall boxes (wall spikes) point left |
+| `hazard_saw` | `common_hazard_saw` | r 0.5 face-on | `renderSaw`: scaled to `SawDef.radius`, spun at `kSawSpinRadPerSecond` |
+| `hazard_electric_node` | `common_hazard_electric_node` | 0.26 | `ElectricArt`: emitters at both ends; the arc is drawn in code |
+| `zone_water_surface` | `common_zone_water_surface` | exactly 1 m wide, 1 m periodic | `WaterArt`: tiled along the zone top, scrolled by `kWaterSurfaceScrollSpeed` |
+
+- **Seamless strips:** the spike tile and water strip are periodic over
+  exactly 1 m (4 spikes per metre; waves `sin(2πx)`), with geometry ending
+  at x = ±0.5, so tiles meet on whole pixels in every tier.
+- **Drawn in code:** water fill and caustic lines, wind streaks
+  (`windStreaks`: golden-ratio lanes, drift from time, no randomness),
+  electric arcs (`electricArcPoints`, shape fixed per flicker step) and
+  fire (`FireArt`). Reduced motion freezes the cosmetic clock at 0, so all
+  of them, and the saw spin, hold still.
+- **Fallbacks:** without the atlas frames every component keeps its flat
+  placeholder, except water (code-drawn wave line), wind, electric
+  (emitters as dots) and fire, which need no frames.
+- **Skipped:** conveyor and pulley (World 3; still placeholders) and the
+  low-gravity zone.
+
+To rebuild only these assets:
+
+```bash
+"$BLENDER" -b art/master_scene.blend --python tool/art/build_models.py -- --only lever_base,lever_arm,lever_handle,gate,platform,button,seesaw_plank,seesaw_pivot,spring,spikes,saw,electric_node,water_surface
+"$BLENDER" -b art/master_scene.blend --python tool/art/render_sprites.py -- --config mechanism_gate   # one --config per asset
 "$PY" tool/art/pack_atlases.py --atlas common   # needs every common render in art/out (run --all once)
 "$PY" tool/art/validate_assets.py
 ```
