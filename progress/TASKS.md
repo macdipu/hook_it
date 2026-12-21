@@ -242,7 +242,7 @@ Owns: `tool/difficulty_report.dart` (new), `test/replay/difficulty_*` (new), `le
 
 ---
 ## AA: Back stack after level complete
-**IN PROGRESS (agent-aa, chowdhury, 2026-12-21)** · branch `wp/aa-back-stack`
+**DONE (2026-12-21)** · merged · routes nested under Home; Levels opens the world level select; system back in gameplay → level select
 Owns: `lib/app/router.dart`, `lib/app/routes.dart`, navigation calls in `lib/features/**/view/**`, matching tests
 - [ ] Level complete → Levels keeps Home in the back stack; back never exits the app from an inner screen
 
