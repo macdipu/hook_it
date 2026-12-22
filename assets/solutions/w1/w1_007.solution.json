@@ -11,18 +11,18 @@
     {
       "t": 10,
       "type": "fire",
-      "angle": 0.983
+      "angle": 1.147
     },
     {
       "t": 40,
       "type": "reelStart"
     },
     {
-      "t": 53,
+      "t": 64,
       "type": "reelStop"
     },
     {
-      "t": 84,
+      "t": 100,
       "type": "release"
     }
   ]
