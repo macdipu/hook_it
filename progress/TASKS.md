@@ -317,10 +317,10 @@ Slots: 16 Combine seesaw + moving anchor · 17 Challenge **saw** hazard (cuts th
 - [ ] Briefs, levels, solutions; fuzz ≥ 180/200; difficulty report in the bands; notes file
 
 ## AL: W2 levels w2_011–w2_015
-**IN PROGRESS (claude agent, chowdhury, 2026-12-24)**
+**DONE (2026-12-24)** · merged · fuzz 186,200,199,194,200; all in band (w2_011 ±12 t at the low edge); docs/07 §10.7
 Owns: `levels/briefs/w2_01{1..5}.md`, `assets/levels/w2/w2_01{1..5}.json`, their solutions, `progress/notes/AL.md`, own manifest ids
 Slots: 11 Practice wind + branch (gusts bend the bough) · 12 Practice water + falling platform · 13 Combine balloon + branch · 14 Combine wind over water + two payloads by tag · 15 Challenge falling-platform staircase with thorns
-- [ ] Briefs, levels, solutions; fuzz ≥ 180/200; difficulty report in the bands; notes file
+- [x] Briefs, levels, solutions; fuzz ≥ 180/200; difficulty report in the bands; notes file
 
 ## AM: W2 levels w2_016–w2_020 (world boss)
 **IN PROGRESS (claude agent, chowdhury, 2026-12-24)**
