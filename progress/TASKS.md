@@ -291,6 +291,43 @@ Owns: `art/**`, `tool/art/**`, `assets/images/w2_forest/**`, ADD-only `lib/game/
 Owns: `levels/briefs/w2_0{06..10}.md`, `assets/levels/w2/w2_0{06..10}.json`, their solutions, docs/07 W2 rows for these levels (manifest entries are added by the integrator)
 - [ ] Falling platforms and branches taught in slots 6–9, mini-boss 10; fuzz ≥ 180/200; difficulty report
 
+## Cycle B: W1 and W2 levels 11–20 (2026-12-24)
+Goal: each launch world reaches 20 levels (docs/01 §10): cycle B `x_011`–`x_020`, ending in the **world boss**. No new engine code: build from what exists (W1 adds pressure-plate `button`, `seesaw`, `spring`, moving anchors (`movement`), `saw`, `boomBarrel`, `iceBlock`; W2 reuses wind, water, falling platform, branch). If an existing element misbehaves, log it under **Requests** and design around it. Cycle B starts at the difficulty of its world's slot 8 and climbs; every level still passes the fuzz gate (≥ 180/200) and every recorded command sits in the middle of its window.
+
+**Lane rules (all four):** worktree + branch `wp/<id>-<slug>`. Each lane may add **only its own ids** to `assets/levels/manifest.json` (the integrator resolves that one-line conflict). Docs/07 rows and the difficulty table go into `progress/notes/<id>.md` (the integrator merges them into docs/07 §9/§10); don't edit docs/07 or `levels/briefs/README.md`. Run `bash scripts/check.sh`, `validate_levels.dart --require-solutions`, `fuzz_solution.dart` and `difficulty_report.dart` for your levels.
+
+**Target bands (`tool/difficulty_report.dart`, seed 1):**
+| Slots | W1 tightest ticks / ±12 t | W2 tightest ticks / ±12 t |
+|---|---|---|
+| 11–14 | 22–30 / 60–80 % | 20–28 / 55–75 % |
+| 15–17 | 18–24 / 50–70 % | 16–22 / 50–65 % |
+| 18–19 | 15–20 / 45–60 % | 14–18 / 45–60 % |
+| 20 boss | 13–17 / 40–60 % | 12–16 / 40–55 % |
+
+## AJ: W1 levels w1_011–w1_015
+**IN PROGRESS (claude agent, chowdhury, 2026-12-24)**
+Owns: `levels/briefs/w1_01{1..5}.md`, `assets/levels/w1/w1_01{1..5}.json`, their solutions, `progress/notes/AJ.md`, own manifest ids
+Slots: 11 Teach **moving anchor** (anchor `movement`: retarget timing) · 12 Teach **button** (a resting payload's weight holds a gate open) · 13 Practice **seesaw** (drop an iron ball on one end to throw a box) · 14 Practice **spring** pad (bounce a released payload up onto a ledge) · 15 Combine button + lever or swing, two payloads
+- [ ] Briefs, levels, solutions; fuzz ≥ 180/200; difficulty report in the bands; notes file
+
+## AK: W1 levels w1_016–w1_020 (world boss)
+**IN PROGRESS (claude agent, chowdhury, 2026-12-24)**
+Owns: `levels/briefs/w1_01{6..9}.md` + `w1_020.md`, `assets/levels/w1/w1_01{6..9}.json` + `w1_020.json`, their solutions, `progress/notes/AK.md`, own manifest ids
+Slots: 16 Combine seesaw + moving anchor · 17 Challenge **saw** hazard (cuts the rope; a moving saw sets timing) · 18 Challenge **boom barrel** or ice block with a hazard · 19 Expert 3–4 moves, order matters · 20 **World boss "The Big Machine"**: multi-stage workshop machine using swing, lever, button, seesaw/spring and a hazard, 3–5 moves
+- [ ] Briefs, levels, solutions; fuzz ≥ 180/200; difficulty report in the bands; notes file
+
+## AL: W2 levels w2_011–w2_015
+**IN PROGRESS (claude agent, chowdhury, 2026-12-24)**
+Owns: `levels/briefs/w2_01{1..5}.md`, `assets/levels/w2/w2_01{1..5}.json`, their solutions, `progress/notes/AL.md`, own manifest ids
+Slots: 11 Practice wind + branch (gusts bend the bough) · 12 Practice water + falling platform · 13 Combine balloon + branch · 14 Combine wind over water + two payloads by tag · 15 Challenge falling-platform staircase with thorns
+- [ ] Briefs, levels, solutions; fuzz ≥ 180/200; difficulty report in the bands; notes file
+
+## AM: W2 levels w2_016–w2_020 (world boss)
+**IN PROGRESS (claude agent, chowdhury, 2026-12-24)**
+Owns: `levels/briefs/w2_01{6..9}.md` + `w2_020.md`, `assets/levels/w2/w2_01{6..9}.json` + `w2_020.json`, their solutions, `progress/notes/AM.md`, own manifest ids
+Slots: 16 Challenge branch `breakForce` + wind · 17 Challenge water + lever gate + falling platform · 18 Expert two branches, order matters · 19 Expert 3–4 moves, three payloads · 20 **World boss "Old Oak"**: one tree machine with all four W2 mechanics plus a W1 lever/gate, 4–5 moves
+- [ ] Briefs, levels, solutions; fuzz ≥ 180/200; difficulty report in the bands; notes file
+
 ---
 
 ## Requests (cross-lane changes for the integrator)
