@@ -1,5 +1,6 @@
 import 'package:bloc/bloc.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
+import 'package:hook_it/core/constants/flags.dart';
 import 'package:hook_it/data/models/level_result.dart';
 import 'package:hook_it/data/repositories/progress_repository.dart';
 import 'package:hook_it/levels/level_repository.dart';
@@ -44,13 +45,16 @@ abstract class ProgressState with _$ProgressState {
     return null;
   }
 
-  /// Whether [world] is unlocked: [totalStars] reaches its `unlockStars`.
-  bool isWorldUnlocked(WorldEntry world) => totalStars >= world.unlockStars;
+  /// Whether [world] is unlocked: [totalStars] reaches its `unlockStars`
+  /// (always, in an `UNLOCK_ALL` debug build).
+  bool isWorldUnlocked(WorldEntry world) =>
+      kUnlockAll || totalStars >= world.unlockStars;
 
   /// Whether [levelId] in [world] is playable: the world is unlocked and it
   /// is the first level or the one before it was completed.
   bool isLevelUnlocked(WorldEntry world, String levelId) {
     if (!isWorldUnlocked(world)) return false;
+    if (kUnlockAll) return world.levels.contains(levelId);
     final index = world.levels.indexOf(levelId);
     if (index < 0) return false;
     return index == 0 || results.containsKey(world.levels[index - 1]);
