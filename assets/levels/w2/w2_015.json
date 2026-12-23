@@ -1,0 +1,58 @@
+{
+  "schemaVersion": 1,
+  "id": "w2_015",
+  "worldId": "w2",
+  "index": 15,
+  "name": "Crumbling Stairs",
+  "world": { "width": 10, "height": 17.78, "gravity": [0, 10] },
+
+  "launcher": { "position": [5.0, 2.0], "minAngle": -15, "maxAngle": 195 },
+
+  "payloads": [
+    { "id": "p1", "kind": "woodBox", "position": [2.0, 4.2] }
+  ],
+
+  "anchors": [],
+
+  "targets": [
+    { "id": "t1", "kind": "basket", "position": [8.125, 16.4], "size": [2.55, 1.6], "accepts": ["p1"] }
+  ],
+
+  "solids": [
+    { "id": "floor", "type": "box", "position": [5, 17.5], "size": [10, 0.6], "material": "wood" },
+    { "id": "wallL", "type": "box", "position": [0.15, 8.89], "size": [0.3, 17.78], "material": "wood" },
+    { "id": "wallR", "type": "box", "position": [9.85, 8.89], "size": [0.3, 17.78], "material": "wood" },
+    { "id": "ceiling", "type": "box", "position": [5, 0.5], "size": [10, 1.0], "material": "wood" },
+    { "id": "hedge", "type": "box", "position": [6.6, 13.3], "size": [0.5, 7.8], "material": "wood" },
+    { "id": "basketR", "type": "box", "position": [9.55, 16.1], "size": [0.3, 2.2], "material": "wood" }
+  ],
+
+  "mechanisms": [
+    { "id": "stair1", "kind": "fallingPlatform", "position": [1.7, 4.725], "size": [1.6, 0.25], "fallDelay": 0.35 },
+    { "id": "stair2", "kind": "fallingPlatform", "position": [2.0, 6.525], "size": [1.6, 0.25], "fallDelay": 0.35 },
+    { "id": "stair3", "kind": "fallingPlatform", "position": [2.3, 8.325], "size": [1.6, 0.25], "fallDelay": 0.17 },
+    { "id": "stair4", "kind": "fallingPlatform", "position": [2.6, 10.125], "size": [1.6, 0.25], "fallDelay": 0.35 }
+  ],
+
+  "hazards": [
+    { "id": "h1", "kind": "spikes", "position": [3.25, 16.95], "size": [5.9, 0.5], "angle": 0 },
+    { "id": "h2", "kind": "spikes", "position": [6.6, 11.825], "size": [0.6, 5.55], "angle": 0 },
+    { "id": "h3", "kind": "spikes", "position": [5.3, 6.85], "size": [3.4, 0.9], "angle": 0 },
+    { "id": "h6", "kind": "spikes", "position": [8.35, 6.45], "size": [2.7, 0.9], "angle": 0 },
+    { "id": "h5", "kind": "spikes", "position": [5.0, 7.6], "size": [2.0, 0.5], "angle": 0 },
+    { "id": "h4", "kind": "spikes", "position": [9.55, 11.95], "size": [0.3, 5.9], "angle": 0 }
+  ],
+
+  "zones": [],
+  "gears": [
+    { "id": "g1", "position": [5.0, 8.5] }
+  ],
+
+  "deliveries": [
+    { "payloadId": "p1", "targetId": "t1" }
+  ],
+
+  "stars": { "maxMoves": 1 },
+
+  "tutorial": null
+}

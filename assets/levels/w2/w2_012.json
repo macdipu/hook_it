@@ -1,0 +1,55 @@
+{
+  "schemaVersion": 1,
+  "id": "w2_012",
+  "worldId": "w2",
+  "index": 12,
+  "name": "Trapdoor Pond",
+  "world": { "width": 10, "height": 17.78, "gravity": [0, 10] },
+
+  "launcher": { "position": [3.0, 1.8], "minAngle": -10, "maxAngle": 190 },
+
+  "payloads": [
+    { "id": "p1", "kind": "woodBox", "position": [0.9, 5.0] }
+  ],
+
+  "anchors": [],
+
+  "targets": [
+    { "id": "t1", "kind": "pad", "position": [6.6, 11.8], "size": [2.6, 1.6], "accepts": ["p1"] }
+  ],
+
+  "solids": [
+    { "id": "floor", "type": "box", "position": [5, 17.5], "size": [10, 0.6], "material": "wood" },
+    { "id": "wallL", "type": "box", "position": [0.15, 8.89], "size": [0.3, 17.78], "material": "wood" },
+    { "id": "wallR", "type": "box", "position": [9.85, 8.89], "size": [0.3, 17.78], "material": "wood" },
+    { "id": "ceiling", "type": "box", "position": [5, 0.5], "size": [10, 1.0], "material": "wood" },
+    { "id": "shelf", "type": "box", "position": [0.8, 5.6], "size": [1.0, 0.4], "material": "wood" },
+    { "id": "bankL", "type": "box", "position": [5.15, 13.6], "size": [0.3, 7.2], "material": "stone" },
+    { "id": "bankR", "type": "box", "position": [8.05, 13.6], "size": [0.3, 7.2], "material": "stone" }
+  ],
+
+  "mechanisms": [
+    { "id": "lid", "kind": "fallingPlatform", "position": [6.6, 10.875], "size": [2.6, 0.25], "fallDelay": 1.0 }
+  ],
+
+  "hazards": [
+    { "id": "thornsL", "kind": "spikes", "position": [2.65, 16.95], "size": [4.7, 0.5], "angle": 0 },
+    { "id": "thornsR", "kind": "spikes", "position": [8.95, 16.95], "size": [1.5, 0.5], "angle": 0 }
+  ],
+
+  "zones": [
+    { "id": "pond", "kind": "water", "position": [6.6, 14.4], "size": [2.6, 5.6], "drag": 3 }
+  ],
+
+  "gears": [
+    { "id": "g1", "position": [5.6, 5.3] }
+  ],
+
+  "deliveries": [
+    { "payloadId": "p1", "targetId": "t1" }
+  ],
+
+  "stars": { "maxMoves": 1 },
+
+  "tutorial": null
+}

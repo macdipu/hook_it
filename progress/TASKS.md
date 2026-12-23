@@ -391,6 +391,7 @@ Format: `- [ ] <WP>: <what> — <why>`
 - [ ] Levels (needs approval to change levels + re-record): w1_007 widen 16-tick reel window; w1_006 easier lever/gate for Introduce; w1_009 move centre basket off launcher vertical; w1_005 shift basket; w1_010 centre the fire/release pair (docs/07 §9 recommendations)
 - [ ] Design: human playtest of W1
 - [ ] AG: C0 contract — add `CutReason.branchBroken` (rope_state.dart) if audio/analytics must tell a branch snap from a cut; today a snap uses `payloadDestroyed` (ADR-0020)
+- [ ] AL: Physics — a balloon pressed under a solid slab keeps rolling sideways at ~0.2 m/s without damping out (w2_013 puts thorns under its slab to design around it); consider angular damping for balloons
 
 ## History
 - **M1 (DONE 2026-12-12):** `LevelWorld` fixed tick + `TickRules`; Box2D v3 rope spike → ADR-0017; payload specs; sandbox at `/debug/sandbox`.

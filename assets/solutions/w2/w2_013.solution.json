@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "levelId": "w2_013",
+  "recordedWith": "1.0.0+1",
+  "expect": {
+    "result": "won",
+    "maxTick": 600,
+    "moves": 2
+  },
+  "commands": [
+    { "t": 10, "type": "fire", "angle": -2.085 },
+    { "t": 36, "type": "reelStart" },
+    { "t": 76, "type": "reelStop" },
+    { "t": 88, "type": "fire", "angle": -0.337 },
+    { "t": 263, "type": "release" }
+  ]
+}

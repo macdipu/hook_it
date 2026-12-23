@@ -1,0 +1,55 @@
+{
+  "schemaVersion": 1,
+  "id": "w2_011",
+  "worldId": "w2",
+  "index": 11,
+  "name": "Gale Bough",
+  "world": { "width": 10, "height": 17.78, "gravity": [0, 10] },
+
+  "launcher": { "position": [1.4, 2.0], "minAngle": -15, "maxAngle": 195 },
+
+  "payloads": [
+    { "id": "p1", "kind": "woodBox", "position": [1.6, 8.0] }
+  ],
+
+  "anchors": [],
+
+  "targets": [
+    { "id": "t1", "kind": "basket", "position": [8.975, 5.8], "size": [1.45, 1.2], "accepts": ["p1"] }
+  ],
+
+  "solids": [
+    { "id": "floor", "type": "box", "position": [5, 17.5], "size": [10, 0.6], "material": "wood" },
+    { "id": "wallL", "type": "box", "position": [0.15, 8.89], "size": [0.3, 17.78], "material": "wood" },
+    { "id": "wallR", "type": "box", "position": [9.85, 8.89], "size": [0.3, 17.78], "material": "wood" },
+    { "id": "ceiling", "type": "box", "position": [5, 0.5], "size": [10, 1.0], "material": "wood" },
+    { "id": "stump", "type": "box", "position": [1.6, 8.6], "size": [0.6, 0.4], "material": "wood" },
+    { "id": "trunk", "type": "box", "position": [6.9, 2.0], "size": [0.6, 2.0], "material": "wood" },
+    { "id": "ledge", "type": "box", "position": [8.825, 6.6], "size": [1.75, 0.4], "material": "wood" },
+    { "id": "lip", "type": "box", "position": [8.1, 5.9], "size": [0.3, 1.0], "material": "wood" }
+  ],
+
+  "mechanisms": [
+    { "id": "bough", "kind": "branch", "position": [6.6, 3.0], "length": 2.6, "angle": 180, "stiffness": 2.0, "damping": 0.5 }
+  ],
+
+  "hazards": [
+    { "id": "h1", "kind": "spikes", "position": [5.6, 16.95], "size": [8.2, 0.5], "angle": 0 }
+  ],
+
+  "zones": [
+    { "id": "gust", "kind": "wind", "position": [4.1, 6.75], "size": [4.6, 5.5], "direction": 0, "strength": 6 }
+  ],
+
+  "gears": [
+    { "id": "g1", "position": [7.0, 6.0] }
+  ],
+
+  "deliveries": [
+    { "payloadId": "p1", "targetId": "t1" }
+  ],
+
+  "stars": { "maxMoves": 2 },
+
+  "tutorial": null
+}
