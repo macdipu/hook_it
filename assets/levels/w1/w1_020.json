@@ -1,0 +1,44 @@
+{
+  "schemaVersion": 1, "id": "w1_020", "worldId": "w1", "index": 20, "name": "The Big Machine",
+  "world": { "width": 10, "height": 17.78, "gravity": [0, 10] },
+  "launcher": { "position": [1.5, 2.0], "minAngle": -30, "maxAngle": 120 },
+  "payloads": [
+    { "id": "p1", "kind": "woodBox", "position": [6.1, 15.95] },
+    { "id": "p2", "kind": "ironBall", "position": [4.0, 7.9] },
+    { "id": "p3", "kind": "woodBox", "position": [1.5, 4.0] }
+  ],
+  "anchors": [ { "id": "a1", "position": [5.4, 2.4] } ],
+  "targets": [
+    { "id": "t1", "kind": "basket", "position": [8.6, 16.3], "size": [2.0, 1.4], "accepts": ["p1"] },
+    { "id": "t2", "kind": "pad", "position": [8.7, 7.4], "size": [1.8, 1.0], "accepts": ["p3"] }
+  ],
+  "solids": [
+    { "id": "floor", "type": "box", "position": [5, 17.5], "size": [10, 0.6], "material": "wood" },
+    { "id": "wallL", "type": "box", "position": [0.15, 8.89], "size": [0.3, 17.78], "material": "wood" },
+    { "id": "wallR", "type": "box", "position": [9.85, 8.89], "size": [0.3, 17.78], "material": "wood" },
+    { "id": "rack", "type": "box", "position": [1.075, 4.55], "size": [0.95, 0.3], "material": "metal" },
+    { "id": "cradleL", "type": "box", "position": [3.35, 8.05], "size": [0.2, 0.7], "material": "metal" },
+    { "id": "cradleR", "type": "box", "position": [4.65, 8.05], "size": [0.2, 0.7], "material": "metal" },
+    { "id": "postL", "type": "box", "position": [3.2, 12.25], "size": [0.2, 6.5], "material": "metal" },
+    { "id": "postR", "type": "box", "position": [5.0, 12.25], "size": [0.2, 6.5], "material": "metal" },
+    { "id": "slope", "type": "box", "position": [4.6, 9.6], "size": [1.0, 0.15], "angle": -55, "material": "metal" },
+    { "id": "deflector", "type": "box", "position": [6.4, 11.2], "size": [2.6, 0.25], "angle": -35, "material": "rubber" },
+    { "id": "ledge", "type": "box", "position": [8.65, 8.15], "size": [2.1, 0.3], "material": "wood" },
+    { "id": "ledgeLip", "type": "box", "position": [7.7, 7.75], "size": [0.2, 0.5], "material": "wood" }
+  ],
+  "mechanisms": [
+    { "id": "lever1", "kind": "lever", "position": [6.6, 0.4], "handleLength": 1.0, "restAngle": 90, "triggerAngle": 145,
+      "links": [ { "targetId": "trapdoor", "action": "open" } ] },
+    { "id": "trapdoor", "kind": "gate", "position": [4.0, 8.45], "size": [1.1, 0.2], "openOffset": [-1.4, 0], "speed": 4.0, "startsOpen": false },
+    { "id": "button1", "kind": "button", "position": [8.8, 7.85], "size": [1.6, 0.3], "massThreshold": 0.3,
+      "links": [ { "targetId": "door", "action": "open" } ] },
+    { "id": "door", "kind": "gate", "position": [7.4, 14.1], "size": [0.2, 6.2], "openOffset": [0, 6.4], "speed": 5.0, "startsOpen": false },
+    { "id": "seesaw1", "kind": "seesaw", "position": [5.0, 16.6], "size": [3.4, 0.2], "pivot": [4.3, 16.6] }
+  ],
+  "hazards": [
+    { "id": "h1", "kind": "saw", "position": [5.4, 8.0], "radius": 0.5, "movement": { "path": [[5.4, 8.0], [5.4, 4.6]], "period": 1.4, "mode": "pingpong", "phase": 0.0 } }
+  ],
+  "zones": [], "gears": [ { "id": "g1", "position": [8.5, 4.8] } ],
+  "deliveries": [ { "payloadId": "p1", "targetId": "t1" }, { "payloadId": "p3", "targetId": "t2" } ],
+  "stars": { "maxMoves": 3 }, "tutorial": null
+}

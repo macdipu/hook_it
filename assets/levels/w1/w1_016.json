@@ -1,0 +1,31 @@
+{
+  "schemaVersion": 1, "id": "w1_016", "worldId": "w1", "index": 16, "name": "Counterweight",
+  "world": { "width": 10, "height": 17.78, "gravity": [0, 10] },
+  "launcher": { "position": [1.5, 2.0], "minAngle": -30, "maxAngle": 120 },
+  "payloads": [
+    { "id": "p1", "kind": "woodBox", "position": [6.1, 15.95] },
+    { "id": "p2", "kind": "ironBall", "position": [7.6, 4.0] }
+  ],
+  "anchors": [
+    { "id": "a1", "position": [8.2, 2.4], "movement": { "path": [[1.8, 2.4], [8.2, 2.4]], "period": 6.0, "mode": "pingpong", "phase": 0.5 } }
+  ],
+  "targets": [ { "id": "t1", "kind": "basket", "position": [8.5, 16.3], "size": [2.4, 1.4], "accepts": ["p1"] } ],
+  "solids": [
+    { "id": "floor", "type": "box", "position": [5, 17.5], "size": [10, 0.6], "material": "wood" },
+    { "id": "wallL", "type": "box", "position": [0.15, 8.89], "size": [0.3, 17.78], "material": "wood" },
+    { "id": "wallR", "type": "box", "position": [9.85, 8.89], "size": [0.3, 17.78], "material": "wood" },
+    { "id": "ironShelf", "type": "box", "position": [8.1, 4.55], "size": [3.2, 0.3], "material": "metal" },
+    { "id": "shelfLip", "type": "box", "position": [6.6, 4.15], "size": [0.2, 0.5], "material": "metal" },
+    { "id": "postL", "type": "box", "position": [3.2, 12.25], "size": [0.2, 6.5], "material": "metal" },
+    { "id": "postR", "type": "box", "position": [5.0, 12.0], "size": [0.2, 7.0], "material": "metal" },
+    { "id": "slope", "type": "box", "position": [4.6, 9.2], "size": [1.3, 0.15], "angle": -55, "material": "metal" },
+    { "id": "deflector", "type": "box", "position": [6.4, 11.2], "size": [2.6, 0.25], "angle": -35, "material": "rubber" },
+    { "id": "lip", "type": "box", "position": [7.2, 16.6], "size": [0.2, 0.6], "material": "wood" }
+  ],
+  "mechanisms": [
+    { "id": "seesaw1", "kind": "seesaw", "position": [5.0, 16.6], "size": [3.4, 0.2], "pivot": [4.3, 16.6] }
+  ],
+  "hazards": [], "zones": [], "gears": [ { "id": "g1", "position": [4.2, 7.6] } ],
+  "deliveries": [ { "payloadId": "p1", "targetId": "t1" } ],
+  "stars": { "maxMoves": 2 }, "tutorial": null
+}

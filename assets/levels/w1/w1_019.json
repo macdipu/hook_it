@@ -1,0 +1,33 @@
+{
+  "schemaVersion": 1, "id": "w1_019", "worldId": "w1", "index": 19, "name": "Shift Change",
+  "world": { "width": 10, "height": 17.78, "gravity": [0, 10] },
+  "launcher": { "position": [1.5, 2.0], "minAngle": -30, "maxAngle": 120 },
+  "payloads": [
+    { "id": "p1", "kind": "woodBox", "position": [1.5, 4.0] },
+    { "id": "p2", "kind": "ironBall", "position": [8.9, 7.6] }
+  ],
+  "anchors": [ { "id": "a1", "position": [5.0, 2.4] } ],
+  "targets": [
+    { "id": "t1", "kind": "basket", "position": [8.05, 16.3], "size": [3.2, 1.4], "accepts": ["p1"] },
+    { "id": "t2", "kind": "basket", "position": [1.6, 16.3], "size": [2.4, 1.4], "accepts": ["p2"] }
+  ],
+  "solids": [
+    { "id": "floor", "type": "box", "position": [5, 17.5], "size": [10, 0.6], "material": "wood" },
+    { "id": "wallL", "type": "box", "position": [0.15, 8.89], "size": [0.3, 17.78], "material": "wood" },
+    { "id": "wallR", "type": "box", "position": [9.85, 8.89], "size": [0.3, 17.78], "material": "wood" },
+    { "id": "rack", "type": "box", "position": [1.075, 4.55], "size": [0.95, 0.3], "material": "metal" },
+    { "id": "ballShelf", "type": "box", "position": [8.95, 8.15], "size": [1.5, 0.3], "material": "wood" },
+    { "id": "dividerA", "type": "box", "position": [2.9, 15.15], "size": [0.2, 4.1], "material": "wood" },
+    { "id": "divider", "type": "box", "position": [6.3, 14.7], "size": [0.2, 5.0], "material": "wood" }
+  ],
+  "mechanisms": [
+    { "id": "lever1", "kind": "lever", "position": [6.6, 0.4], "handleLength": 1.0, "restAngle": 90, "triggerAngle": 145,
+      "links": [ { "targetId": "lidA", "action": "open" }, { "targetId": "lidB", "action": "close" } ] },
+    { "id": "lidA", "kind": "gate", "position": [1.6, 13.0], "size": [2.6, 0.2], "openOffset": [-3.4, 0], "speed": 4.0, "startsOpen": false },
+    { "id": "lidB", "kind": "gate", "position": [8.05, 12.1], "size": [3.3, 0.2], "openOffset": [3.4, 0], "speed": 4.0, "startsOpen": true }
+  ],
+  "hazards": [ { "id": "h1", "kind": "spikes", "position": [4.6, 16.95], "size": [3.2, 0.5], "angle": 0 }, { "id": "h2", "kind": "spikes", "position": [0.45, 10.5], "size": [0.3, 4.6], "angle": 0 } ],
+  "zones": [], "gears": [ { "id": "g1", "position": [7.0, 7.9] } ],
+  "deliveries": [ { "payloadId": "p1", "targetId": "t1" }, { "payloadId": "p2", "targetId": "t2" } ],
+  "stars": { "maxMoves": 4 }, "tutorial": null
+}

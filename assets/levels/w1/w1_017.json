@@ -1,0 +1,26 @@
+{
+  "schemaVersion": 1, "id": "w1_017", "worldId": "w1", "index": 17, "name": "Saw Mill",
+  "world": { "width": 10, "height": 17.78, "gravity": [0, 10] },
+  "launcher": { "position": [1.5, 2.0], "minAngle": -30, "maxAngle": 120 },
+  "payloads": [
+    { "id": "p1", "kind": "woodBox", "position": [1.5, 9.0] }
+  ],
+  "anchors": [ { "id": "a1", "position": [5.2, 2.4] } ],
+  "targets": [ { "id": "t1", "kind": "basket", "position": [8.7, 8.1], "size": [1.8, 1.0], "accepts": ["p1"] } ],
+  "solids": [
+    { "id": "floor", "type": "box", "position": [5, 17.5], "size": [10, 0.6], "material": "wood" },
+    { "id": "wallL", "type": "box", "position": [0.15, 8.89], "size": [0.3, 17.78], "material": "wood" },
+    { "id": "wallR", "type": "box", "position": [9.85, 8.89], "size": [0.3, 17.78], "material": "wood" },
+    { "id": "pedestal", "type": "box", "position": [1.5, 9.55], "size": [1.0, 0.3], "material": "metal" },
+    { "id": "ledge", "type": "box", "position": [8.7, 8.75], "size": [2.0, 0.3], "material": "wood" },
+    { "id": "lip", "type": "box", "position": [7.8, 8.3], "size": [0.2, 0.6], "material": "wood" }
+  ],
+  "mechanisms": [],
+  "hazards": [
+    { "id": "h1", "kind": "saw", "position": [5.2, 8.6], "radius": 0.5, "movement": { "path": [[5.2, 8.6], [5.2, 4.0]], "period": 2.4, "mode": "pingpong", "phase": 0.667 } },
+    { "id": "h2", "kind": "spikes", "position": [5.0, 16.95], "size": [9.4, 0.5], "angle": 0 }
+  ],
+  "zones": [], "gears": [ { "id": "g1", "position": [6.6, 6.7] } ],
+  "deliveries": [ { "payloadId": "p1", "targetId": "t1" } ],
+  "stars": { "maxMoves": 2 }, "tutorial": null
+}
