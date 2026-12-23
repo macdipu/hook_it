@@ -323,7 +323,7 @@ Slots: 11 Practice wind + branch (gusts bend the bough) · 12 Practice water + f
 - [x] Briefs, levels, solutions; fuzz ≥ 180/200; difficulty report in the bands; notes file
 
 ## AM: W2 levels w2_016–w2_020 (world boss)
-**REVIEW (wp/am-w2-016-020)** · fuzz 200,200,199,200,200; all in band; notes in progress/notes/AM.md
+**DONE (2026-12-24)** · merged · fuzz 200,200,199,200,200; all in band; docs/07 §10.8
 Owns: `levels/briefs/w2_01{6..9}.md` + `w2_020.md`, `assets/levels/w2/w2_01{6..9}.json` + `w2_020.json`, their solutions, `progress/notes/AM.md`, own manifest ids
 Slots: 16 Challenge branch `breakForce` + wind · 17 Challenge water + lever gate + falling platform · 18 Expert two branches, order matters · 19 Expert 3–4 moves, three payloads · 20 **World boss "Old Oak"**: one tree machine with all four W2 mechanics plus a W1 lever/gate, 4–5 moves
 - [x] Briefs, levels, solutions; fuzz ≥ 180/200; difficulty report in the bands; notes file
