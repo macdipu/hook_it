@@ -1,0 +1,57 @@
+{
+  "schemaVersion": 1,
+  "id": "w1_012",
+  "worldId": "w1",
+  "index": 12,
+  "name": "Heavy Foot",
+  "world": { "width": 10, "height": 17.78, "gravity": [0, 10] },
+
+  "launcher": { "position": [5.0, 2.0], "minAngle": -15, "maxAngle": 195 },
+
+  "payloads": [
+    { "id": "p1", "kind": "woodBox", "position": [2.4, 9.0] },
+    { "id": "p2", "kind": "ironBall", "position": [6.3, 4.4] }
+  ],
+
+  "anchors": [],
+
+  "targets": [
+    { "id": "t1", "kind": "basket", "position": [8.5, 16.4], "size": [2.4, 1.6], "accepts": ["p1"] }
+  ],
+
+  "solids": [
+    { "id": "floor", "type": "box", "position": [5, 17.5], "size": [10, 0.6], "material": "wood" },
+    { "id": "wallL", "type": "box", "position": [0.15, 8.89], "size": [0.3, 17.78], "material": "wood" },
+    { "id": "wallR", "type": "box", "position": [9.85, 8.89], "size": [0.3, 17.78], "material": "wood" },
+    { "id": "shelfIron", "type": "box", "position": [6.6, 5.0], "size": [1.4, 0.4], "material": "wood" },
+    { "id": "shelfBox", "type": "box", "position": [2.2, 9.6], "size": [1.6, 0.4], "material": "wood" },
+    { "id": "pitL", "type": "box", "position": [3.0, 13.6], "size": [0.3, 7.2], "material": "stone" },
+    { "id": "pitR", "type": "box", "position": [7.15, 13.6], "size": [0.3, 7.2], "material": "stone" }
+  ],
+
+  "mechanisms": [
+    {
+      "id": "button1", "kind": "button",
+      "position": [5.075, 16.95], "size": [3.85, 0.3], "massThreshold": 2.0,
+      "links": [{ "targetId": "lid", "action": "open" }]
+    },
+    {
+      "id": "lid", "kind": "gate",
+      "position": [8.5, 14.75], "size": [2.4, 0.3],
+      "openOffset": [2.4, 0], "speed": 4.0, "startsOpen": false
+    }
+  ],
+  "hazards": [],
+  "zones": [],
+  "gears": [
+    { "id": "g1", "position": [7.4, 8.1] }
+  ],
+
+  "deliveries": [
+    { "payloadId": "p1", "targetId": "t1" }
+  ],
+
+  "stars": { "maxMoves": 2 },
+
+  "tutorial": null
+}
