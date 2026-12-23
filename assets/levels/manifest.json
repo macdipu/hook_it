@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "worlds": [
     { "id": "w1", "name": "Workshop", "theme": "workshop", "unlockStars": 0, "levels": ["w1_001", "w1_002", "w1_003", "w1_004", "w1_005", "w1_006", "w1_007", "w1_008", "w1_009", "w1_010"] },
-    { "id": "w2", "name": "Forest", "theme": "forest", "unlockStars": 20, "levels": [] },
+    { "id": "w2", "name": "Forest", "theme": "forest", "unlockStars": 20, "levels": ["w2_001", "w2_002", "w2_003", "w2_004", "w2_005"] },
     { "id": "w3", "name": "Factory", "theme": "factory", "unlockStars": 45, "levels": [] }
   ]
 }

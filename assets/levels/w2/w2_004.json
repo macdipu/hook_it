@@ -1,0 +1,44 @@
+{
+  "schemaVersion": 1,
+  "id": "w2_004",
+  "worldId": "w2",
+  "index": 4,
+  "name": "Drifter",
+
+  "world": { "width": 10, "height": 17.78, "gravity": [0, 10] },
+
+  "launcher": { "position": [1.5, 15.8], "minAngle": -170, "maxAngle": 10 },
+  "payloads": [
+    { "id": "p1", "kind": "balloon", "position": [4.6, 13] }
+  ],
+  "anchors": [],
+  "targets": [
+    { "id": "t1", "kind": "basket", "position": [8.575, 1.4], "size": [2.25, 1.6], "accepts": ["p1"] }
+  ],
+  "solids": [
+    { "id": "floor", "type": "box", "position": [5, 17.5], "size": [10, 0.6], "material": "wood" },
+    { "id": "ceiling", "type": "box", "position": [5, 0.3], "size": [10, 0.6], "material": "wood" },
+    { "id": "wallL", "type": "box", "position": [0.15, 8.89], "size": [0.3, 17.78], "material": "wood" },
+    { "id": "wallR", "type": "box", "position": [9.85, 8.89], "size": [0.3, 17.78], "material": "wood" },
+    { "id": "log", "type": "box", "position": [5.2, 12.4], "size": [2.6, 0.4], "material": "wood" },
+    { "id": "nestWall", "type": "box", "position": [7.3, 1.6], "size": [0.3, 2], "material": "wood" }
+  ],
+  "mechanisms": [],
+  "hazards": [
+    { "id": "h1", "kind": "spikes", "position": [3.875, 0.8], "size": [6.55, 0.4], "angle": 180 }
+  ],
+  "zones": [
+    { "id": "wind1", "kind": "wind", "position": [5, 6.2], "size": [9.4, 3.4], "direction": 0, "strength": 6.5 }
+  ],
+
+  "gears": [
+    { "id": "g1", "position": [5, 6] }
+  ],
+
+  "deliveries": [
+    { "payloadId": "p1", "targetId": "t1" }
+  ],
+
+  "stars": { "maxMoves": 1 },
+  "tutorial": null
+}

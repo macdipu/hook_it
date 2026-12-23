@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "w2_003",
+  "worldId": "w2",
+  "index": 3,
+  "name": "Sink or Swim",
+
+  "world": { "width": 10, "height": 17.78, "gravity": [0, 10] },
+
+  "launcher": { "position": [5, 1.8], "minAngle": -15, "maxAngle": 195 },
+  "payloads": [
+    { "id": "p1", "kind": "ironBall", "position": [8.6, 6.6] },
+    { "id": "p2", "kind": "woodBox", "position": [1.4, 4] }
+  ],
+  "anchors": [],
+  "targets": [
+    { "id": "t1", "kind": "basket", "position": [5, 16.5], "size": [3.4, 1.4], "accepts": ["p1"] },
+    { "id": "t2", "kind": "pad", "position": [5, 12.1], "size": [3.4, 1.4], "accepts": ["p2"] }
+  ],
+  "solids": [
+    { "id": "floor", "type": "box", "position": [5, 17.5], "size": [10, 0.6], "material": "wood" },
+    { "id": "wallL", "type": "box", "position": [0.15, 8.89], "size": [0.3, 17.78], "material": "wood" },
+    { "id": "wallR", "type": "box", "position": [9.85, 8.89], "size": [0.3, 17.78], "material": "wood" },
+    { "id": "ledge", "type": "box", "position": [8.7, 7.2], "size": [2, 0.4], "material": "stone" },
+    { "id": "shelf", "type": "box", "position": [1.2, 4.6], "size": [1.8, 0.4], "material": "wood" },
+    { "id": "bankL", "type": "box", "position": [3.15, 14.4], "size": [0.3, 5.6], "material": "stone" },
+    { "id": "bankR", "type": "box", "position": [6.85, 14.4], "size": [0.3, 5.6], "material": "stone" }
+  ],
+  "mechanisms": [],
+  "hazards": [],
+  "zones": [
+    { "id": "pond", "kind": "water", "position": [5, 14.6], "size": [3.4, 5.2], "drag": 4 }
+  ],
+
+  "gears": [
+    { "id": "g1", "position": [3.8, 10.5] }
+  ],
+
+  "deliveries": [
+    { "payloadId": "p1", "targetId": "t1" },
+    { "payloadId": "p2", "targetId": "t2" }
+  ],
+
+  "stars": { "maxMoves": 2 },
+  "tutorial": null
+}

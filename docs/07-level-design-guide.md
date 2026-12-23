@@ -156,3 +156,68 @@ w1_005 is in the right place for angle: the second shot has a 0.130 rad window, 
 - **w1_005 (applied, WP AD2, 2026-12-23):** the basket moved right of the launcher (centre x 1.7 → 4.0, 2.8 → 2.0 m wide, a wall on each side at x 2.85 and 5.15), so a box hanging under the launcher (x 1.6) misses it and both boxes must be let go mid-swing. The first box is reeled out of the pit, the reel is stopped so it swings (it bounces off the left wall, which evens out the swing), and the shot at the shelf box drops it as it swings right. The shelf box is reeled off the shelf, the reel is stopped at about 4.4 m, and it is released as it swings right. Gear g2 moved onto the shelf box's swing (4.0, 3.0 → 3.9, 5.8). Windows: second fire 82 ticks, release 75, shelf-box reel start 28 and reel stop 37 (was ±120 for the release); 88 % at ±12 ticks (was 100 %), 66 % at ±0.08 rad (was 56 %); fuzz 198/200 (was 200/200). The angle windows are unchanged.
 - **w1_010 (applied, WP AE, 2026-12-21):** layout unchanged. Only the gap between the anchor fire and the release decides the outcome: it wins for a gap of 184–219 ticks except 201, 211 and 212, and the gear needs 197 or more. The release moved from tick 350 to 344 (gap 194, the anchor fire stays at 150), so both now sit mid-window (anchor fire −6..+10, release −10..+6). ±3 ticks 100 % (was 90 %), fuzz 193/200 (was 191). The recorded solution now skips the gear: a gear-taking gap (202–210) has only a 9-tick window. The lever shot (0.060 rad) is unchanged and fine for slot 10.
 - **w1_001, w1_002, w1_003, w1_004, w1_008:** no change.
+
+## 10. World 2: Forest
+
+Theme: sunlit treetops. Cycle A is `w2_001`–`w2_010`; the world unlocks at 20★ (manifest). New mechanics, in teaching order: **wind** and **water** (levels 1–5, built from existing zones), then **falling platforms** and **branches** (levels 6–10; the frozen phase-1 contract in `progress/TASKS.md`, built by WP AG, ADR-0020). Briefs: `levels/briefs/w2_0NN.md` (levels 6–10 belong to WP AI).
+
+### 10.1 Difficulty curve and target bands
+W2 starts a little above late W1 and rises. Baseline (W1 6–10, §9): tightest tick window 17–38, 52–98 % at ±12 ticks, fuzz 93–100 %. Bands are for `tool/difficulty_report.dart` (tightest uncapped tick window; seeded ±12-tick jitter) and `tool/fuzz_solution.dart` (200 runs, seed 1). Every level must still reach the 90 % fuzz gate (≥ 180/200). A new mechanic (slots 6 and 7) eases back a little before the climb.
+
+| Slot | Role | Mechanic focus | Tightest ticks | ±12 t | Fuzz |
+|---|---|---|---|---|---|
+| 1 | Teach | Wind pushes a payload on the rope and in flight | 22–35 | 65–85 % | 97–100 % |
+| 2 | Teach | Water: wood floats | 22–35 | 65–85 % | 97–100 % |
+| 3 | Practice | Water sorts payloads: iron sinks, wood floats (retarget drop) | 22–32 | 60–85 % | 95–100 % |
+| 4 | Practice | Wind on a balloon (rises, drifts, pops on thorns) | 22–32 | 60–85 % | 95–100 % |
+| 5 | Combine | Wind + water + lever/gate | 16–26 | 55–70 % | 93–99 % |
+| 6 | Introduce | Falling platform (with a W1 swing) | 22–32 | 60–80 % | 93–99 % |
+| 7 | Introduce | Branch tip as a springy anchor | 20–30 | 55–75 % | 92–98 % |
+| 8 | Challenge | Falling platform + wind, a hazard under the platform | 16–24 | 50–65 % | 90–97 % |
+| 9 | Expert | Branch + water (+ falling platform), 3–4 moves | 15–22 | 45–60 % | 90–95 % |
+| 10 | Mini-boss | All four: wind, water, falling platform, branch | 14–20 | 45–60 % | 90–95 % |
+
+### 10.2 The ten slots
+Levels 1–5 are built (§10.3). Levels 6–10 are the plan WP AI builds from, using only the contract fields: `fallingPlatform` (`position`, `size`, `angle`, `fallDelay`, default 1.0 s after a payload first touches it) and `branch` (`position` = root, `length`, `angle`, `stiffness` 2 Hz, `damping` 0.5, optional `breakForce`). A branch tip behaves like an anchor: tether a payload first, then retarget to the tip (ADR-0020).
+
+1. **w2_001 Tailwind** (Teach, wind): reel a box up into a wind band, it swings out on the rope; release over a tall trunk into the basket. 1 move, 1 gear.
+2. **w2_002 Lily Pond** (Teach, water): throw a box from a swing into a deep pond; it floats up onto the lily pad on the surface (without water it would sit below the pad). 1 move, 1 gear.
+3. **w2_003 Sink or Swim** (Practice, water): drag an iron ball off a ledge into a swing, drop it into the pond by retargeting to a box (iron sinks to the creel on the bottom), then reel the box up and drop it (it floats on the pad on top). 2 moves, 1 gear.
+4. **w2_004 Drifter** (Practice, wind + balloon): pull a balloon out from under a log and let go; it rises into a wind band and drifts past ceiling thorns into a nest. The reel length is the skill. 1 move, 1 gear.
+5. **w2_005 Raft** (Combine, wind + water + lever): pull a lever to raise a water gate, throw a box into a pond; a breeze over the surface sails it through the gate into a roofed pen. 2 moves, 1 gear.
+6. **w2_006 Stepping Stones** (Introduce, falling platform): the box must rest on a platform for a moment and then go: drop the box on a falling platform (`fallDelay` about 1.5 s) that sits over a basket in a pit; it falls away and the box drops in. A second, decoy platform over thorns teaches that anything you land on will fall. Suggested: 1–2 moves, gear above the first platform; no wind or water. Target 22–32 ticks: the window is where the box lands, not when the platform falls.
+7. **w2_007 Bendy Bough** (Introduce, branch): a long horizontal branch (`length` about 3 m, `stiffness` 2 Hz, no `breakForce`) replaces the anchor of w1_003: tether a box, retarget to the branch tip; the tip dips and springs, adding bounce to the swing; release over a basket beyond a hedge. Teach that the tip moves (a stiff branch, about 4 Hz, behaves almost like an anchor). 2 moves, 1 gear on the spring-back arc.
+8. **w2_008 Crumbling Ledge** (Challenge, falling platform + wind, hazard): a box sits on a falling platform above thorns (`fallDelay` about 1.0 s, started by the box landing there). The player must hook it and swing it off before the platform drops; a wind band then carries it across to a basket. Timing comes from the platform's fall and the wind drift. 2 moves.
+9. **w2_009 Willow Dip** (Expert, branch + water, 3–4 moves): a branch with `breakForce` set so a wooden box hanging from its tip holds but an iron ball snaps it. Swing the box from the branch into a pond pen, then use the iron's weight to snap a second branch that blocks a gate (or drop the iron through the water to a creel). Multi-step, order matters; a falling platform may hold the iron at the start.
+10. **w2_010 Canopy Run** (Mini-boss): one machine using all four: a falling-platform staircase, a branch swing over thorns, a wind band to cross a gap, and a pond with a lever gate at the end. 3–4 moves, 1–2 gears; the tightest window near 15 ticks like w1_010, with every command still centred.
+
+### 10.3 Levels 1–5 (as built, WP AF, 2026-12-23)
+Every recorded solution collects its gear and uses exactly `maxMoves`. Fuzz: 200 runs, seed 1, ±6 ticks / ±0.03 rad. Tolerance: `tool/difficulty_report.dart`, 100 runs per jitter point, seed 1; windows marked capped (`*`) are left out of "tightest".
+
+| Level | Name | Slot | maxMoves | Tightest ticks (command) | Other windows (ticks) | Tightest angle, rad | ±0.08 rad | ±6 t | ±12 t | Fuzz |
+|---|---|---|---|---|---|---|---|---|---|---|
+| w2_001 | Tailwind | Teach | 1 | 25 (reel start) | reel stop 39, release 57 | 0.135 (box) | 78 % | 100 % | 69 % | 200/200 |
+| w2_002 | Lily Pond | Teach | 1 | 23 (reel start) | reel stop 35, release 47 | 0.405 (box) | 100 % | 100 % | 73 % | 200/200 |
+| w2_003 | Sink or Swim | Practice | 2 | 29 (iron reel start) | box shot 33; iron reel stop, box reel, release capped | 0.215 (iron) | 100 % | 100 % | 81 % | 200/200 |
+| w2_004 | Drifter | Practice | 1 | 26 (reel start) | reel stop 32, release 77 | 0.310 (balloon) | 100 % | 100 % | 80 % | 200/200 |
+| w2_005 | Raft | Combine | 2 | 18 (box reel start) | box reel stop 25, release 36, lever reel 45 | 0.150 (lever) | 94 % | 95 % | 60 % | 191/200 |
+
+All five win 100 % at ±0.05 rad alone and ±3 ticks alone. Launchers: W1's crane (1.6, 2.0) in w2_001; a launcher at the top centre-left (3.0, 1.8) aiming −10..190° in w2_002 and w2_005 and at the top middle (5.0, 1.8) in w2_003; a floor launcher (1.5, 15.8) aiming up in w2_004 (the balloon rises, so the launcher sits below it).
+
+**Against the bands:** all five sit in their bands. w2_003 and w2_004 are a little looser at ±12 ticks than w2_001 and w2_002 (80 % vs 69–73 %), but their tightest windows are about the same; the Practice levels add a payload and a step instead of tighter timing. w2_005 is the first clear step up.
+
+### 10.4 What building W2 1–5 taught
+- **Wind acts for the whole flight.** A payload keeps accelerating (`strength` m/s² sideways) while its centre stays in the zone, so a band that also covers the fall makes nearly every release win (w2_001 first drafts: 128-tick windows), and a closed basket then turns overshoots into ragged windows. Put the band where the payload hangs on the rope and keep the fall mostly outside it.
+- **A payload hanging just below a band never feels it.** In w2_001 a reel that is a few ticks too short leaves the box below y 8.0 and it never swings out; this sets the reel-stop window.
+- **Reel start is usually the tightest command** when the swing starts from a reel: moving it shifts both the swing's phase and its length. W2 1–5 all have their tightest window on a reel start. A start position that needs no reel (a box on a rack straight under the launcher, as in w1_010) avoids that, but in w2_005 a short anchor swing from there gave fragmented windows.
+- **Floating takes time.** A wooden box dropped from about 10 m plunges about 1 m and bobs; with `drag` 2 it takes about 6–7 s from release to win (w2_002), about 5 s with `drag` 4 (w2_003). A higher drag shortens this only a little (8: about 4 s). Keep drops into water short where you can.
+- **Balloons are steady.** Linear damping 1.5 makes a balloon's position on the rope settle, so the release window is wide and the reel length is what matters (w2_004).
+- **A heavy payload's reel stop rarely matters.** The reel can only drag iron off its ledge; once it hangs, more reel does nothing (w2_003 reel stop window capped at 153).
+- **A wall next to a drop gap acts as a backstop** and makes nearly every release win; with thorns on that wall, the swinging box hits them. Both were rejected for w2_005 in favour of a narrow stretch of open water.
+
+### 10.5 Notes for art (WP AH) and the format
+- **Water gate (w2_005):** `gate1` hangs in the water and slides up behind a roof beam; art should read as a sluice gate. Gate and beam overlap while it is open (kinematic and static bodies don't collide).
+- **Underwater creel (w2_003):** target `t1` is a `basket` on the pond bottom; a creel or sunken basket would read better than the workshop basket. `pad` targets on water surfaces (w2_002, w2_003, w2_005) should look like lily pads.
+- **Thorns:** spikes under the canopy (w2_004, `angle` 180) should look like brambles.
+- **Trunk, logs, banks and beams** are plain `wood` and `stone` box solids; forest solid art per material is enough.
+- **Format:** nothing the levels needed was missing. Two things would help later levels: a water **current** (horizontal flow inside a water zone; w2_005 uses a separate wind zone just over the surface instead), and a way to mark a level's visual **zone layering** (the wind band over water in w2_005 overlaps the water's surface).
