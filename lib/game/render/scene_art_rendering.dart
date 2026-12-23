@@ -42,9 +42,12 @@ mixin SceneArtRendering on BodyComponent {
     resolveArt(g is AtlasProvider ? g.atlas : null);
   }
 
+  // A body destroyed in this tick (a falling platform or broken branch
+  // leaving the level, a collected gear) is removed from the tree only at
+  // the next update; reading its transform meanwhile crashes Box2D.
   @override
   void renderTree(Canvas canvas) {
-    if (!_artSettled) return;
+    if (!_artSettled || (isLoaded && !body.isValid)) return;
     super.renderTree(canvas);
   }
 }
