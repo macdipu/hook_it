@@ -1,0 +1,41 @@
+{
+  "schemaVersion": 1,
+  "id": "w2_001",
+  "worldId": "w2",
+  "index": 1,
+  "name": "Tailwind",
+
+  "world": { "width": 10, "height": 17.78, "gravity": [0, 10] },
+
+  "launcher": { "position": [1.6, 2], "minAngle": -10, "maxAngle": 120 },
+  "payloads": [
+    { "id": "p1", "kind": "woodBox", "position": [2.2, 11.6] }
+  ],
+  "anchors": [],
+  "targets": [
+    { "id": "t1", "kind": "basket", "position": [8.35, 16.6], "size": [2.7, 1.2], "accepts": ["p1"] }
+  ],
+  "solids": [
+    { "id": "floor", "type": "box", "position": [5, 17.5], "size": [10, 0.6], "material": "wood" },
+    { "id": "wallL", "type": "box", "position": [0.15, 8.89], "size": [0.3, 17.78], "material": "wood" },
+    { "id": "wallR", "type": "box", "position": [9.85, 8.89], "size": [0.3, 17.78], "material": "wood" },
+    { "id": "ledge", "type": "box", "position": [1.8, 12.2], "size": [3, 0.4], "material": "wood" },
+    { "id": "stump", "type": "box", "position": [6.8, 11.75], "size": [0.4, 11.5], "material": "wood" }
+  ],
+  "mechanisms": [],
+  "hazards": [],
+  "zones": [
+    { "id": "wind1", "kind": "wind", "position": [5, 5.6], "size": [9.4, 4.8], "direction": 0, "strength": 6 }
+  ],
+
+  "gears": [
+    { "id": "g1", "position": [6.9, 4.6] }
+  ],
+
+  "deliveries": [
+    { "payloadId": "p1", "targetId": "t1" }
+  ],
+
+  "stars": { "maxMoves": 1 },
+  "tutorial": null
+}
