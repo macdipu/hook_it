@@ -50,11 +50,23 @@ final class SolidArt {
   static String frameName(SolidMaterial material) =>
       'common_solid_tile_${material.name}';
 
-  /// The tile of [material] in [atlas], or `null` when [atlas] is `null`
-  /// or has no tile for it.
+  /// The world tile that stands in for [material] when the atlas has a
+  /// world [HookItAtlas.theme] with that frame (forest: `wood` → mossy log,
+  /// `stone` → grassy earth; [kForestSolidTiles]), or `null`.
+  static String? themedFrameName(SolidMaterial material) =>
+      kForestSolidTiles[material.name];
+
+  /// The tile of [material]: the world tile from [HookItAtlas.theme] when
+  /// it has one ([themedFrameName]), else the common tile; `null` when
+  /// [atlas] is `null` or has neither.
   static SolidArt? resolve(HookItAtlas? atlas, SolidMaterial material) {
-    final f = atlas?.frame(frameName(material));
-    return f == null ? null : SolidArt(material, atlas!, f);
+    if (atlas == null) return null;
+    final themed = themedFrameName(material);
+    final theme = atlas.theme;
+    final tf = themed == null ? null : theme?.frame(themed);
+    if (tf != null) return SolidArt(material, theme!, tf);
+    final f = atlas.frame(frameName(material));
+    return f == null ? null : SolidArt(material, atlas, f);
   }
 
   /// Draws a box solid filling [rect] (metres, in the body's frame).

@@ -13,6 +13,9 @@ import 'package:hook_it/game/level_factory.dart';
 import 'package:hook_it/game/level_world.dart';
 import 'package:hook_it/game/render/game_presentation.dart';
 import 'package:hook_it/game/render/hook_it_atlas.dart';
+import 'package:hook_it/game/render/theme_atlas.dart';
+import 'package:hook_it/game/render/theme_background.dart';
+import 'package:hook_it/game/render/world_theme.dart';
 import 'package:hook_it/game/simulation_rules.dart';
 import 'package:hook_it/game/tick_rules.dart';
 import 'package:hook_it/levels/model/level_definition.dart';
@@ -33,7 +36,8 @@ import 'package:material_ui/material_ui.dart';
 /// Every attempt gets a fresh `LevelWorld` with its own native Box2D world
 /// ([resetLevel]); the old one is destroyed once Flame has removed it. Call
 /// [destroy] when the game is gone for good.
-class HookItGame extends Forge2DGame<LevelWorld> with HasCommonAtlas {
+class HookItGame extends Forge2DGame<LevelWorld>
+    with HasCommonAtlas, HasThemeAtlas {
   /// Creates the game for [level]; events go to [onEvent].
   ///
   /// [presentation] holds the player's visual choices at creation; the
@@ -94,7 +98,16 @@ class HookItGame extends Forge2DGame<LevelWorld> with HasCommonAtlas {
   int get tick => world.clock.tick;
 
   @override
-  Color backgroundColor() => const Color(0xFF1E2A2A);
+  Color backgroundColor() => theme.letterboxColor;
+
+  /// The look of the level's world (background, world atlas); visual only.
+  late final WorldTheme theme = resolveWorldTheme(
+    levelId: level.id,
+    worldId: level.worldId,
+  );
+
+  @override
+  String? get themeAtlasName => theme.atlas;
 
   @override
   Future<void> onLoad() async {
@@ -242,6 +255,12 @@ class HookItGame extends Forge2DGame<LevelWorld> with HasCommonAtlas {
         aimPreview..priority = kLayerRope,
         rules.hook..priority = kLayerRope,
         input,
+        if (theme.hasBackground)
+          ThemeBackground(
+            theme: theme,
+            levelSize: Vector2(level.world.width, level.world.height),
+            reduceMotion: () => presentation.reduceMotion,
+          ),
       ]),
     );
     _built = true;
