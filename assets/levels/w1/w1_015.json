@@ -1,0 +1,59 @@
+{
+  "schemaVersion": 1,
+  "id": "w1_015",
+  "worldId": "w1",
+  "index": 15,
+  "name": "Cellar Door",
+  "world": { "width": 10, "height": 17.78, "gravity": [0, 10] },
+
+  "launcher": { "position": [5.0, 2.0], "minAngle": -15, "maxAngle": 195 },
+
+  "payloads": [
+    { "id": "p1", "kind": "woodBox", "position": [2.8, 3.0] },
+    { "id": "p2", "kind": "ironBall", "position": [1.3, 7.3] }
+  ],
+
+  "anchors": [],
+
+  "targets": [
+    { "id": "t1", "kind": "basket", "position": [7.75, 16.4], "size": [2.6, 1.6], "accepts": ["p2"] }
+  ],
+
+  "solids": [
+    { "id": "floor", "type": "box", "position": [5, 17.5], "size": [10, 0.6], "material": "wood" },
+    { "id": "wallL", "type": "box", "position": [0.15, 8.89], "size": [0.3, 17.78], "material": "wood" },
+    { "id": "wallR", "type": "box", "position": [9.85, 8.89], "size": [0.3, 17.78], "material": "wood" },
+    { "id": "boxShelf", "type": "box", "position": [2.8, 3.6], "size": [1.2, 0.4], "material": "wood" },
+    { "id": "ironShelf", "type": "box", "position": [0.9, 7.9], "size": [1.0, 0.4], "material": "wood" },
+    { "id": "roof", "type": "box", "position": [7.925, 7.2], "size": [3.55, 0.4], "material": "stone" },
+    { "id": "pitL", "type": "box", "position": [2.4, 14.4], "size": [0.3, 5.6], "material": "stone" },
+    { "id": "curb", "type": "box", "position": [6.3, 16.6], "size": [0.3, 1.2], "material": "stone" },
+    { "id": "divider", "type": "box", "position": [9.15, 16.8], "size": [0.2, 0.8], "material": "wood" }
+  ],
+
+  "mechanisms": [
+    {
+      "id": "button1", "kind": "button",
+      "position": [4.35, 16.95], "size": [3.6, 0.3], "massThreshold": 0.3,
+      "links": [{ "targetId": "door", "action": "open" }]
+    },
+    {
+      "id": "door", "kind": "gate",
+      "position": [6.3, 11.7], "size": [0.3, 8.6],
+      "openOffset": [0, 8.6], "speed": 16.0, "startsOpen": false
+    }
+  ],
+  "hazards": [],
+  "zones": [],
+  "gears": [
+    { "id": "g1", "position": [6.2, 12.4] }
+  ],
+
+  "deliveries": [
+    { "payloadId": "p2", "targetId": "t1" }
+  ],
+
+  "stars": { "maxMoves": 2 },
+
+  "tutorial": null
+}
