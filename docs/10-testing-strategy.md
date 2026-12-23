@@ -51,7 +51,7 @@ flutter test test/replay                                 # replays + short fuzz 
 dart run tool/fuzz_solution.dart w1_005 --runs=200 --seed=1   # long fuzz of one level; exit 1 below 80 %
 ```
 
-Long-fuzz results (200 runs, seed 1): w1_001–005 200/200; w1_006 183, w1_007 181, w1_008 186, w1_009 188, w1_010 170 (85–94 %). Later levels should stay in the 80–95 % band (07-level-design-guide.md §3); briefs record each level's number.
+Long-fuzz results (200 runs, seed 1, after the W1 tuning of 2026-12-23): w1_001–004 200/200; w1_005 198, w1_006 200, w1_007 195, w1_008 186, w1_009 200, w1_010 193 (93–100 %). Later levels should stay in the 80–95 % band (07-level-design-guide.md §3); briefs record each level's number.
 
 ## 3. Unit test checklist (simulation)
 

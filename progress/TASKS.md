@@ -255,7 +255,7 @@ Owns: `art/**`, `tool/art/**`, `assets/images/**`, ADD-only `lib/game/render/**`
 **DONE (2026-12-21)** · merged · metal tile L* 28.5 → 52 (stone 49); new `MAT_steel_plate`
 
 ## AD: Tune w1_005, w1_006, w1_007 (re-records approved by the user, 2026-12-21)
-**IN PROGRESS (2026-12-23)** · split in three: w1_007 on `wp/ad-tune-w1-a`, w1_005 on `wp/ad2-tune-w1-005`, w1_006 on `wp/ad3-tune-w1-006`
+**DONE (2026-12-23)** · merged · w1_005 release 75 t, ±12 t 88 %, fuzz 198; w1_006 lever 0.160 rad, ±12 t 98 %, fuzz 200; w1_007 reel start 29 t, ±12 t 86 %, fuzz 195
 Owns: each branch only its own level JSON, solution, brief and docs/07 rows
 - [ ] Windows fit the slot (docs/07 §5 tolerance table); fuzz ≥ 90 %; replay + validate green
 
