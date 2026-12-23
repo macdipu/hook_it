@@ -272,7 +272,7 @@ Goal: W2 cycle A, `w2_001`–`w2_010`, unlock 20★ (manifest). New mechanics pe
 - `branch` mechanism: `id`, `kind`, `position` (root, m), `length` (m), `angle` (deg, rest direction), `stiffness` (Hz, default 2.0), `damping` (ratio, default 0.5), optional `breakForce` (N; absent = never breaks): a springy hookable limb hinged at its root. A payload or the rope can hang from its tip and bend it; it snaps (joint removed, limb falls) when the joint force exceeds `breakForce`. The rope attaches to its tip like an anchor (rope state Mechanism or Anchored: AG decides and documents it in the ADR).
 
 ## AF: W2 design + levels w2_001–w2_005 (existing mechanics)
-**IN PROGRESS (agent, 2026-12-23)** · branch `wp/af-w2-design`
+**DONE (2026-12-23)** · merged · plan in docs/07 §10; w2_001–005 fuzz 200,200,200,200,191; art notes (sluice gate, lily pads, brambles, creel) open
 Owns: `levels/briefs/w2_*.md`, `assets/levels/w2/w2_00{1..5}.json`, `assets/solutions/w2/w2_00{1..5}.solution.json`, `assets/levels/manifest.json` (w2 list), docs/07 new W2 section
 - [ ] W2 10-level plan (slots, teaching order) + briefs for all 10; levels 1–5 built with wind, water and swing; solutions, fuzz ≥ 90 %, difficulty report
 
