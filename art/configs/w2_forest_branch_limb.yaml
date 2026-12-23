@@ -1,0 +1,12 @@
+# Branch limb (WP AH; branch contract): 1 m of bark along +X, r 0.085 at the
+# root end (-X) tapering to 0.05. BranchArt stretches it from the root to the
+# tip and bends it along an arc (kBranchLimbInsets keep the ends).
+name: branch_limb
+world: w2_forest
+category: mechanism
+atlas: w2_forest
+type: static
+source: art/w2_forest/forest_branch_limb.blend
+collection: forest_branch_limb
+layers: [lit]
+size_m: [1.0, 0.17]

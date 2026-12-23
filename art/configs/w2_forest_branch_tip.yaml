@@ -1,0 +1,10 @@
+# Branch tip (WP AH): leafy cluster centred on the limb's tip (where the rope
+# attaches), face-on, turned with the limb's end direction.
+name: branch_tip
+world: w2_forest
+category: mechanism
+atlas: w2_forest
+type: static
+source: art/w2_forest/forest_branch_tip.blend
+collection: forest_branch_tip
+layers: [lit]

@@ -1,0 +1,11 @@
+# Forest solid tile for the `stone` material (WP AH, docs/08 §4): pebbly loam
+# with a grass cap. 1 m face, 0.3 m deep, drawn like the common tiles.
+name: tile_earth
+world: w2_forest
+category: solid
+atlas: w2_forest
+type: static
+source: art/w2_forest/forest_tile_earth.blend
+collection: forest_tile_earth
+layers: [lit]
+size_m: [1.0, 1.044]

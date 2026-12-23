@@ -1,0 +1,16 @@
+# Falling platform (WP AH; fallingPlatform contract, progress/TASKS.md World 2):
+# eight weathered planks on a bark beam, rope-lashed ends, 2.0 x 0.3 x 0.6 m
+# nominal. w2_forest_mechanism_falling_platform_00 intact, _01 about to give
+# way (planks sunk and turned, split beam). FallingPlatformArt 9-slices it
+# over the platform rect: rope ends fixed (kFallingPlatformInsets), deck tiled.
+name: falling_platform
+world: w2_forest
+category: mechanism
+atlas: w2_forest
+type: clip
+source: art/w2_forest/forest_falling_platform.blend
+collection: forest_falling_platform
+layers: [lit]
+frame_range: [1, 2]
+fps: 8
+size_m: [2.0, 0.45]

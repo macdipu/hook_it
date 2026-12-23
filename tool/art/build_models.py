@@ -760,6 +760,233 @@ def water_surface(col):
     foam.location = (0, -0.01, 0)
 
 
+# --------------------------------------------------------------------------
+# World 2 forest kit (WP AH; docs/08 §4 Forest: greens, golden light). All
+# frames go to the w2_forest atlas. Materials are procedural (fixed noise, no
+# seed) and made here, so art/master_scene.blend is not rebuilt. Solid tiles
+# share the common tile's 1 m face and 0.3 m depth and keep their mossy or
+# grassy cap inside the 0.1 m top border (kSolidTileInsets), so the cap is
+# drawn once along the top of a solid and never repeats down a wall.
+# --------------------------------------------------------------------------
+
+FOREST_CAP = 0.025  # moss / grass cap thickness on a tile's front face
+FALLING_PLATFORM_SIZE = (2.0, 0.3, 0.6)  # width, height, depth (nominal)
+FALLING_PLANKS = 8
+# Per plank (cracked frame): turn about Y (deg) and drop (m). Fixed values,
+# no randomness; drops always exceed the corner lift of the turn, so the
+# cracked frame stays inside the intact silhouette.
+FALLING_CRACK = ((3, 0.02), (-4, 0.03), (2, 0.025), (-3, 0.04), (4, 0.035), (-2, 0.02), (3, 0.03), (-4, 0.025))
+FALLING_TILT = (0.6, -0.4, 0.3, -0.7, 0.5, -0.3, 0.4, -0.5)  # intact frame: hand-laid look (deg)
+BRANCH_LIMB_LENGTH = 1.0
+BRANCH_LIMB_ROOT_RADIUS = 0.085
+BRANCH_LIMB_TIP_RADIUS = 0.05
+# Leaves of the branch tip: (x, z, length, screen angle deg, material index).
+BRANCH_LEAVES = (
+    (0.02, 0.10, 0.12, 35, 0), (0.10, 0.16, 0.13, 60, 1), (0.20, 0.12, 0.12, 20, 2),
+    (0.26, 0.03, 0.13, -5, 0), (0.22, -0.08, 0.12, -30, 1), (0.12, -0.14, 0.13, -60, 2),
+    (0.02, -0.10, 0.11, -35, 1), (0.14, 0.03, 0.12, 10, 2), (0.06, 0.02, 0.10, 80, 0),
+    (0.18, -0.02, 0.11, -15, 0), (-0.04, 0.02, 0.10, 100, 2), (0.30, -0.06, 0.10, -20, 2),
+    (0.28, 0.11, 0.10, 30, 1), (0.08, 0.20, 0.10, 75, 0),
+)
+
+
+def _node_material(name: str, roughness: float = 0.8):
+    mat = bpy.data.materials.get(name)
+    if mat is not None:
+        return mat, None, None
+    mat = bpy.data.materials.new(name)
+    mat.use_nodes = True
+    nt = mat.node_tree
+    bsdf = nt.nodes["Principled BSDF"]
+    bsdf.inputs["Roughness"].default_value = roughness
+    bsdf.inputs["Specular IOR Level"].default_value = 0.3
+    return mat, nt, bsdf
+
+
+def _forest_ramp(nt, fac, stops):
+    ramp = nt.nodes.new("ShaderNodeValToRGB")
+    els = ramp.color_ramp.elements
+    els[0].position, els[0].color = stops[0][0], hex_color(stops[0][1])
+    els[1].position, els[1].color = stops[-1][0], hex_color(stops[-1][1])
+    for pos, col in stops[1:-1]:
+        els.new(pos).color = hex_color(col)
+    nt.links.new(fac, ramp.inputs["Fac"])
+    return ramp
+
+
+def _forest_bump(nt, bsdf, height, strength):
+    bump = nt.nodes.new("ShaderNodeBump")
+    bump.inputs["Strength"].default_value = strength
+    nt.links.new(height, bump.inputs["Height"])
+    nt.links.new(bump.outputs["Normal"], bsdf.inputs["Normal"])
+
+
+def _forest_materials():
+    """Bark, moss, earth, weathered planks and three leaf greens."""
+    # Bark: deep furrows running along X (logs and limbs lie along X).
+    mat, nt, bsdf = _node_material("MAT_forest_bark", 0.9)
+    if nt is not None:
+        coords = nt.nodes.new("ShaderNodeTexCoord").outputs["Object"]
+        wave = nt.nodes.new("ShaderNodeTexWave")
+        wave.wave_type, wave.bands_direction = "BANDS", "Z"
+        wave.inputs["Scale"].default_value = 7.0
+        wave.inputs["Distortion"].default_value = 4.0
+        wave.inputs["Detail"].default_value = 3.0
+        wave.inputs["Detail Scale"].default_value = 1.5
+        nt.links.new(coords, wave.inputs["Vector"])
+        ramp = _forest_ramp(nt, wave.outputs["Fac"], [(0.1, "#30221A"), (0.5, "#553A2A"), (0.95, "#74553B")])
+        nt.links.new(ramp.outputs["Color"], bsdf.inputs["Base Color"])
+        _forest_bump(nt, bsdf, wave.outputs["Fac"], 0.6)
+        mat.diffuse_color = hex_color("#5A3F2C")
+    # Moss / grass: soft speckled greens.
+    mat, nt, bsdf = _node_material("MAT_forest_moss", 0.95)
+    if nt is not None:
+        coords = nt.nodes.new("ShaderNodeTexCoord").outputs["Object"]
+        noise = nt.nodes.new("ShaderNodeTexNoise")
+        noise.inputs["Scale"].default_value = 14.0
+        noise.inputs["Detail"].default_value = 6.0
+        nt.links.new(coords, noise.inputs["Vector"])
+        ramp = _forest_ramp(nt, noise.outputs["Fac"], [(0.3, "#3C6B22"), (0.6, "#6FA236"), (0.85, "#A6CC52")])
+        nt.links.new(ramp.outputs["Color"], bsdf.inputs["Base Color"])
+        _forest_bump(nt, bsdf, noise.outputs["Fac"], 0.4)
+        mat.diffuse_color = hex_color("#6FA236")
+    # Earth: dark loam with pale pebbles (Voronoi cells).
+    mat, nt, bsdf = _node_material("MAT_forest_earth", 0.95)
+    if nt is not None:
+        coords = nt.nodes.new("ShaderNodeTexCoord").outputs["Object"]
+        noise = nt.nodes.new("ShaderNodeTexNoise")
+        noise.inputs["Scale"].default_value = 6.0
+        noise.inputs["Detail"].default_value = 5.0
+        nt.links.new(coords, noise.inputs["Vector"])
+        soil = _forest_ramp(nt, noise.outputs["Fac"], [(0.3, "#3A281D"), (0.7, "#674731")])
+        vor = nt.nodes.new("ShaderNodeTexVoronoi")
+        vor.inputs["Scale"].default_value = 6.0
+        nt.links.new(coords, vor.inputs["Vector"])
+        pebble = _forest_ramp(nt, vor.outputs["Distance"], [(0.2, "#FFFFFF"), (0.24, "#000000")])
+        pebble.color_ramp.interpolation = "CONSTANT"
+        mix = nt.nodes.new("ShaderNodeMix")
+        mix.data_type = "RGBA"
+        nt.links.new(pebble.outputs["Color"], mix.inputs["Factor"])
+        nt.links.new(soil.outputs["Color"], mix.inputs["A"])
+        mix.inputs["B"].default_value = hex_color("#8C8172")
+        nt.links.new(mix.outputs["Result"], bsdf.inputs["Base Color"])
+        _forest_bump(nt, bsdf, noise.outputs["Fac"], 0.35)
+        mat.diffuse_color = hex_color("#674731")
+    # Weathered planks: grain along Y (planks lie front to back).
+    mat, nt, bsdf = _node_material("MAT_forest_plank", 0.75)
+    if nt is not None:
+        coords = nt.nodes.new("ShaderNodeTexCoord").outputs["Object"]
+        wave = nt.nodes.new("ShaderNodeTexWave")
+        wave.wave_type, wave.bands_direction = "BANDS", "X"
+        wave.inputs["Scale"].default_value = 5.0
+        wave.inputs["Distortion"].default_value = 2.0
+        wave.inputs["Detail"].default_value = 2.0
+        nt.links.new(coords, wave.inputs["Vector"])
+        ramp = _forest_ramp(nt, wave.outputs["Fac"], [(0.2, "#5E4732"), (0.6, "#7E6446"), (1.0, "#9C8160")])
+        nt.links.new(ramp.outputs["Color"], bsdf.inputs["Base Color"])
+        _forest_bump(nt, bsdf, wave.outputs["Fac"], 0.25)
+        mat.diffuse_color = hex_color("#937A59")
+    for i, color in enumerate(("#4E9A33", "#74B83F", "#9CCB4A")):
+        mat, nt, bsdf = _node_material(f"MAT_forest_leaf_{i}", 0.55)
+        if nt is not None:
+            bsdf.inputs["Base Color"].default_value = hex_color(color)
+            bsdf.inputs["Subsurface Weight"].default_value = 0.15
+            bsdf.inputs["Emission Color"].default_value = hex_color(color)
+            bsdf.inputs["Emission Strength"].default_value = 0.08
+            mat.diffuse_color = hex_color(color)
+    _mech_material("MAT_forest_rope", "#B08F55", roughness=0.9)
+    _mech_material("MAT_forest_crack", "#1A120C", roughness=1.0)
+
+
+def _forest_tile(col, name, body_mat, cap_mat, bevel):
+    """1 m solid tile with a [cap_mat] cap on top (inside the top border)."""
+    _forest_materials()
+    s, d, c = SOLID_TILE, SOLID_TILE_DEPTH, FOREST_CAP
+    box(col, f"{name}_body", (s, d, s - c), loc=(0, 0, -c / 2), mat=body_mat, bevel=bevel)
+    box(col, f"{name}_cap", (s, d, c + 0.01), loc=(0, 0, s / 2 - (c + 0.01) / 2), mat=cap_mat, bevel=0.008)
+
+
+def forest_tile_log(col):
+    """Forest `wood`: dark furrowed bark with a moss cap."""
+    _forest_tile(col, "forest_tile_log", "MAT_forest_bark", "MAT_forest_moss", 0.04)
+
+
+def forest_tile_earth(col):
+    """Forest `stone`: pebbly loam with a grass cap."""
+    _forest_tile(col, "forest_tile_earth", "MAT_forest_earth", "MAT_forest_moss", 0.03)
+
+
+def forest_falling_platform(col):
+    """Cracked plank deck on a bark beam, rope-lashed ends (9-sliced, middle tiled).
+
+    Frame 1 is intact; frame 2 is about to give way: planks turned and sunk,
+    a dark split along the beam.
+    """
+    _forest_materials()
+    w, h, d = FALLING_PLATFORM_SIZE
+    box(col, "falling_platform_beam", (w - 0.04, d - 0.02, h * 0.6), loc=(0, 0, -h * 0.2), mat="MAT_forest_bark",
+        bevel=0.03)
+    pitch = w / FALLING_PLANKS
+    for i in range(FALLING_PLANKS):
+        x = -w / 2 + pitch * (i + 0.5)
+        p = box(col, f"falling_platform_plank_{i}", (pitch - 0.015, d, h * 0.4), mat="MAT_forest_plank", bevel=0.012)
+        turn, drop = FALLING_CRACK[i]
+        for frame, angle, z in ((1, FALLING_TILT[i], h * 0.3), (2, turn, h * 0.3 - drop)):
+            p.location = (x, 0, z)
+            p.rotation_euler = (0, math.radians(angle), 0)
+            p.keyframe_insert("location", index=2, frame=frame)
+            p.keyframe_insert("rotation_euler", index=1, frame=frame)
+    for side, x in (("n", -w / 2 + 0.12), ("p", w / 2 - 0.12)):
+        box(col, f"falling_platform_rope_{side}", (0.05, d + 0.02, h + 0.004), loc=(x, 0, 0), mat="MAT_forest_rope",
+            bevel=0.015)
+    crack = box(col, "falling_platform_split", (w * 0.55, 0.01, 0.025), loc=(0.05, -d / 2 + 0.006, -h * 0.2),
+                mat="MAT_forest_crack")
+    for frame, sx in ((1, 0.0), (2, 1.0)):
+        crack.scale = (sx, 1.0, 1.0)
+        crack.keyframe_insert("scale", index=0, frame=frame)
+
+
+def forest_branch_limb(col):
+    """1 m bark limb along +X, thick at the root end (-X), tapering to the tip."""
+    _forest_materials()
+    bpy.ops.mesh.primitive_cone_add(radius1=BRANCH_LIMB_ROOT_RADIUS, radius2=BRANCH_LIMB_TIP_RADIUS,
+                                    depth=BRANCH_LIMB_LENGTH, rotation=(0, math.pi / 2, 0), vertices=32)
+    limb = bpy.context.active_object
+    limb.name = limb.data.name = "branch_limb"
+    bpy.ops.object.transform_apply(location=False, rotation=True, scale=False)
+    _finish(limb, col, ["MAT_forest_bark"])
+
+
+def forest_branch_root(col):
+    """Bark knot where the limb meets the trunk (the hinge), with a moss cap."""
+    _forest_materials()
+    knot = sphere(col, "branch_root_knot", 0.15, mat="MAT_forest_bark", segments=32, rings=16)
+    knot.scale = (1.0, 0.8, 1.1)
+    cap = sphere(col, "branch_root_moss", 0.11, loc=(-0.02, -0.02, 0.1), mat="MAT_forest_moss", segments=24, rings=12)
+    cap.scale = (1.0, 0.8, 0.45)
+    for i, (x, z, a) in enumerate(((-0.13, -0.06, 200), (0.04, -0.15, 290))):
+        bpy.ops.mesh.primitive_cone_add(radius1=0.035, radius2=0.012, depth=0.09, location=(x, 0, z),
+                                        rotation=(0, math.radians(90 - a), 0), vertices=12)
+        stub = bpy.context.active_object
+        stub.name = stub.data.name = f"branch_root_stub_{i}"
+        _finish(stub, col, ["MAT_forest_bark"])
+
+
+def forest_branch_tip(col):
+    """Leafy cluster drawn at the limb's tip, face-on (flat in depth)."""
+    _forest_materials()
+    bpy.ops.mesh.primitive_cone_add(radius1=0.03, radius2=0.01, depth=0.2, location=(0.0, 0, 0),
+                                    rotation=(0, math.pi / 2, 0), vertices=12)
+    twig = bpy.context.active_object
+    twig.name = twig.data.name = "branch_tip_twig"
+    _finish(twig, col, ["MAT_forest_bark"])
+    for i, (x, z, length, angle, m) in enumerate(BRANCH_LEAVES):
+        leaf = sphere(col, f"branch_tip_leaf_{i:02d}", 1.0, loc=(x - 0.13, -0.02 - 0.004 * i, z),
+                      mat=f"MAT_forest_leaf_{m}", segments=24, rings=12)
+        leaf.scale = (length, 0.012, length * 0.45)
+        leaf.rotation_euler = (0, math.radians(-angle), 0)
+
+
 MODELS = {
     "rubber_ball": ("payloads", rubber_ball),
     "iron_ball": ("payloads", iron_ball),
@@ -795,6 +1022,12 @@ MODELS = {
     "saw": ("props", saw),
     "electric_node": ("props", electric_node),
     "water_surface": ("props", water_surface),
+    "forest_tile_log": ("w2_forest", forest_tile_log),
+    "forest_tile_earth": ("w2_forest", forest_tile_earth),
+    "forest_falling_platform": ("w2_forest", forest_falling_platform),
+    "forest_branch_limb": ("w2_forest", forest_branch_limb),
+    "forest_branch_root": ("w2_forest", forest_branch_root),
+    "forest_branch_tip": ("w2_forest", forest_branch_tip),
 }
 
 

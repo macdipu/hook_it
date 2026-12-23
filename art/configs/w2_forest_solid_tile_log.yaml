@@ -1,0 +1,13 @@
+# Forest solid tile for the `wood` material (WP AH, docs/08 §4): dark furrowed
+# bark with a moss cap. Same 1 m face and 0.3 m depth as the common tiles, so
+# SolidArt draws it with the same 9-slice insets (kSolidTileInsets) in forest
+# levels; other worlds keep common_solid_tile_wood.
+name: tile_log
+world: w2_forest
+category: solid
+atlas: w2_forest
+type: static
+source: art/w2_forest/forest_tile_log.blend
+collection: forest_tile_log
+layers: [lit]
+size_m: [1.0, 1.044]

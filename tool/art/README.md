@@ -23,7 +23,7 @@ PY="/c/Program Files/Blender Foundation/Blender 4.5/4.5/python/bin/python.exe"
 ## Rebuild everything from scratch
 
 ```bash
-bash tool/art/build_all.sh        # ~2 min: scene, models, 155 renders, 6 atlases, validation
+bash tool/art/build_all.sh        # ~3 min: scene, models, 162 renders, 9 atlases, validation
 ```
 
 That runs these five steps (each one can also be run by itself):
@@ -186,6 +186,45 @@ To rebuild only these assets:
 "$BLENDER" -b art/master_scene.blend --python tool/art/render_sprites.py -- --config mechanism_gate   # one --config per asset
 "$PY" tool/art/pack_atlases.py --atlas common   # needs every common render in art/out (run --all once)
 "$PY" tool/art/validate_assets.py
+```
+
+## World 2 forest kit (WP AH)
+
+Modelled in `build_models.py` (section "World 2 forest kit") under
+`art/w2_forest/`, packed into their own atlas `w2_forest`
+(`assets/images/w2_forest/<tier>/`), loaded only for forest levels. The
+procedural materials (`MAT_forest_bark`, `_moss`, `_earth`, `_plank`,
+`_leaf_0..2`, `_rope`, `_crack`) are made in the model script, so
+`art/master_scene.blend` is not rebuilt.
+
+| Config | Frame(s) | Nominal size (m) | Runtime |
+|---|---|---|---|
+| `w2_forest_solid_tile_log` | `w2_forest_solid_tile_log` | 1 m face, 0.3 deep | `SolidArt` for `wood` in forest levels (`kForestSolidTiles`) |
+| `w2_forest_solid_tile_earth` | `w2_forest_solid_tile_earth` | 1 m face, 0.3 deep | `SolidArt` for `stone` in forest levels |
+| `w2_forest_falling_platform` | `w2_forest_mechanism_falling_platform_00` (intact), `_01` (cracked) | 2.0 × 0.3 × 0.6 | `FallingPlatformArt`: tiled 9-slice, rope ends fixed (`kFallingPlatformInsets` 0.25 m) |
+| `w2_forest_branch_limb` | `w2_forest_mechanism_branch_limb` | 1.0 long, r 0.085 → 0.05 | `BranchArt`: stretched root → tip, ends fixed (`kBranchLimbEndInset` 0.1 m), bent along an arc |
+| `w2_forest_branch_root` | `w2_forest_mechanism_branch_root` | ~0.3 knot | `BranchArt`: at the root, not turned |
+| `w2_forest_branch_tip` | `w2_forest_mechanism_branch_tip` | ~0.5 leaf cluster | `BranchArt`: at the tip, turned with the end direction |
+
+- **Tiles:** same 1 m face and 0.3 m depth as the common tiles, so
+  `kSolidTileInsets` applies. The moss / grass cap (`FOREST_CAP` 0.025 m
+  on the front face plus the visible top face) sits inside the 0.1 m top
+  border, so it is drawn once along the top of a solid, never down a wall.
+- **Falling platform:** 8 planks of 0.25 m, so the 0.25 m 9-slice border
+  cuts at a plank gap. The cracked frame sinks and turns each plank by
+  fixed amounts (`FALLING_CRACK`) and shows a split in the beam; drops
+  always exceed the corner lift, so both frames share one silhouette.
+- **Branch:** the limb's thick end is at -X (the root). The knot and leaf
+  cluster are centred on their pivots (root and tip).
+- **Background:** drawn in code (`ThemeBackground`), no frames.
+
+To rebuild only the forest kit:
+
+```bash
+"$BLENDER" -b art/master_scene.blend --python tool/art/build_models.py -- --only forest_tile_log,forest_tile_earth,forest_falling_platform,forest_branch_limb,forest_branch_root,forest_branch_tip
+"$BLENDER" -b art/master_scene.blend --python tool/art/render_sprites.py -- --config w2_forest_solid_tile_log --config w2_forest_solid_tile_earth --config w2_forest_falling_platform --config w2_forest_branch_limb --config w2_forest_branch_root --config w2_forest_branch_tip
+"$PY" tool/art/pack_atlases.py --atlas w2_forest   # only needs the w2_forest renders
+"$PY" tool/art/validate_assets.py                   # after build_all.sh, or --skip-renders on a clean checkout
 ```
 
 ## Conventions and decisions
