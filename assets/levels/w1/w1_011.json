@@ -1,0 +1,52 @@
+{
+  "schemaVersion": 1,
+  "id": "w1_011",
+  "worldId": "w1",
+  "index": 11,
+  "name": "Ceiling Trolley",
+  "world": { "width": 10, "height": 17.78, "gravity": [0, 10] },
+
+  "launcher": { "position": [1.4, 2.0], "minAngle": -30, "maxAngle": 120 },
+
+  "payloads": [
+    { "id": "p1", "kind": "woodBox", "position": [2.6, 6.2] }
+  ],
+
+  "anchors": [
+    {
+      "id": "a1", "position": [2.0, 3.0],
+      "movement": { "path": [[2.0, 3.0], [8.2, 3.0]], "period": 5.0, "mode": "pingpong", "phase": 0.667 }
+    }
+  ],
+
+  "targets": [
+    { "id": "t1", "kind": "basket", "position": [6.7, 16.4], "size": [1.3, 1.6], "accepts": ["p1"] }
+  ],
+
+  "solids": [
+    { "id": "floor", "type": "box", "position": [5, 17.5], "size": [10, 0.6], "material": "wood" },
+    { "id": "wallL", "type": "box", "position": [0.15, 8.89], "size": [0.3, 17.78], "material": "wood" },
+    { "id": "wallR", "type": "box", "position": [9.85, 8.89], "size": [0.3, 17.78], "material": "wood" },
+    { "id": "shelf", "type": "box", "position": [2.6, 6.8], "size": [1.2, 0.4], "material": "wood" },
+    { "id": "wallMid", "type": "box", "position": [5.8, 12.3], "size": [0.4, 9.8], "material": "stone" },
+    { "id": "divider", "type": "box", "position": [7.55, 16.0], "size": [0.3, 2.4], "material": "wood" }
+  ],
+
+  "mechanisms": [],
+  "hazards": [
+    { "id": "h1", "kind": "spikes", "position": [2.95, 17.0], "size": [5.3, 0.4], "angle": 0 },
+    { "id": "h2", "kind": "spikes", "position": [8.7, 17.0], "size": [2.0, 0.4], "angle": 0 }
+  ],
+  "zones": [],
+  "gears": [
+    { "id": "g1", "position": [7.0, 6.2] }
+  ],
+
+  "deliveries": [
+    { "payloadId": "p1", "targetId": "t1" }
+  ],
+
+  "stars": { "maxMoves": 2 },
+
+  "tutorial": null
+}

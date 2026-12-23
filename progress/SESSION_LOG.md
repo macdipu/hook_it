@@ -13,3 +13,7 @@ Append-only. Written by `bash scripts/session.sh end "summary" "next"`.
 ### 2026-12-12 20:31 · machine: chowdhury · branch: wp/j-wiring@f579c16
 - **Summary:** WP J: paid hints, presentation (settings+cosmetics) to game, atlas preload, graphics-quality tier override
 - **Next:** Integrator: merge wp/j-wiring; apply J doc requests (docs/09 §4, 14 §5, 03 §4, 06/08 reduce motion)
+
+### 2026-12-24 03:34 · machine: chowdhury · branch: wp/aj-w1-011-015@ca43292
+- **Summary:** AJ: built W1 cycle B w1_011-w1_015 (moving anchor, pressure plate, seesaw catapult, spring pad, plate+door combine) with briefs, solutions and progress/notes/AJ.md; fuzz 198/200/200/200/186; w1_013 easier than band, w1_015 +-12t 75%
+- **Next:** Integrator: merge wp/aj-w1-011-015, fold progress/notes/AJ.md into docs/07; playtest w1_013 and w1_015 difficulty
