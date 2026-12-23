@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "id": "w2_006",
+  "worldId": "w2",
+  "index": 6,
+  "name": "Rotten Plank",
+  "world": { "width": 10, "height": 17.78, "gravity": [0, 10] },
+
+  "launcher": { "position": [8.2, 2.0], "minAngle": -15, "maxAngle": 195 },
+
+  "payloads": [
+    { "id": "p1", "kind": "woodBox", "position": [2.2, 7.0] }
+  ],
+
+  "anchors": [],
+
+  "targets": [
+    { "id": "t1", "kind": "basket", "position": [5.5, 16.4], "size": [2.0, 1.6], "accepts": ["p1"] }
+  ],
+
+  "solids": [
+    { "id": "floor", "type": "box", "position": [5, 17.5], "size": [10, 0.6], "material": "wood" },
+    { "id": "wallL", "type": "box", "position": [0.15, 8.89], "size": [0.3, 17.78], "material": "wood" },
+    { "id": "wallR", "type": "box", "position": [9.85, 8.89], "size": [0.3, 17.78], "material": "wood" },
+    { "id": "ceiling", "type": "box", "position": [5, 0.5], "size": [10, 1.0], "material": "wood" },
+    { "id": "basketL", "type": "box", "position": [4.35, 16.1], "size": [0.3, 2.2], "material": "wood" },
+    { "id": "trunk", "type": "poly", "points": [[6.5, 10.9], [7.9, 12.4], [7.9, 17.2], [6.5, 17.2]], "material": "wood" }
+  ],
+
+  "mechanisms": [
+    { "id": "plank", "kind": "fallingPlatform", "position": [2.2, 7.525], "size": [1.4, 0.25], "fallDelay": 1.5 }
+  ],
+
+  "hazards": [
+    { "id": "h1", "kind": "fire", "position": [2.25, 16.8], "size": [3.9, 0.8] }
+  ],
+
+  "zones": [],
+  "gears": [
+    { "id": "g1", "position": [4.3, 9.4] }
+  ],
+
+  "deliveries": [
+    { "payloadId": "p1", "targetId": "t1" }
+  ],
+
+  "stars": { "maxMoves": 1 },
+
+  "tutorial": null
+}

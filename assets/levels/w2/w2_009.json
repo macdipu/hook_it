@@ -1,0 +1,53 @@
+{
+  "schemaVersion": 1,
+  "id": "w2_009",
+  "worldId": "w2",
+  "index": 9,
+  "name": "Heavy Heart",
+  "world": { "width": 10, "height": 17.78, "gravity": [0, 10] },
+
+  "launcher": { "position": [4.0, 2.0], "minAngle": -15, "maxAngle": 195 },
+
+  "payloads": [
+    { "id": "p1", "kind": "ironBall", "position": [1.0, 8.5], "tags": ["iron"] },
+    { "id": "p2", "kind": "woodBox", "position": [8.4, 6.52], "tags": ["crate"] }
+  ],
+
+  "anchors": [],
+
+  "targets": [
+    { "id": "t1", "kind": "basket", "position": [8.1, 16.0], "size": [3.2, 2.4], "accepts": ["p1", "p2"] }
+  ],
+
+  "solids": [
+    { "id": "floor", "type": "box", "position": [5, 17.5], "size": [10, 0.6], "material": "wood" },
+    { "id": "wallL", "type": "box", "position": [0.15, 8.89], "size": [0.3, 17.78], "material": "wood" },
+    { "id": "wallR", "type": "box", "position": [9.85, 8.89], "size": [0.3, 17.78], "material": "wood" },
+    { "id": "ceiling", "type": "box", "position": [5, 0.5], "size": [10, 1.0], "material": "wood" },
+    { "id": "roof", "type": "box", "position": [8.05, 5.6], "size": [3.3, 0.4], "material": "wood" },
+    { "id": "basketL", "type": "box", "position": [6.45, 14.1], "size": [0.3, 6.2], "material": "wood" }
+  ],
+
+  "mechanisms": [
+    { "id": "plank", "kind": "fallingPlatform", "position": [1.0, 9.025], "size": [1.2, 0.25], "fallDelay": 1.2 },
+    { "id": "bough", "kind": "branch", "position": [9.7, 7.0], "length": 3.0, "angle": 180, "stiffness": 2.0, "damping": 0.5, "breakForce": 85 }
+  ],
+
+  "hazards": [
+    { "id": "h1", "kind": "spikes", "position": [3.3, 16.95], "size": [6.0, 0.5], "angle": 0 }
+  ],
+
+  "zones": [],
+  "gears": [
+    { "id": "g1", "position": [7.4, 11.0] }
+  ],
+
+  "deliveries": [
+    { "payloadId": "p1", "targetId": "t1" },
+    { "payloadId": "p2", "targetId": "t1" }
+  ],
+
+  "stars": { "maxMoves": 2 },
+
+  "tutorial": null
+}

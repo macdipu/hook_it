@@ -1,0 +1,53 @@
+{
+  "schemaVersion": 1,
+  "id": "w2_007",
+  "worldId": "w2",
+  "index": 7,
+  "name": "Short Fuse",
+  "world": { "width": 10, "height": 17.78, "gravity": [0, 10] },
+
+  "launcher": { "position": [8.2, 2.0], "minAngle": -15, "maxAngle": 195 },
+
+  "payloads": [
+    { "id": "p1", "kind": "woodBox", "position": [2.0, 6.5] },
+    { "id": "p2", "kind": "rubberBall", "position": [0.8, 6.0] }
+  ],
+
+  "anchors": [],
+
+  "targets": [
+    { "id": "t1", "kind": "basket", "position": [5.7, 16.4], "size": [2.6, 1.6], "accepts": ["p1", "p2"] }
+  ],
+
+  "solids": [
+    { "id": "floor", "type": "box", "position": [5, 17.5], "size": [10, 0.6], "material": "wood" },
+    { "id": "wallL", "type": "box", "position": [0.15, 8.89], "size": [0.3, 17.78], "material": "wood" },
+    { "id": "wallR", "type": "box", "position": [9.85, 8.89], "size": [0.3, 17.78], "material": "wood" },
+    { "id": "ceiling", "type": "box", "position": [5, 0.5], "size": [10, 1.0], "material": "wood" },
+    { "id": "basketL", "type": "box", "position": [4.25, 16.1], "size": [0.3, 2.2], "material": "wood" },
+    { "id": "trunk", "type": "poly", "points": [[7.0, 12.2], [8.4, 13.7], [8.4, 17.2], [7.0, 17.2]], "material": "wood" }
+  ],
+
+  "mechanisms": [
+    { "id": "plankA", "kind": "fallingPlatform", "position": [2.0, 7.025], "size": [1.4, 0.25], "fallDelay": 1.2 },
+    { "id": "plankB", "kind": "fallingPlatform", "position": [0.85, 6.475], "size": [0.9, 0.25], "fallDelay": 3.5 }
+  ],
+
+  "hazards": [
+    { "id": "h1", "kind": "spikes", "position": [2.2, 16.95], "size": [3.8, 0.5], "angle": 0 }
+  ],
+
+  "zones": [],
+  "gears": [
+    { "id": "g1", "position": [4.3, 9.4] }
+  ],
+
+  "deliveries": [
+    { "payloadId": "p1", "targetId": "t1" },
+    { "payloadId": "p2", "targetId": "t1" }
+  ],
+
+  "stars": { "maxMoves": 2 },
+
+  "tutorial": null
+}

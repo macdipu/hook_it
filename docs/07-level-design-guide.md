@@ -156,3 +156,34 @@ w1_005 is in the right place for angle: the second shot has a 0.130 rad window, 
 - **w1_005 (applied, WP AD2, 2026-12-23):** the basket moved right of the launcher (centre x 1.7 → 4.0, 2.8 → 2.0 m wide, a wall on each side at x 2.85 and 5.15), so a box hanging under the launcher (x 1.6) misses it and both boxes must be let go mid-swing. The first box is reeled out of the pit, the reel is stopped so it swings (it bounces off the left wall, which evens out the swing), and the shot at the shelf box drops it as it swings right. The shelf box is reeled off the shelf, the reel is stopped at about 4.4 m, and it is released as it swings right. Gear g2 moved onto the shelf box's swing (4.0, 3.0 → 3.9, 5.8). Windows: second fire 82 ticks, release 75, shelf-box reel start 28 and reel stop 37 (was ±120 for the release); 88 % at ±12 ticks (was 100 %), 66 % at ±0.08 rad (was 56 %); fuzz 198/200 (was 200/200). The angle windows are unchanged.
 - **w1_010 (applied, WP AE, 2026-12-21):** layout unchanged. Only the gap between the anchor fire and the release decides the outcome: it wins for a gap of 184–219 ticks except 201, 211 and 212, and the gear needs 197 or more. The release moved from tick 350 to 344 (gap 194, the anchor fire stays at 150), so both now sit mid-window (anchor fire −6..+10, release −10..+6). ±3 ticks 100 % (was 90 %), fuzz 193/200 (was 191). The recorded solution now skips the gear: a gear-taking gap (202–210) has only a 9-tick window. The lever shot (0.060 rad) is unchanged and fine for slot 10.
 - **w1_001, w1_002, w1_003, w1_004, w1_008:** no change.
+
+## 10. World 2 (Forest), levels 6–10 (as built, WP AI)
+
+Slots 6–10 of cycle A teach the two World 2 mechanisms (04-physics-spec.md §8.2, ADR-0020) and end with the cycle's mini-boss. Briefs: `levels/briefs/w2_006.md`–`w2_010.md`. Levels 1–5 (wind, water) and the full W2 plan are WP AF's; merge these rows into its W2 table. Every level's `maxMoves` equals the moves in its recorded solution, and every recorded solution takes all gears.
+
+| Level | Name | Slot | New idea | maxMoves | Gears | Fuzz |
+|---|---|---|---|---|---|---|
+| w2_006 | Rotten Plank | Introduce | Falling platform: the box rests on a rotten plank (1.5 s) over fire; hook it in time, and the plank's drop starts the swing that throws it into the basket | 1 | 1 | 200/200 (100 %) |
+| w2_007 | Short Fuse | Practice | Two planks with different delays (1.2 s, 3.5 s) set the order; the shot that saves the ball lets go of the box mid-swing | 2 | 1 | 200/200 (100 %) |
+| w2_008 | Springy Bough | Introduce | Branch: retarget a reeled-up box to the bough tip, swing and throw it into a nest on a high ledge under thorns | 2 | 1 | 196/200 (98 %) |
+| w2_009 | Heavy Heart | Combine | Branch `breakForce`: a crate rests on a bough under a roof; only the jerk of a swinging iron ball (started by a rotten plank) snaps it, dropping crate and iron into the basket | 2 | 1 | 200/200 (100 %) |
+| w2_010 | Storm Canopy | Mini-boss | All of it: plank fuses order the payloads, a gust over the roof nest blows slow drops off, the iron snaps the bough over its bin | 3 | 1 | 200/200 (100 %) |
+
+Puzzle requirements: the falling platform's delay matters in w2_006, w2_007, w2_009 and w2_010 (a timer from spawn); a branch snapping is the point of w2_009 and the last stage of w2_010.
+
+Tolerance (`tool/difficulty_report.dart`, defaults, seed 1; same method as §9; measured on `93d3ff6` plus these levels). Fire ticks bound by tick 0 are left out, as in §9.
+
+| Level | Slot | Tightest ticks (command) | Tightest angle, rad (shot) | ±0.05 rad | ±0.08 rad | ±6 t | ±12 t |
+|---|---|---|---|---|---|---|---|
+| w2_006 | Introduce | 28 (release) | 0.185 (box) | 100 % | 100 % | 100 % | 100 % |
+| w2_007 | Practice | 28 (release; ball shot 29) | 0.130 (ball) | 100 % | 84 % | 100 % | 100 % |
+| w2_008 | Introduce | 28 (tip shot, release) | 0.230 (tip) | 100 % | 100 % | 97 % | 70 % |
+| w2_009 | Combine | 26 (tip shot) | 0.145 (tip) | 100 % | 90 % | 100 % | 94 % |
+| w2_010 | Mini-boss | 20 (iron shot; tip shot 23) | 0.140 (tip) | 100 % | 86 % | 100 % | 74 % |
+
+Read against §9: by the tightest window, slots 6–8 sit at w1_009's level (28 vs 30 ticks), w2_009 between w1_008 and w1_009, and the mini-boss just looser than w1_010 (20 vs 17 ticks) with a similar ±12-tick rate (74 % vs 68 %). w2_006 and w2_007 are 100 % at ±12 ticks, more forgiving than late W1 under that measure; w2_008 drops to 70 % because it chains five timed commands. No playtest yet.
+
+Engine behaviour these levels rely on:
+- **A payload resting on a falling platform at spawn touches it at tick 0**, so the fall comes exactly `round(fallDelay × 60)` ticks after the level starts. A falling platform drops through solids and blocks the hook while it falls.
+- **Retargeting a held payload to a branch tip anchors it with the current distance as the rope length**; a fast payload then jerks the rope taut. The jerk, not the static weight, is what exceeds `breakForce` in w2_009 and w2_010 (an iron ball weighs ~38 N; both use 85 N). Near the threshold the outcome flips from tick to tick, so keep the recorded shot in the middle of the snapping window.
+- **Wind on a resting payload:** 6 m/s² is less than wood friction (0.8 × g), so the crate stays on the w2_010 nest once it has stopped.
