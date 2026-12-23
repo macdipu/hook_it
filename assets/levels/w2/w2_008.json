@@ -1,0 +1,53 @@
+{
+  "schemaVersion": 1,
+  "id": "w2_008",
+  "worldId": "w2",
+  "index": 8,
+  "name": "Springy Bough",
+  "world": { "width": 10, "height": 17.78, "gravity": [0, 10] },
+
+  "launcher": { "position": [1.4, 2.0], "minAngle": -15, "maxAngle": 195 },
+
+  "payloads": [
+    { "id": "p1", "kind": "woodBox", "position": [1.6, 6.0] }
+  ],
+
+  "anchors": [],
+
+  "targets": [
+    { "id": "t1", "kind": "basket", "position": [8.85, 7.8], "size": [1.5, 1.2], "accepts": ["p1"] }
+  ],
+
+  "solids": [
+    { "id": "floor", "type": "box", "position": [5, 17.5], "size": [10, 0.6], "material": "wood" },
+    { "id": "wallL", "type": "box", "position": [0.15, 8.89], "size": [0.3, 17.78], "material": "wood" },
+    { "id": "wallR", "type": "box", "position": [9.85, 8.89], "size": [0.3, 17.78], "material": "wood" },
+    { "id": "ceiling", "type": "box", "position": [5, 0.5], "size": [10, 1.0], "material": "wood" },
+    { "id": "shelf", "type": "box", "position": [1.1, 6.6], "size": [1.6, 0.4], "material": "wood" },
+    { "id": "trunk", "type": "box", "position": [7.9, 2.5], "size": [0.6, 3.0], "material": "wood" },
+    { "id": "ledge", "type": "box", "position": [8.75, 8.6], "size": [2.0, 0.4], "material": "wood" },
+    { "id": "lip", "type": "box", "position": [7.9, 7.9], "size": [0.3, 1.0], "material": "wood" }
+  ],
+
+  "mechanisms": [
+    { "id": "bough", "kind": "branch", "position": [7.6, 3.2], "length": 2.6, "angle": 180, "stiffness": 2.0, "damping": 0.5 }
+  ],
+
+  "hazards": [
+    { "id": "h1", "kind": "spikes", "position": [6.2, 16.95], "size": [7.0, 0.5], "angle": 0 },
+    { "id": "thorns", "kind": "spikes", "position": [9.0, 3.75], "size": [1.4, 0.4], "angle": 0 }
+  ],
+
+  "zones": [],
+  "gears": [
+    { "id": "g1", "position": [8.4, 5.7] }
+  ],
+
+  "deliveries": [
+    { "payloadId": "p1", "targetId": "t1" }
+  ],
+
+  "stars": { "maxMoves": 2 },
+
+  "tutorial": null
+}

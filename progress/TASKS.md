@@ -287,7 +287,7 @@ Owns: `art/**`, `tool/art/**`, `assets/images/w2_forest/**`, ADD-only `lib/game/
 - [ ] Forest background (sky, treetops), forest solid materials, falling-platform + branch art per the contract, theme picked from the world of the level
 
 ## AI: Levels w2_006–w2_010 (new mechanics)
-**IN PROGRESS (agent, 2026-12-23)** · branch `wp/ai-w2-levels-b`
+**DONE (2026-12-23)** · merged · fuzz 200,200,196,200,200; w2_006/007 100 % at ±12 t (looser than plan: playtest); 009/010 rely on breakForce 85 (sensitive to physics changes)
 Owns: `levels/briefs/w2_0{06..10}.md`, `assets/levels/w2/w2_0{06..10}.json`, their solutions, docs/07 W2 rows for these levels (manifest entries are added by the integrator)
 - [ ] Falling platforms and branches taught in slots 6–9, mini-boss 10; fuzz ≥ 180/200; difficulty report
 

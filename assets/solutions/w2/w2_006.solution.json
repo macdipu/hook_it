@@ -1,0 +1,14 @@
+{
+  "schemaVersion": 1,
+  "levelId": "w2_006",
+  "recordedWith": "1.0.0+1",
+  "expect": {
+    "result": "won",
+    "maxTick": 360,
+    "moves": 1
+  },
+  "commands": [
+    { "t": 36, "type": "fire", "angle": 2.447 },
+    { "t": 125, "type": "release" }
+  ]
+}

@@ -178,7 +178,7 @@ W2 starts a little above late W1 and rises. Baseline (W1 6–10, §9): tightest 
 | 10 | Mini-boss | All four: wind, water, falling platform, branch | 14–20 | 45–60 % | 90–95 % |
 
 ### 10.2 The ten slots
-Levels 1–5 are built (§10.3). Levels 6–10 are the plan WP AI builds from, using only the contract fields: `fallingPlatform` (`position`, `size`, `angle`, `fallDelay`, default 1.0 s after a payload first touches it) and `branch` (`position` = root, `length`, `angle`, `stiffness` 2 Hz, `damping` 0.5, optional `breakForce`). A branch tip behaves like an anchor: tether a payload first, then retarget to the tip (ADR-0020).
+Levels 1–5 are built (§10.3); levels 6–10 were built differently (§10.6). Levels 6–10 below are the original plan, using only the contract fields: `fallingPlatform` (`position`, `size`, `angle`, `fallDelay`, default 1.0 s after a payload first touches it) and `branch` (`position` = root, `length`, `angle`, `stiffness` 2 Hz, `damping` 0.5, optional `breakForce`). A branch tip behaves like an anchor: tether a payload first, then retarget to the tip (ADR-0020).
 
 1. **w2_001 Tailwind** (Teach, wind): reel a box up into a wind band, it swings out on the rope; release over a tall trunk into the basket. 1 move, 1 gear.
 2. **w2_002 Lily Pond** (Teach, water): throw a box from a swing into a deep pond; it floats up onto the lily pad on the surface (without water it would sit below the pad). 1 move, 1 gear.
@@ -221,3 +221,36 @@ All five win 100 % at ±0.05 rad alone and ±3 ticks alone. Launchers: W1's cran
 - **Thorns:** spikes under the canopy (w2_004, `angle` 180) should look like brambles.
 - **Trunk, logs, banks and beams** are plain `wood` and `stone` box solids; forest solid art per material is enough.
 - **Format:** nothing the levels needed was missing. Two things would help later levels: a water **current** (horizontal flow inside a water zone; w2_005 uses a separate wind zone just over the surface instead), and a way to mark a level's visual **zone layering** (the wind band over water in w2_005 overlaps the water's surface).
+
+### 10.6 Levels 6–10 (as built, WP AI, 2026-12-23)
+
+WP AI started before the §10.2 plan reached main, so it designed slots 6–10 from the same cycle; the built levels (below) replace the plan names and layouts of §10.2 items 6–10.
+
+Slots 6–10 of cycle A teach the two World 2 mechanisms (04-physics-spec.md §8.2, ADR-0020) and end with the cycle's mini-boss. Briefs: `levels/briefs/w2_006.md`–`w2_010.md`. Levels 1–5 (wind, water) and the full W2 plan are WP AF's; merge these rows into its W2 table. Every level's `maxMoves` equals the moves in its recorded solution, and every recorded solution takes all gears.
+
+| Level | Name | Slot | New idea | maxMoves | Gears | Fuzz |
+|---|---|---|---|---|---|---|
+| w2_006 | Rotten Plank | Introduce | Falling platform: the box rests on a rotten plank (1.5 s) over fire; hook it in time, and the plank's drop starts the swing that throws it into the basket | 1 | 1 | 200/200 (100 %) |
+| w2_007 | Short Fuse | Practice | Two planks with different delays (1.2 s, 3.5 s) set the order; the shot that saves the ball lets go of the box mid-swing | 2 | 1 | 200/200 (100 %) |
+| w2_008 | Springy Bough | Introduce | Branch: retarget a reeled-up box to the bough tip, swing and throw it into a nest on a high ledge under thorns | 2 | 1 | 196/200 (98 %) |
+| w2_009 | Heavy Heart | Combine | Branch `breakForce`: a crate rests on a bough under a roof; only the jerk of a swinging iron ball (started by a rotten plank) snaps it, dropping crate and iron into the basket | 2 | 1 | 200/200 (100 %) |
+| w2_010 | Storm Canopy | Mini-boss | All of it: plank fuses order the payloads, a gust over the roof nest blows slow drops off, the iron snaps the bough over its bin | 3 | 1 | 200/200 (100 %) |
+
+Puzzle requirements: the falling platform's delay matters in w2_006, w2_007, w2_009 and w2_010 (a timer from spawn); a branch snapping is the point of w2_009 and the last stage of w2_010.
+
+Tolerance (`tool/difficulty_report.dart`, defaults, seed 1; same method as §9; measured on `93d3ff6` plus these levels). Fire ticks bound by tick 0 are left out, as in §9.
+
+| Level | Slot | Tightest ticks (command) | Tightest angle, rad (shot) | ±0.05 rad | ±0.08 rad | ±6 t | ±12 t |
+|---|---|---|---|---|---|---|---|
+| w2_006 | Introduce | 28 (release) | 0.185 (box) | 100 % | 100 % | 100 % | 100 % |
+| w2_007 | Practice | 28 (release; ball shot 29) | 0.130 (ball) | 100 % | 84 % | 100 % | 100 % |
+| w2_008 | Introduce | 28 (tip shot, release) | 0.230 (tip) | 100 % | 100 % | 97 % | 70 % |
+| w2_009 | Combine | 26 (tip shot) | 0.145 (tip) | 100 % | 90 % | 100 % | 94 % |
+| w2_010 | Mini-boss | 20 (iron shot; tip shot 23) | 0.140 (tip) | 100 % | 86 % | 100 % | 74 % |
+
+Read against §9: by the tightest window, slots 6–8 sit at w1_009's level (28 vs 30 ticks), w2_009 between w1_008 and w1_009, and the mini-boss just looser than w1_010 (20 vs 17 ticks) with a similar ±12-tick rate (74 % vs 68 %). w2_006 and w2_007 are 100 % at ±12 ticks, more forgiving than late W1 under that measure; w2_008 drops to 70 % because it chains five timed commands. No playtest yet.
+
+Engine behaviour these levels rely on:
+- **A payload resting on a falling platform at spawn touches it at tick 0**, so the fall comes exactly `round(fallDelay × 60)` ticks after the level starts. A falling platform drops through solids and blocks the hook while it falls.
+- **Retargeting a held payload to a branch tip anchors it with the current distance as the rope length**; a fast payload then jerks the rope taut. The jerk, not the static weight, is what exceeds `breakForce` in w2_009 and w2_010 (an iron ball weighs ~38 N; both use 85 N). Near the threshold the outcome flips from tick to tick, so keep the recorded shot in the middle of the snapping window.
+- **Wind on a resting payload:** 6 m/s² is less than wood friction (0.8 × g), so the crate stays on the w2_010 nest once it has stopped.
