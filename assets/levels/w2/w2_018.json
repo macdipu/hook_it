@@ -1,0 +1,54 @@
+{
+  "schemaVersion": 1,
+  "id": "w2_018",
+  "worldId": "w2",
+  "index": 18,
+  "name": "Hand-Off",
+  "world": { "width": 10, "height": 17.78, "gravity": [0, 10] },
+
+  "launcher": { "position": [2.0, 2.0], "minAngle": -15, "maxAngle": 195 },
+
+  "payloads": [
+    { "id": "p1", "kind": "woodBox", "position": [0.7, 3.4] }
+  ],
+
+  "anchors": [],
+
+  "targets": [
+    { "id": "t1", "kind": "basket", "position": [9.05, 7.3], "size": [1.3, 1.0], "accepts": ["p1"] }
+  ],
+
+  "solids": [
+    { "id": "floor", "type": "box", "position": [5, 17.5], "size": [10, 0.6], "material": "wood" },
+    { "id": "wallL", "type": "box", "position": [0.15, 8.89], "size": [0.3, 17.78], "material": "wood" },
+    { "id": "wallR", "type": "box", "position": [9.85, 8.89], "size": [0.3, 17.78], "material": "wood" },
+    { "id": "ceiling", "type": "box", "position": [5, 0.5], "size": [10, 1.0], "material": "wood" },
+    { "id": "stump", "type": "box", "position": [6.6, 9.0], "size": [0.6, 1.6], "material": "wood" },
+    { "id": "nest", "type": "box", "position": [9.05, 8.0], "size": [1.3, 0.4], "material": "wood" },
+    { "id": "roof", "type": "box", "position": [9.05, 5.9], "size": [1.3, 0.2], "material": "wood" }
+  ],
+
+  "mechanisms": [
+    { "id": "plank", "kind": "fallingPlatform", "position": [0.7, 3.925], "size": [0.8, 0.25], "fallDelay": 1.0 },
+    { "id": "oak", "kind": "branch", "position": [7.0, 3.0], "length": 2.5, "angle": 143 },
+    { "id": "twig", "kind": "branch", "position": [9.7, 4.0], "length": 2.42, "angle": 155.6, "breakForce": 20 }
+  ],
+
+  "hazards": [
+    { "id": "h1", "kind": "spikes", "position": [5.0, 16.95], "size": [9.4, 0.5], "angle": 0 }
+  ],
+
+  "zones": [],
+
+  "gears": [
+    { "id": "g1", "position": [7.5, 7.3] }
+  ],
+
+  "deliveries": [
+    { "payloadId": "p1", "targetId": "t1" }
+  ],
+
+  "stars": { "maxMoves": 3 },
+
+  "tutorial": null
+}

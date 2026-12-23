@@ -1,0 +1,62 @@
+{
+  "schemaVersion": 1,
+  "id": "w2_016",
+  "worldId": "w2",
+  "index": 16,
+  "name": "Windbreak",
+  "world": { "width": 10, "height": 17.78, "gravity": [0, 10] },
+
+  "launcher": { "position": [5.0, 2.0], "minAngle": -15, "maxAngle": 195 },
+
+  "payloads": [
+    { "id": "p1", "kind": "woodBox", "position": [5.6, 9.0], "tags": ["crate"] },
+    { "id": "p2", "kind": "ironBall", "position": [1.0, 2.2], "tags": ["iron"] }
+  ],
+
+  "anchors": [],
+
+  "targets": [
+    { "id": "t1", "kind": "basket", "position": [2.2, 9.4], "size": [1.6, 1.2], "accepts": ["p1"] },
+    { "id": "t2", "kind": "basket", "position": [9.0, 16.4], "size": [1.1, 1.2], "accepts": ["p2"] }
+  ],
+
+  "solids": [
+    { "id": "floor", "type": "box", "position": [5, 17.5], "size": [10, 0.6], "material": "wood" },
+    { "id": "wallL", "type": "box", "position": [0.15, 8.89], "size": [0.3, 17.78], "material": "wood" },
+    { "id": "wallR", "type": "box", "position": [9.85, 8.89], "size": [0.3, 17.78], "material": "wood" },
+    { "id": "ceiling", "type": "box", "position": [5, 0.5], "size": [10, 1.0], "material": "wood" },
+    { "id": "rack", "type": "box", "position": [5.6, 9.6], "size": [1.0, 0.4], "material": "wood" },
+    { "id": "stump", "type": "box", "position": [2.2, 13.6], "size": [1.9, 7.2], "material": "wood" },
+    { "id": "rimL", "type": "box", "position": [1.325, 9.65], "size": [0.15, 0.7], "material": "wood" },
+    { "id": "rimR", "type": "box", "position": [3.075, 9.65], "size": [0.15, 0.7], "material": "wood" },
+    { "id": "creelL", "type": "box", "position": [8.3, 15.6], "size": [0.3, 3.2], "material": "wood" }
+  ],
+
+  "mechanisms": [
+    { "id": "perch", "kind": "fallingPlatform", "position": [1.0, 2.725], "size": [1.0, 0.25], "fallDelay": 1.0 },
+    { "id": "lid", "kind": "branch", "position": [0.3, 8.0], "length": 4.4, "angle": 8, "stiffness": 2.0, "damping": 0.5, "breakForce": 85 }
+  ],
+
+  "hazards": [
+    { "id": "h1", "kind": "spikes", "position": [5.65, 16.95], "size": [5.0, 0.5], "angle": 0 },
+    { "id": "h2", "kind": "spikes", "position": [0.775, 16.95], "size": [0.95, 0.5], "angle": 0 },
+    { "id": "h3", "kind": "spikes", "position": [9.55, 10.8], "size": [0.3, 9.6], "angle": 0 }
+  ],
+
+  "zones": [
+    { "id": "gust", "kind": "wind", "position": [3.5, 3.6], "size": [5.0, 2.4], "direction": 180, "strength": 6 }
+  ],
+
+  "gears": [
+    { "id": "g1", "position": [3.1, 5.6] }
+  ],
+
+  "deliveries": [
+    { "payloadId": "p1", "targetId": "t1" },
+    { "payloadId": "p2", "targetId": "t2" }
+  ],
+
+  "stars": { "maxMoves": 3 },
+
+  "tutorial": null
+}
