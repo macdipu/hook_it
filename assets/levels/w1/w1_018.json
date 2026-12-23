@@ -1,0 +1,24 @@
+{
+  "schemaVersion": 1, "id": "w1_018", "worldId": "w1", "index": 18, "name": "Powder Keg",
+  "world": { "width": 10, "height": 17.78, "gravity": [0, 10] },
+  "launcher": { "position": [1.5, 2.0], "minAngle": -30, "maxAngle": 120 },
+  "payloads": [
+    { "id": "p1", "kind": "ironBall", "position": [8.2, 9.4] },
+    { "id": "p2", "kind": "boomBarrel", "position": [1.5, 9.0], "required": false }
+  ],
+  "anchors": [ { "id": "a1", "position": [4.2, 1.6] } ],
+  "targets": [ { "id": "t1", "kind": "basket", "position": [9.18, 16.3], "size": [1.05, 1.4], "accepts": ["p1"] } ],
+  "solids": [
+    { "id": "floor", "type": "box", "position": [5, 17.5], "size": [10, 0.6], "material": "wood" },
+    { "id": "wallL", "type": "box", "position": [0.15, 8.89], "size": [0.3, 17.78], "material": "wood" },
+    { "id": "wallR", "type": "box", "position": [9.85, 8.89], "size": [0.3, 17.78], "material": "wood" },
+    { "id": "pedestal", "type": "box", "position": [1.5, 9.6], "size": [1.0, 0.3], "material": "metal" },
+    { "id": "shelf", "type": "box", "position": [7.725, 9.95], "size": [1.85, 0.3], "material": "stone" },
+    { "id": "binWall", "type": "box", "position": [8.55, 13.65], "size": [0.2, 7.1], "material": "wood" }
+  ],
+  "mechanisms": [],
+  "hazards": [ { "id": "h1", "kind": "fire", "position": [4.2, 6.0], "size": [1.4, 0.6] } ],
+  "zones": [], "gears": [ { "id": "g1", "position": [6.9, 5.0] } ],
+  "deliveries": [ { "payloadId": "p1", "targetId": "t1" } ],
+  "stars": { "maxMoves": 2 }, "tutorial": null
+}
