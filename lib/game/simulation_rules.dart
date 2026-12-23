@@ -196,6 +196,7 @@ class SimulationRules implements TickRules {
       _emit(PayloadLost(id, FailReason.outOfBounds));
     }
 
+    _checkBrokenBranches(report.brokenBranches);
     _checkRopeCut();
 
     if (status is! InProgress) return;
@@ -215,6 +216,30 @@ class SimulationRules implements TickRules {
       case InProgress():
         break;
     }
+  }
+
+  /// Cuts the rope when it hangs from a branch that snapped this tick
+  /// (ADR-0020). The frozen [CutReason] has no branch value; the rope rules
+  /// treat every reason alike, and `payloadDestroyed` is the "an end body
+  /// gave way" reason.
+  void _checkBrokenBranches(List<EntityId> broken) {
+    if (broken.isEmpty || !ropeRules.state.isAttached) return;
+    if (ropeHangsFromAny(ropeRules.state, broken)) {
+      _run(ropeRules.onRopeCut(CutReason.payloadDestroyed));
+    }
+  }
+
+  /// Whether one end of [state] is the tip of one of the [branches]
+  /// (an anchor ref with the branch's id).
+  static bool ropeHangsFromAny(RopeState state, Iterable<EntityId> branches) {
+    for (final end in [state.endA, state.endB]) {
+      if (end != null &&
+          end.kind == EntityKind.anchor &&
+          branches.contains(end.id)) {
+        return true;
+      }
+    }
+    return false;
   }
 
   void _checkRopeCut() {

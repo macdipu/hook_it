@@ -139,6 +139,7 @@ class SandboxGame extends Forge2DGame<LevelWorld> with HasCommonAtlas {
         launcherPivot: pivot,
         bodyOf: entities.bodyOf,
       ),
+      brokenBranches: () => worldRules.lastReport.brokenBranches,
     );
     worldRules = WorldRules(entities, world);
     // World rules first: they destroy bodies the rope rules react to.

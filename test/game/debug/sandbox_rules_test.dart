@@ -26,10 +26,12 @@ void main() {
     late RopeStateMachine ropeRules;
     late RopeController rope;
     late Map<EntityRef, Body> bodies;
+    var broken = <String>[];
     final pivot = Vector2(5, 15);
 
     setUp(() {
       world = LevelWorld();
+      broken = [];
       final physics = world.physicsWorld..gravity = Vector2.zero();
       bodies = {
         launcher: physics.createBody(BodyDef(position: pivot)),
@@ -56,6 +58,7 @@ void main() {
           launcherPivot: pivot,
           bodyOf: (ref) => bodies[ref],
         ),
+        brokenBranches: () => broken,
       );
       world.rules = rules;
     });
@@ -115,6 +118,22 @@ void main() {
       bodies[payload]!.destroy();
       ticks(1);
       expect(ropeRules.state.phase, RopePhase.idle);
+    });
+
+    test('a snapped branch the rope hangs from cuts the rope', () {
+      rules.enqueue(const FireCommand(1, -math.pi / 2));
+      ticks(20);
+      rules.enqueue(FireCommand(world.clock.tick + 1, 0));
+      ticks(10);
+      expect(ropeRules.state.endA, anchor);
+      broken = ['other'];
+      ticks(1);
+      expect(ropeRules.state.phase, RopePhase.anchored);
+      // A branch tip is an anchor ref with the branch id.
+      broken = [anchor.id];
+      ticks(1);
+      expect(ropeRules.state, RopeState.idle);
+      expect(rope.isAttached, isFalse);
     });
 
     test('reset clears queue, rope and moves', () {

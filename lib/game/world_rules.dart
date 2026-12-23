@@ -5,7 +5,9 @@ import 'package:hook_it/core/constants/collision_categories.dart';
 import 'package:hook_it/core/constants/gameplay_constants.dart';
 import 'package:hook_it/game/components/hazards/hazard_component.dart';
 import 'package:hook_it/game/components/hook/rope_controller.dart';
+import 'package:hook_it/game/components/mechanisms/branch_component.dart';
 import 'package:hook_it/game/components/mechanisms/button_component.dart';
+import 'package:hook_it/game/components/mechanisms/falling_platform_component.dart';
 import 'package:hook_it/game/components/mechanisms/lever_component.dart';
 import 'package:hook_it/game/components/mechanisms/spring_component.dart';
 import 'package:hook_it/game/components/payloads/payload_component.dart';
@@ -29,6 +31,8 @@ final class WorldTickReport {
     this.gearsCollected = const [],
     this.exploded = const [],
     this.events = const [],
+    this.fallingPlatforms = const [],
+    this.brokenBranches = const [],
   });
 
   /// The tick this report is about.
@@ -51,6 +55,13 @@ final class WorldTickReport {
 
   /// This tick's contact events, sorted as `ContactLog.drain` returns them.
   final List<ContactEvent> events;
+
+  /// Falling platforms that started falling this tick, in file order.
+  final List<EntityId> fallingPlatforms;
+
+  /// Branches that snapped this tick, in file order. A rope hanging from
+  /// one of them is cut by the simulation rules.
+  final List<EntityId> brokenBranches;
 }
 
 /// The level-object rules run inside each fixed tick (docs/03 §2.2, §2.9).
@@ -59,8 +70,9 @@ final class WorldTickReport {
 /// gates, electric barriers and zone forces (water, wind, low gravity).
 /// [postStep] copies Box2D's contact and sensor events into [contacts]
 /// (ADR-0017), drains them in a deterministic order and processes them:
-/// hazards → gears → barrel triggers → springs and buttons → blasts →
-/// destruction → levers → out-of-bounds → target overlaps. Bodies are only
+/// hazards → gears → barrel triggers → springs, buttons and falling-platform
+/// touches → blasts → destruction → levers → falling platforms and branch
+/// breaks → out-of-bounds → target overlaps. Bodies are only
 /// destroyed here, after the step, never while events are recorded.
 ///
 /// It has no commands and no rope logic: compose it with the rope rules
@@ -228,6 +240,7 @@ class WorldRules implements TickRules {
       switch (event) {
         case ContactBegan(:final a, :final b):
           _springContact(a, b, tick) || _springContact(b, a, tick);
+          _platformContact(a, b, tick) || _platformContact(b, a, tick);
         case SensorEntered(
           a: EntityRef(kind: EntityKind.mechanism, :final id),
           b: EntityRef(kind: EntityKind.payload, id: final payloadId),
@@ -277,21 +290,41 @@ class WorldRules implements TickRules {
       }
     }
 
-    // 7. Out of bounds.
+    // 7. Falling platforms fall, overloaded branches snap.
+    final falling = <EntityId>[];
+    final broken = <EntityId>[];
+    for (final mechanism in entities.mechanisms.values) {
+      switch (mechanism) {
+        case final FallingPlatformComponent platform:
+          if (platform.updateFall(tick)) falling.add(platform.id);
+        case final BranchComponent branch:
+          if (branch.checkBreak(tick)) broken.add(branch.id);
+        case _:
+          break;
+      }
+    }
+
+    // 8. Out of bounds. Falling platforms and broken limbs are removed
+    // too, but they are not payloads, so it is not a fail.
     final outOfBounds = <EntityId>{};
-    final bounds = entities.definition.world;
     for (final payload in _alivePayloads.toList()) {
-      final c = payload.body.worldCenterOfMass;
-      if (c.x < -kOutOfBoundsMargin ||
-          c.y < -kOutOfBoundsMargin ||
-          c.x > bounds.width + kOutOfBoundsMargin ||
-          c.y > bounds.height + kOutOfBoundsMargin) {
+      if (_isOutside(payload.body.worldCenterOfMass)) {
         outOfBounds.add(payload.id);
         _removePayload(payload.id);
       }
     }
+    for (final mechanism in entities.mechanisms.values) {
+      switch (mechanism) {
+        case final FallingPlatformComponent p when p.isFalling && !p.isGone:
+          if (_isOutside(p.body.worldCenterOfMass)) p.discard();
+        case final BranchComponent b when b.isBroken && !b.isGone:
+          if (_isOutside(b.body.worldCenterOfMass)) b.discard();
+        case _:
+          break;
+      }
+    }
 
-    // 8. Target overlaps.
+    // 9. Target overlaps.
     final inTargets = <PayloadInTarget>[];
     for (final payload in _alivePayloads) {
       final centre = payload.body.worldCenterOfMass;
@@ -316,6 +349,8 @@ class WorldRules implements TickRules {
       gearsCollected: List.unmodifiable(gears),
       exploded: List.unmodifiable(exploded),
       events: List.unmodifiable(events),
+      fallingPlatforms: List.unmodifiable(falling),
+      brokenBranches: List.unmodifiable(broken),
     );
   }
 
@@ -349,6 +384,25 @@ class WorldRules implements TickRules {
       entities.payloads[other.id]!.body.applyLinearImpulse(impulse);
     }
     return true;
+  }
+
+  /// Records the first payload touch of a falling platform.
+  bool _platformContact(EntityRef platform, EntityRef other, int tick) {
+    if (platform.kind != EntityKind.mechanism) return false;
+    if (other.kind != EntityKind.payload || !isAlive(other.id)) return false;
+    final mechanism = entities.mechanisms[platform.id];
+    if (mechanism is! FallingPlatformComponent) return false;
+    mechanism.touch(tick);
+    return true;
+  }
+
+  /// Whether [c] is outside the world bounds plus [kOutOfBoundsMargin].
+  bool _isOutside(Vector2 c) {
+    final bounds = entities.definition.world;
+    return c.x < -kOutOfBoundsMargin ||
+        c.y < -kOutOfBoundsMargin ||
+        c.x > bounds.width + kOutOfBoundsMargin ||
+        c.y > bounds.height + kOutOfBoundsMargin;
   }
 
   void _updateButton(ButtonComponent button) {

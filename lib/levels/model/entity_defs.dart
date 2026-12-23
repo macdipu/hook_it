@@ -264,6 +264,30 @@ sealed class MechanismDef with _$MechanismDef {
     required double speed,
   }) = ConveyorDef;
 
+  /// A static platform that turns dynamic [fallDelay] seconds after a
+  /// payload first touches it, then falls out of the level (World 2).
+  const factory MechanismDef.fallingPlatform({
+    required String id,
+    required Vec2 position,
+    required Vec2 size,
+    @Default(0) double angle,
+    @Default(1.0) double fallDelay,
+  }) = FallingPlatformDef;
+
+  /// A springy limb hinged at its root [position], pointing along [angle]
+  /// at rest, with a hookable tip the rope hangs from like an anchor. It
+  /// snaps when the hinge force exceeds [breakForce] (never when `null`)
+  /// (World 2).
+  const factory MechanismDef.branch({
+    required String id,
+    required Vec2 position,
+    required double length,
+    required double angle,
+    @Default(2.0) double stiffness,
+    @Default(0.5) double damping,
+    double? breakForce,
+  }) = BranchDef;
+
   /// Reads a mechanism from JSON.
   factory MechanismDef.fromJson(Map<String, dynamic> json) =>
       _$MechanismDefFromJson(json);

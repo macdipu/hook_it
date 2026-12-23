@@ -285,6 +285,94 @@ void main() {
     expect(_validate(json), isEmpty);
   });
 
+  group('World 2 mechanisms', () {
+    Map<String, dynamic> withW2({
+      Map<String, dynamic> platform = const {},
+      Map<String, dynamic> branch = const {},
+    }) => validLevelJson()
+      ..['mechanisms'] = [
+        ...listOf(validLevelJson(), 'mechanisms'),
+        {
+          'id': 'fp1',
+          'kind': 'fallingPlatform',
+          'position': [5, 9],
+          'size': [2, 0.3],
+          ...platform,
+        },
+        {
+          'id': 'br1',
+          'kind': 'branch',
+          'position': [1, 6],
+          'length': 2,
+          'angle': 0,
+          ...branch,
+        },
+      ];
+
+    List<ValidationIssue> issues(Map<String, dynamic> json) =>
+        _validate(json).where((i) => i.entityId != null).toList();
+
+    test('a valid falling platform and branch have no issues', () {
+      expect(_validate(withW2()), isEmpty);
+    });
+
+    test('L013 non-positive falling platform size', () {
+      final found = issues(
+        withW2(
+          platform: {
+            'size': [0, 0.3],
+          },
+        ),
+      );
+      final bad = found.where((i) => i.code == LevelIssueCode.badValue);
+      expect(bad.single.entityId, 'fp1');
+      expect(bad.single.isError, isTrue);
+    });
+
+    test('L013 negative fallDelay; 0 is allowed', () {
+      expect(_codes(withW2(platform: {'fallDelay': -0.5})), {
+        LevelIssueCode.badValue,
+      });
+      expect(_validate(withW2(platform: {'fallDelay': 0})), isEmpty);
+    });
+
+    test('L013 bad branch length, stiffness, damping and breakForce', () {
+      for (final field in <Map<String, dynamic>>[
+        {'length': 0},
+        {'stiffness': 0},
+        {'damping': -0.1},
+        {'breakForce': 0},
+      ]) {
+        final found = _validate(withW2(branch: field))
+            .where((i) => i.code == LevelIssueCode.badValue)
+            .toList();
+        expect(found.single.entityId, 'br1', reason: '$field');
+        expect(found.single.isError, isTrue);
+      }
+      expect(_validate(withW2(branch: {'breakForce': 40})), isEmpty);
+    });
+
+    test('L004 checks the branch root and platform centre', () {
+      final json = withW2(
+        branch: {
+          'position': [-1, 6],
+        },
+        platform: {
+          'position': [5, 99],
+        },
+      );
+      final out = _validate(json)
+          .where((i) => i.code == LevelIssueCode.outOfBounds);
+      expect(out.map((i) => i.entityId).toSet(), {'fp1', 'br1'});
+    });
+
+    test('L011 short branch is a warning', () {
+      final issue = _validate(withW2(branch: {'length': 0.05})).single;
+      expect(issue.code, LevelIssueCode.tooSmall);
+      expect(issue.isError, isFalse);
+    });
+  });
+
   test('extra checks run after the built-in rules (L009/L010 hook)', () {
     final validator = LevelValidator(
       extraChecks: [

@@ -2,6 +2,7 @@ import 'package:hook_it/game/components/hook/hook_projectile.dart';
 import 'package:hook_it/game/components/hook/hook_sweep.dart';
 import 'package:hook_it/game/components/hook/rope_controller.dart';
 import 'package:hook_it/game/components/hook/rope_effect_runner.dart';
+import 'package:hook_it/game/simulation_rules.dart';
 import 'package:hook_it/game/tick_rules.dart';
 import 'package:hook_it/simulation/commands.dart';
 import 'package:hook_it/simulation/rope_state.dart';
@@ -17,6 +18,7 @@ class SandboxRules implements TickRules {
     required this.hook,
     required this.rope,
     required this.effects,
+    this.brokenBranches,
   });
 
   /// The rope rules.
@@ -30,6 +32,10 @@ class SandboxRules implements TickRules {
 
   /// Applies rope effects.
   final RopeEffectRunner effects;
+
+  /// The branches that snapped in this tick (from the world rules, which
+  /// run first); a rope hanging from one is cut (ADR-0020).
+  final List<String> Function()? brokenBranches;
 
   final List<GameCommand> _queue = [];
 
@@ -63,6 +69,12 @@ class SandboxRules implements TickRules {
 
   @override
   void postStep(int tick) {
+    final broken = brokenBranches?.call() ?? const [];
+    if (ropeRules.state.isAttached &&
+        SimulationRules.ropeHangsFromAny(ropeRules.state, broken)) {
+      _run(ropeRules.onRopeCut(CutReason.payloadDestroyed));
+      return;
+    }
     if (!rope.isAttached && ropeRules.state.isAttached) {
       // An end body was destroyed; Box2D freed the joint with it.
       _run(ropeRules.onRopeCut(CutReason.payloadDestroyed));

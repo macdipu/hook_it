@@ -4,6 +4,7 @@ import 'package:hook_it/game/components/anchors/anchor_component.dart';
 import 'package:hook_it/game/components/collectibles/gear_component.dart';
 import 'package:hook_it/game/components/hazards/hazard_component.dart';
 import 'package:hook_it/game/components/launcher/launcher_component.dart';
+import 'package:hook_it/game/components/mechanisms/branch_component.dart';
 import 'package:hook_it/game/components/mechanisms/lever_component.dart';
 import 'package:hook_it/game/components/mechanisms/mechanism_component.dart';
 import 'package:hook_it/game/components/mechanisms/movement_path.dart';
@@ -121,12 +122,18 @@ class LevelEntities {
   /// it was destroyed.
   ///
   /// Payloads, anchors, the launcher and lever handles ([EntityKind.handle])
-  /// are rope ends.
+  /// are rope ends. A branch tip is an anchor ref with the branch's id; it
+  /// resolves to the branch limb (ADR-0020).
   Body? bodyOf(EntityRef ref) {
     final body = switch (ref.kind) {
       EntityKind.launcher when ref.id == launcher.id => launcher.body,
       EntityKind.payload => payloads[ref.id]?.body,
-      EntityKind.anchor => anchors[ref.id]?.body,
+      EntityKind.anchor =>
+        anchors[ref.id]?.body ??
+            switch (mechanisms[ref.id]) {
+              final BranchComponent branch => branch.body,
+              _ => null,
+            },
       EntityKind.handle => switch (mechanisms[ref.id]) {
         final LeverComponent lever => lever.body,
         _ => null,

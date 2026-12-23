@@ -3,7 +3,9 @@ import 'dart:convert';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hook_it/levels/level_load_exception.dart';
 import 'package:hook_it/levels/level_parser.dart';
+import 'package:hook_it/levels/model/entity_defs.dart';
 import 'package:hook_it/levels/model/level_definition.dart';
+import 'package:hook_it/levels/model/vec2.dart';
 import 'package:hook_it/levels/validation_issue.dart';
 
 import 'level_test_helpers.dart';
@@ -19,6 +21,79 @@ void main() {
     final level = parser.parse(jsonEncode(validLevelJson()));
     expect(level.id, 'w1_001');
     expect(level.launcher.minAngle, -170);
+  });
+
+  test('reads falling platforms and branches with contract defaults', () {
+    final json = validLevelJson()
+      ..['mechanisms'] = [
+        {
+          'id': 'fp1',
+          'kind': 'fallingPlatform',
+          'position': [5, 9],
+          'size': [2, 0.3],
+        },
+        {
+          'id': 'br1',
+          'kind': 'branch',
+          'position': [1, 6],
+          'length': 2,
+          'angle': -20,
+        },
+        {
+          'id': 'br2',
+          'kind': 'branch',
+          'position': [1, 6],
+          'length': 2,
+          'angle': 10,
+          'stiffness': 3,
+          'damping': 0.2,
+          'breakForce': 60,
+        },
+      ];
+    final [p, b1, b2] = parser.parseJson(json).mechanisms;
+    expect(
+      p,
+      const FallingPlatformDef(
+        id: 'fp1',
+        position: Vec2(5, 9),
+        size: Vec2(2, 0.3),
+      ),
+    );
+    expect((p as FallingPlatformDef).angle, 0);
+    expect(p.fallDelay, 1.0);
+    expect(b1, isA<BranchDef>());
+    final branch = b1 as BranchDef;
+    expect(branch.angle, -20);
+    expect(branch.stiffness, 2.0);
+    expect(branch.damping, 0.5);
+    expect(branch.breakForce, isNull);
+    expect((b2 as BranchDef).breakForce, 60);
+    expect(b2.stiffness, 3);
+  });
+
+  test('a branch without angle or with an unknown key is L000', () {
+    final cases = <Map<String, dynamic>>[
+      {
+        'id': 'br1',
+        'kind': 'branch',
+        'position': [1, 6],
+        'length': 2,
+      },
+      {
+        'id': 'fp1',
+        'kind': 'fallingPlatform',
+        'position': [5, 9],
+        'size': [2, 0.3],
+        'delay': 1,
+      },
+    ];
+    for (final mechanism in cases) {
+      final json = validLevelJson()..['mechanisms'] = [mechanism];
+      expect(
+        () => parser.parseJson(json),
+        _throwsIssue(LevelIssueCode.fileFormat),
+      );
+    }
   });
 
   test('rejects invalid JSON and non-objects with L000', () {
