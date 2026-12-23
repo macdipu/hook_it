@@ -305,10 +305,10 @@ Goal: each launch world reaches 20 levels (docs/01 §10): cycle B `x_011`–`x_0
 | 20 boss | 13–17 / 40–60 % | 12–16 / 40–55 % |
 
 ## AJ: W1 levels w1_011–w1_015
-**IN PROGRESS (claude agent, chowdhury, 2026-12-24)**
+**REVIEW (wp/aj-w1-011-015)** · fuzz 198,200,200,200,186 · tightest 26/30/37/26/20 ticks; w1_013 easier than its band, w1_015 ±12 t 75 % (see progress/notes/AJ.md)
 Owns: `levels/briefs/w1_01{1..5}.md`, `assets/levels/w1/w1_01{1..5}.json`, their solutions, `progress/notes/AJ.md`, own manifest ids
 Slots: 11 Teach **moving anchor** (anchor `movement`: retarget timing) · 12 Teach **button** (a resting payload's weight holds a gate open) · 13 Practice **seesaw** (drop an iron ball on one end to throw a box) · 14 Practice **spring** pad (bounce a released payload up onto a ledge) · 15 Combine button + lever or swing, two payloads
-- [ ] Briefs, levels, solutions; fuzz ≥ 180/200; difficulty report in the bands; notes file
+- [x] Briefs, levels, solutions; fuzz ≥ 180/200; difficulty report in the bands (except w1_013 and w1_015 ±12 t, see notes); notes file
 
 ## AK: W1 levels w1_016–w1_020 (world boss)
 **DONE (2026-12-24)** · merged · fuzz 189,190,188,182,193; out of band: w1_016 looser (±12 t 77 %), w1_018 looser (22 ticks, 65 %), w1_019 harder (±12 t 40 %), w1_020 harder (±12 t 30 %): playtest; docs/07 §9
