@@ -86,3 +86,18 @@ const double kBuoyancyMetallic = 0.3;
 
 /// Buoyancy, as a multiple of weight, of every other payload.
 const double kBuoyancyDefault = 0.8;
+
+// World 2 mechanisms (docs/04 §8.2, ADR-0020).
+
+/// Density of a branch limb (kg/m²). With [kBranchThickness] a 2 m limb
+/// weighs 3.2 kg, so a 1 kg payload bends a 2 Hz branch by about 7°.
+const double kBranchDensity = 10;
+
+/// Thickness of a branch limb.
+const double kBranchThickness = 0.16;
+
+/// Radius of the hookable (ray-cast-only) tip of a branch.
+const double kBranchTipRadius = 0.2;
+
+/// Friction of a branch limb.
+const double kBranchFriction = 0.7;

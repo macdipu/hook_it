@@ -542,6 +542,68 @@ Map<String, dynamic> _$ConveyorDefToJson(ConveyorDef instance) =>
       'kind': instance.$type,
     };
 
+FallingPlatformDef _$FallingPlatformDefFromJson(Map<String, dynamic> json) {
+  $checkKeys(
+    json,
+    allowedKeys: const ['id', 'position', 'size', 'angle', 'fallDelay', 'kind'],
+  );
+  return FallingPlatformDef(
+    id: json['id'] as String,
+    position: Vec2.fromJson(json['position'] as List<dynamic>),
+    size: Vec2.fromJson(json['size'] as List<dynamic>),
+    angle: (json['angle'] as num?)?.toDouble() ?? 0,
+    fallDelay: (json['fallDelay'] as num?)?.toDouble() ?? 1.0,
+    $type: json['kind'] as String?,
+  );
+}
+
+Map<String, dynamic> _$FallingPlatformDefToJson(FallingPlatformDef instance) =>
+    <String, dynamic>{
+      'id': instance.id,
+      'position': instance.position.toJson(),
+      'size': instance.size.toJson(),
+      'angle': instance.angle,
+      'fallDelay': instance.fallDelay,
+      'kind': instance.$type,
+    };
+
+BranchDef _$BranchDefFromJson(Map<String, dynamic> json) {
+  $checkKeys(
+    json,
+    allowedKeys: const [
+      'id',
+      'position',
+      'length',
+      'angle',
+      'stiffness',
+      'damping',
+      'breakForce',
+      'kind',
+    ],
+  );
+  return BranchDef(
+    id: json['id'] as String,
+    position: Vec2.fromJson(json['position'] as List<dynamic>),
+    length: (json['length'] as num).toDouble(),
+    angle: (json['angle'] as num).toDouble(),
+    stiffness: (json['stiffness'] as num?)?.toDouble() ?? 2.0,
+    damping: (json['damping'] as num?)?.toDouble() ?? 0.5,
+    breakForce: (json['breakForce'] as num?)?.toDouble(),
+    $type: json['kind'] as String?,
+  );
+}
+
+Map<String, dynamic> _$BranchDefToJson(BranchDef instance) => <String, dynamic>{
+  'id': instance.id,
+  'position': instance.position.toJson(),
+  'length': instance.length,
+  'angle': instance.angle,
+  'stiffness': instance.stiffness,
+  'damping': instance.damping,
+  'breakForce': instance.breakForce,
+  'kind': instance.$type,
+};
+
 SpikesDef _$SpikesDefFromJson(Map<String, dynamic> json) {
   $checkKeys(
     json,

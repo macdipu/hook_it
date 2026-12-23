@@ -2896,6 +2896,14 @@ MechanismDef _$MechanismDefFromJson(
           return ConveyorDef.fromJson(
             json
           );
+                case 'fallingPlatform':
+          return FallingPlatformDef.fromJson(
+            json
+          );
+                case 'branch':
+          return BranchDef.fromJson(
+            json
+          );
         
           default:
             throw CheckedFromJsonException(
@@ -2990,7 +2998,7 @@ extension MechanismDefPatterns on MechanismDef {
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeMap<TResult extends Object?>({TResult Function( LeverDef value)?  lever,TResult Function( GateDef value)?  gate,TResult Function( PlatformDef value)?  platform,TResult Function( PulleyDef value)?  pulley,TResult Function( SeesawDef value)?  seesaw,TResult Function( SpringDef value)?  spring,TResult Function( ButtonDef value)?  button,TResult Function( ConveyorDef value)?  conveyor,required TResult orElse(),}){
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>({TResult Function( LeverDef value)?  lever,TResult Function( GateDef value)?  gate,TResult Function( PlatformDef value)?  platform,TResult Function( PulleyDef value)?  pulley,TResult Function( SeesawDef value)?  seesaw,TResult Function( SpringDef value)?  spring,TResult Function( ButtonDef value)?  button,TResult Function( ConveyorDef value)?  conveyor,TResult Function( FallingPlatformDef value)?  fallingPlatform,TResult Function( BranchDef value)?  branch,required TResult orElse(),}){
 final _that = this;
 switch (_that) {
 case LeverDef() when lever != null:
@@ -3001,7 +3009,9 @@ return pulley(_that);case SeesawDef() when seesaw != null:
 return seesaw(_that);case SpringDef() when spring != null:
 return spring(_that);case ButtonDef() when button != null:
 return button(_that);case ConveyorDef() when conveyor != null:
-return conveyor(_that);case _:
+return conveyor(_that);case FallingPlatformDef() when fallingPlatform != null:
+return fallingPlatform(_that);case BranchDef() when branch != null:
+return branch(_that);case _:
   return orElse();
 
 }
@@ -3019,7 +3029,7 @@ return conveyor(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult map<TResult extends Object?>({required TResult Function( LeverDef value)  lever,required TResult Function( GateDef value)  gate,required TResult Function( PlatformDef value)  platform,required TResult Function( PulleyDef value)  pulley,required TResult Function( SeesawDef value)  seesaw,required TResult Function( SpringDef value)  spring,required TResult Function( ButtonDef value)  button,required TResult Function( ConveyorDef value)  conveyor,}){
+@optionalTypeArgs TResult map<TResult extends Object?>({required TResult Function( LeverDef value)  lever,required TResult Function( GateDef value)  gate,required TResult Function( PlatformDef value)  platform,required TResult Function( PulleyDef value)  pulley,required TResult Function( SeesawDef value)  seesaw,required TResult Function( SpringDef value)  spring,required TResult Function( ButtonDef value)  button,required TResult Function( ConveyorDef value)  conveyor,required TResult Function( FallingPlatformDef value)  fallingPlatform,required TResult Function( BranchDef value)  branch,}){
 final _that = this;
 switch (_that) {
 case LeverDef():
@@ -3030,7 +3040,9 @@ return pulley(_that);case SeesawDef():
 return seesaw(_that);case SpringDef():
 return spring(_that);case ButtonDef():
 return button(_that);case ConveyorDef():
-return conveyor(_that);}
+return conveyor(_that);case FallingPlatformDef():
+return fallingPlatform(_that);case BranchDef():
+return branch(_that);}
 }
 /// A variant of `map` that fallback to returning `null`.
 ///
@@ -3044,7 +3056,7 @@ return conveyor(_that);}
 /// }
 /// ```
 
-@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>({TResult? Function( LeverDef value)?  lever,TResult? Function( GateDef value)?  gate,TResult? Function( PlatformDef value)?  platform,TResult? Function( PulleyDef value)?  pulley,TResult? Function( SeesawDef value)?  seesaw,TResult? Function( SpringDef value)?  spring,TResult? Function( ButtonDef value)?  button,TResult? Function( ConveyorDef value)?  conveyor,}){
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>({TResult? Function( LeverDef value)?  lever,TResult? Function( GateDef value)?  gate,TResult? Function( PlatformDef value)?  platform,TResult? Function( PulleyDef value)?  pulley,TResult? Function( SeesawDef value)?  seesaw,TResult? Function( SpringDef value)?  spring,TResult? Function( ButtonDef value)?  button,TResult? Function( ConveyorDef value)?  conveyor,TResult? Function( FallingPlatformDef value)?  fallingPlatform,TResult? Function( BranchDef value)?  branch,}){
 final _that = this;
 switch (_that) {
 case LeverDef() when lever != null:
@@ -3055,7 +3067,9 @@ return pulley(_that);case SeesawDef() when seesaw != null:
 return seesaw(_that);case SpringDef() when spring != null:
 return spring(_that);case ButtonDef() when button != null:
 return button(_that);case ConveyorDef() when conveyor != null:
-return conveyor(_that);case _:
+return conveyor(_that);case FallingPlatformDef() when fallingPlatform != null:
+return fallingPlatform(_that);case BranchDef() when branch != null:
+return branch(_that);case _:
   return null;
 
 }
@@ -3072,7 +3086,7 @@ return conveyor(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function( String id,  Vec2 position,  double handleLength,  double restAngle,  double triggerAngle,  List<LinkDef> links)?  lever,TResult Function( String id,  Vec2 position,  Vec2 size,  Vec2 openOffset,  double speed,  bool startsOpen)?  gate,TResult Function( String id,  Vec2 position,  Vec2 size,  MovementDef movement,  bool triggered)?  platform,TResult Function( String id,  PulleyPlatformDef platformA,  PulleyPlatformDef platformB,  double ratio)?  pulley,TResult Function( String id,  Vec2 position,  Vec2 size,  Vec2 pivot)?  seesaw,TResult Function( String id,  Vec2 position,  double power,  double angle)?  spring,TResult Function( String id,  Vec2 position,  Vec2 size,  double massThreshold,  List<LinkDef> links)?  button,TResult Function( String id,  Vec2 position,  Vec2 size,  double speed)?  conveyor,required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function( String id,  Vec2 position,  double handleLength,  double restAngle,  double triggerAngle,  List<LinkDef> links)?  lever,TResult Function( String id,  Vec2 position,  Vec2 size,  Vec2 openOffset,  double speed,  bool startsOpen)?  gate,TResult Function( String id,  Vec2 position,  Vec2 size,  MovementDef movement,  bool triggered)?  platform,TResult Function( String id,  PulleyPlatformDef platformA,  PulleyPlatformDef platformB,  double ratio)?  pulley,TResult Function( String id,  Vec2 position,  Vec2 size,  Vec2 pivot)?  seesaw,TResult Function( String id,  Vec2 position,  double power,  double angle)?  spring,TResult Function( String id,  Vec2 position,  Vec2 size,  double massThreshold,  List<LinkDef> links)?  button,TResult Function( String id,  Vec2 position,  Vec2 size,  double speed)?  conveyor,TResult Function( String id,  Vec2 position,  Vec2 size,  double angle,  double fallDelay)?  fallingPlatform,TResult Function( String id,  Vec2 position,  double length,  double angle,  double stiffness,  double damping,  double? breakForce)?  branch,required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case LeverDef() when lever != null:
 return lever(_that.id,_that.position,_that.handleLength,_that.restAngle,_that.triggerAngle,_that.links);case GateDef() when gate != null:
@@ -3082,7 +3096,9 @@ return pulley(_that.id,_that.platformA,_that.platformB,_that.ratio);case SeesawD
 return seesaw(_that.id,_that.position,_that.size,_that.pivot);case SpringDef() when spring != null:
 return spring(_that.id,_that.position,_that.power,_that.angle);case ButtonDef() when button != null:
 return button(_that.id,_that.position,_that.size,_that.massThreshold,_that.links);case ConveyorDef() when conveyor != null:
-return conveyor(_that.id,_that.position,_that.size,_that.speed);case _:
+return conveyor(_that.id,_that.position,_that.size,_that.speed);case FallingPlatformDef() when fallingPlatform != null:
+return fallingPlatform(_that.id,_that.position,_that.size,_that.angle,_that.fallDelay);case BranchDef() when branch != null:
+return branch(_that.id,_that.position,_that.length,_that.angle,_that.stiffness,_that.damping,_that.breakForce);case _:
   return orElse();
 
 }
@@ -3100,7 +3116,7 @@ return conveyor(_that.id,_that.position,_that.size,_that.speed);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function( String id,  Vec2 position,  double handleLength,  double restAngle,  double triggerAngle,  List<LinkDef> links)  lever,required TResult Function( String id,  Vec2 position,  Vec2 size,  Vec2 openOffset,  double speed,  bool startsOpen)  gate,required TResult Function( String id,  Vec2 position,  Vec2 size,  MovementDef movement,  bool triggered)  platform,required TResult Function( String id,  PulleyPlatformDef platformA,  PulleyPlatformDef platformB,  double ratio)  pulley,required TResult Function( String id,  Vec2 position,  Vec2 size,  Vec2 pivot)  seesaw,required TResult Function( String id,  Vec2 position,  double power,  double angle)  spring,required TResult Function( String id,  Vec2 position,  Vec2 size,  double massThreshold,  List<LinkDef> links)  button,required TResult Function( String id,  Vec2 position,  Vec2 size,  double speed)  conveyor,}) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function( String id,  Vec2 position,  double handleLength,  double restAngle,  double triggerAngle,  List<LinkDef> links)  lever,required TResult Function( String id,  Vec2 position,  Vec2 size,  Vec2 openOffset,  double speed,  bool startsOpen)  gate,required TResult Function( String id,  Vec2 position,  Vec2 size,  MovementDef movement,  bool triggered)  platform,required TResult Function( String id,  PulleyPlatformDef platformA,  PulleyPlatformDef platformB,  double ratio)  pulley,required TResult Function( String id,  Vec2 position,  Vec2 size,  Vec2 pivot)  seesaw,required TResult Function( String id,  Vec2 position,  double power,  double angle)  spring,required TResult Function( String id,  Vec2 position,  Vec2 size,  double massThreshold,  List<LinkDef> links)  button,required TResult Function( String id,  Vec2 position,  Vec2 size,  double speed)  conveyor,required TResult Function( String id,  Vec2 position,  Vec2 size,  double angle,  double fallDelay)  fallingPlatform,required TResult Function( String id,  Vec2 position,  double length,  double angle,  double stiffness,  double damping,  double? breakForce)  branch,}) {final _that = this;
 switch (_that) {
 case LeverDef():
 return lever(_that.id,_that.position,_that.handleLength,_that.restAngle,_that.triggerAngle,_that.links);case GateDef():
@@ -3110,7 +3126,9 @@ return pulley(_that.id,_that.platformA,_that.platformB,_that.ratio);case SeesawD
 return seesaw(_that.id,_that.position,_that.size,_that.pivot);case SpringDef():
 return spring(_that.id,_that.position,_that.power,_that.angle);case ButtonDef():
 return button(_that.id,_that.position,_that.size,_that.massThreshold,_that.links);case ConveyorDef():
-return conveyor(_that.id,_that.position,_that.size,_that.speed);}
+return conveyor(_that.id,_that.position,_that.size,_that.speed);case FallingPlatformDef():
+return fallingPlatform(_that.id,_that.position,_that.size,_that.angle,_that.fallDelay);case BranchDef():
+return branch(_that.id,_that.position,_that.length,_that.angle,_that.stiffness,_that.damping,_that.breakForce);}
 }
 /// A variant of `when` that fallback to returning `null`
 ///
@@ -3124,7 +3142,7 @@ return conveyor(_that.id,_that.position,_that.size,_that.speed);}
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function( String id,  Vec2 position,  double handleLength,  double restAngle,  double triggerAngle,  List<LinkDef> links)?  lever,TResult? Function( String id,  Vec2 position,  Vec2 size,  Vec2 openOffset,  double speed,  bool startsOpen)?  gate,TResult? Function( String id,  Vec2 position,  Vec2 size,  MovementDef movement,  bool triggered)?  platform,TResult? Function( String id,  PulleyPlatformDef platformA,  PulleyPlatformDef platformB,  double ratio)?  pulley,TResult? Function( String id,  Vec2 position,  Vec2 size,  Vec2 pivot)?  seesaw,TResult? Function( String id,  Vec2 position,  double power,  double angle)?  spring,TResult? Function( String id,  Vec2 position,  Vec2 size,  double massThreshold,  List<LinkDef> links)?  button,TResult? Function( String id,  Vec2 position,  Vec2 size,  double speed)?  conveyor,}) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function( String id,  Vec2 position,  double handleLength,  double restAngle,  double triggerAngle,  List<LinkDef> links)?  lever,TResult? Function( String id,  Vec2 position,  Vec2 size,  Vec2 openOffset,  double speed,  bool startsOpen)?  gate,TResult? Function( String id,  Vec2 position,  Vec2 size,  MovementDef movement,  bool triggered)?  platform,TResult? Function( String id,  PulleyPlatformDef platformA,  PulleyPlatformDef platformB,  double ratio)?  pulley,TResult? Function( String id,  Vec2 position,  Vec2 size,  Vec2 pivot)?  seesaw,TResult? Function( String id,  Vec2 position,  double power,  double angle)?  spring,TResult? Function( String id,  Vec2 position,  Vec2 size,  double massThreshold,  List<LinkDef> links)?  button,TResult? Function( String id,  Vec2 position,  Vec2 size,  double speed)?  conveyor,TResult? Function( String id,  Vec2 position,  Vec2 size,  double angle,  double fallDelay)?  fallingPlatform,TResult? Function( String id,  Vec2 position,  double length,  double angle,  double stiffness,  double damping,  double? breakForce)?  branch,}) {final _that = this;
 switch (_that) {
 case LeverDef() when lever != null:
 return lever(_that.id,_that.position,_that.handleLength,_that.restAngle,_that.triggerAngle,_that.links);case GateDef() when gate != null:
@@ -3134,7 +3152,9 @@ return pulley(_that.id,_that.platformA,_that.platformB,_that.ratio);case SeesawD
 return seesaw(_that.id,_that.position,_that.size,_that.pivot);case SpringDef() when spring != null:
 return spring(_that.id,_that.position,_that.power,_that.angle);case ButtonDef() when button != null:
 return button(_that.id,_that.position,_that.size,_that.massThreshold,_that.links);case ConveyorDef() when conveyor != null:
-return conveyor(_that.id,_that.position,_that.size,_that.speed);case _:
+return conveyor(_that.id,_that.position,_that.size,_that.speed);case FallingPlatformDef() when fallingPlatform != null:
+return fallingPlatform(_that.id,_that.position,_that.size,_that.angle,_that.fallDelay);case BranchDef() when branch != null:
+return branch(_that.id,_that.position,_that.length,_that.angle,_that.stiffness,_that.damping,_that.breakForce);case _:
   return null;
 
 }
@@ -3835,6 +3855,176 @@ as String,position: null == position ? _self.position : position // ignore: cast
 as Vec2,size: null == size ? _self.size : size // ignore: cast_nullable_to_non_nullable
 as Vec2,speed: null == speed ? _self.speed : speed // ignore: cast_nullable_to_non_nullable
 as double,
+  ));
+}
+
+
+}
+
+/// @nodoc
+@JsonSerializable()
+
+class FallingPlatformDef implements MechanismDef {
+  const FallingPlatformDef({required this.id, required this.position, required this.size, this.angle = 0, this.fallDelay = 1.0,  String? $type}): $type = $type ?? 'fallingPlatform';
+  factory FallingPlatformDef.fromJson(Map<String, dynamic> json) => _$FallingPlatformDefFromJson(json);
+
+@override final  String id;
+ final  Vec2 position;
+ final  Vec2 size;
+@JsonKey() final  double angle;
+@JsonKey() final  double fallDelay;
+
+@JsonKey(name: 'kind')
+final String $type;
+
+
+/// Create a copy of MechanismDef
+/// with the given fields replaced by the non-null parameter values.
+@override @JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$FallingPlatformDefCopyWith<FallingPlatformDef> get copyWith => _$FallingPlatformDefCopyWithImpl<FallingPlatformDef>(this, _$identity);
+
+@override
+Map<String, dynamic> toJson() {
+  return _$FallingPlatformDefToJson(this, );
+}
+
+@override
+bool operator ==(Object other) {
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is FallingPlatformDef&&(identical(other.id, id) || other.id == id)&&(identical(other.position, position) || other.position == position)&&(identical(other.size, size) || other.size == size)&&(identical(other.angle, angle) || other.angle == angle)&&(identical(other.fallDelay, fallDelay) || other.fallDelay == fallDelay));
+}
+
+@JsonKey(includeFromJson: false, includeToJson: false)
+@override
+int get hashCode {
+    return Object.hash(runtimeType,id,position,size,angle,fallDelay);
+}
+
+@override
+String toString() {
+    return 'MechanismDef.fallingPlatform(id: $id, position: $position, size: $size, angle: $angle, fallDelay: $fallDelay)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class $FallingPlatformDefCopyWith<$Res> implements $MechanismDefCopyWith<$Res> {
+  factory $FallingPlatformDefCopyWith(FallingPlatformDef value, $Res Function(FallingPlatformDef) _then) = _$FallingPlatformDefCopyWithImpl;
+@override @useResult
+$Res call({
+ String id, Vec2 position, Vec2 size, double angle, double fallDelay
+});
+
+
+
+
+}
+/// @nodoc
+class _$FallingPlatformDefCopyWithImpl<$Res>
+    implements $FallingPlatformDefCopyWith<$Res> {
+  _$FallingPlatformDefCopyWithImpl(this._self, this._then);
+
+  final FallingPlatformDef _self;
+  final $Res Function(FallingPlatformDef) _then;
+
+/// Create a copy of MechanismDef
+/// with the given fields replaced by the non-null parameter values.
+@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? position = null,Object? size = null,Object? angle = null,Object? fallDelay = null,}) {
+  return _then(FallingPlatformDef(
+id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
+as String,position: null == position ? _self.position : position // ignore: cast_nullable_to_non_nullable
+as Vec2,size: null == size ? _self.size : size // ignore: cast_nullable_to_non_nullable
+as Vec2,angle: null == angle ? _self.angle : angle // ignore: cast_nullable_to_non_nullable
+as double,fallDelay: null == fallDelay ? _self.fallDelay : fallDelay // ignore: cast_nullable_to_non_nullable
+as double,
+  ));
+}
+
+
+}
+
+/// @nodoc
+@JsonSerializable()
+
+class BranchDef implements MechanismDef {
+  const BranchDef({required this.id, required this.position, required this.length, required this.angle, this.stiffness = 2.0, this.damping = 0.5, this.breakForce,  String? $type}): $type = $type ?? 'branch';
+  factory BranchDef.fromJson(Map<String, dynamic> json) => _$BranchDefFromJson(json);
+
+@override final  String id;
+ final  Vec2 position;
+ final  double length;
+ final  double angle;
+@JsonKey() final  double stiffness;
+@JsonKey() final  double damping;
+ final  double? breakForce;
+
+@JsonKey(name: 'kind')
+final String $type;
+
+
+/// Create a copy of MechanismDef
+/// with the given fields replaced by the non-null parameter values.
+@override @JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$BranchDefCopyWith<BranchDef> get copyWith => _$BranchDefCopyWithImpl<BranchDef>(this, _$identity);
+
+@override
+Map<String, dynamic> toJson() {
+  return _$BranchDefToJson(this, );
+}
+
+@override
+bool operator ==(Object other) {
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is BranchDef&&(identical(other.id, id) || other.id == id)&&(identical(other.position, position) || other.position == position)&&(identical(other.length, length) || other.length == length)&&(identical(other.angle, angle) || other.angle == angle)&&(identical(other.stiffness, stiffness) || other.stiffness == stiffness)&&(identical(other.damping, damping) || other.damping == damping)&&(identical(other.breakForce, breakForce) || other.breakForce == breakForce));
+}
+
+@JsonKey(includeFromJson: false, includeToJson: false)
+@override
+int get hashCode {
+    return Object.hash(runtimeType,id,position,length,angle,stiffness,damping,breakForce);
+}
+
+@override
+String toString() {
+    return 'MechanismDef.branch(id: $id, position: $position, length: $length, angle: $angle, stiffness: $stiffness, damping: $damping, breakForce: $breakForce)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class $BranchDefCopyWith<$Res> implements $MechanismDefCopyWith<$Res> {
+  factory $BranchDefCopyWith(BranchDef value, $Res Function(BranchDef) _then) = _$BranchDefCopyWithImpl;
+@override @useResult
+$Res call({
+ String id, Vec2 position, double length, double angle, double stiffness, double damping, double? breakForce
+});
+
+
+
+
+}
+/// @nodoc
+class _$BranchDefCopyWithImpl<$Res>
+    implements $BranchDefCopyWith<$Res> {
+  _$BranchDefCopyWithImpl(this._self, this._then);
+
+  final BranchDef _self;
+  final $Res Function(BranchDef) _then;
+
+/// Create a copy of MechanismDef
+/// with the given fields replaced by the non-null parameter values.
+@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? position = null,Object? length = null,Object? angle = null,Object? stiffness = null,Object? damping = null,Object? breakForce = freezed,}) {
+  return _then(BranchDef(
+id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
+as String,position: null == position ? _self.position : position // ignore: cast_nullable_to_non_nullable
+as Vec2,length: null == length ? _self.length : length // ignore: cast_nullable_to_non_nullable
+as double,angle: null == angle ? _self.angle : angle // ignore: cast_nullable_to_non_nullable
+as double,stiffness: null == stiffness ? _self.stiffness : stiffness // ignore: cast_nullable_to_non_nullable
+as double,damping: null == damping ? _self.damping : damping // ignore: cast_nullable_to_non_nullable
+as double,breakForce: freezed == breakForce ? _self.breakForce : breakForce // ignore: cast_nullable_to_non_nullable
+as double?,
   ));
 }
 

@@ -23,6 +23,7 @@ ADRs record **why** a significant decision was made. They are immutable once Acc
 | [0017](0017-box2d-v3-rope-distance-joint.md) | Native Box2D v3 backend; rope as a limited distance joint | Accepted |
 | [0018](0018-visual-event-channel.md) | Read-only visual event channel from the tick to visual components | Accepted |
 | [0019](0019-hookie-animation.md) | Hookie animation as rendered sprite clips, not a Rive rig | Accepted |
+| [0020](0020-branch-anchor-and-break.md) | Branch tip is an anchor; branches and falling platforms change in postStep | Accepted |
 
 ## Template
 

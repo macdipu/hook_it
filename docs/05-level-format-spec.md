@@ -147,8 +147,10 @@ A payload is in the target when the target accepts it and its **centre of mass**
 | `spring` | position, power, angle (default 0) | Impulse pad |
 | `button` | position, size, links, massThreshold | Pressure plate (sensor). Pressed while the payload mass on it ≥ `massThreshold`; **release fires the opposite actions** (`open` ↔ `close`, `start` ↔ `stop`, `toggle` again) |
 | `conveyor` | size, speed | Sets the surface tangent speed (World 3). `start` / `stop` links are not supported yet |
+| `fallingPlatform` | position (centre), size `[w, h]`, angle (default 0), fallDelay (s, default 1.0) | Static until a payload first touches it, then turns dynamic `round(fallDelay × 60)` ticks later and falls through the level (payloads only); leaving the world is not a fail. The hook treats it as a solid (World 2) |
+| `branch` | position (root), length, angle (rest direction), stiffness (Hz, default 2.0), damping (ratio, default 0.5), breakForce (N, optional; absent = never breaks) | Springy limb hinged at its root. Its tip is hookable **as an anchor** (rope state `anchored`; same id as the branch): retarget a held payload to it to swing from it, and the load bends the limb. Snaps when the hinge force exceeds `breakForce`: the limb falls and a rope hanging from it is cut (World 2, ADR-0020) |
 
-`links[]`: `{ "targetId": "...", "action": "open"|"close"|"toggle"|"start"|"stop" }`. Behaviour details: 04-physics-spec.md §8.1.
+`links[]`: `{ "targetId": "...", "action": "open"|"close"|"toggle"|"start"|"stop" }`. Behaviour details: 04-physics-spec.md §8.1 (World 2: §8.2).
 
 ### 3.7 `hazards[]`
 | kind | Fields | Cuts rope? |
@@ -204,15 +206,16 @@ Text values are localisation keys.
 | L001 | `schemaVersion` supported (after migration) | error |
 | L002 | All ids are unique across payloads, anchors, targets, solids, mechanisms, hazards, zones and gears | error |
 | L003 | Every delivery names an existing target and exactly one of an existing payload or a tag that at least one payload carries; the target accepts that payload (by id or `tag:`); every `accepts` entry names an existing payload or a carried tag | error |
-| L004 | Every entity **reference point** is inside `[0, width] × [0, height]` (edges count as inside): centres, poly and chain points, electric `from`/`to`, pulley platforms, seesaw pivots and movement path points. Extents are not checked, so a floor may overhang the edge | error |
+| L004 | Every entity **reference point** is inside `[0, width] × [0, height]` (edges count as inside): centres (a branch's is its root), poly and chain points, electric `from`/`to`, pulley platforms, seesaw pivots and movement path points. Extents are not checked, so a floor may overhang the edge | error |
 | L005 | The launcher is not inside or on the edge of a box (rotated), circle or poly solid. Chains are open lines and are skipped | error |
 | L006 | Poly solids have 3–8 vertices, are strictly convex and simple, and are **clockwise on screen** (y down): a positive shoelace sum `Σ (xᵢ·yᵢ₊₁ − xᵢ₊₁·yᵢ)` | error |
 | L007 | `stars.maxMoves` ≥ 1 | error |
 | L008 | Lever and button links reference existing mechanisms | error |
 | L009 | A solution file exists | error with `--require-solutions` (CI), warning otherwise |
 | L010 | The solution wins within `maxMoves` | error |
-| L011 | Body dimension smaller than 0.1 m (payload specs, box and target sizes, circle and saw diameters, mechanism sizes, lever handles) | warning |
-| L012 | More than 60 dynamic bodies (payloads, levers, seesaws, both platforms of each pulley) | warning |
+| L011 | Body dimension smaller than 0.1 m (payload specs, box and target sizes, circle and saw diameters, mechanism sizes, lever handles, branch lengths) | warning |
+| L012 | More than 60 dynamic bodies (payloads, levers, seesaws, falling platforms, branches, both platforms of each pulley) | warning |
+| L013 | World 2 mechanism fields in range: falling platform `size` > 0 and `fallDelay` ≥ 0; branch `length` > 0, `stiffness` > 0, `damping` ≥ 0, `breakForce` > 0 when present | error |
 
 L009 and L010 need solution files and the simulation, so `LevelValidator` gets them as `extraChecks`. They are enforced in two places:
 

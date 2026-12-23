@@ -43,20 +43,21 @@ All constants live in `lib/core/constants/physics_constants.dart` and `gameplay_
 | Category | Bit | Collides with |
 |---|---|---|
 | SOLID | 0x0001 | PAYLOAD, MECHANISM |
-| PAYLOAD | 0x0002 | SOLID, PAYLOAD, MECHANISM, HAZARD, TARGET(sensor), COLLECTIBLE(sensor), ZONE(sensor) |
+| PAYLOAD | 0x0002 | SOLID, PAYLOAD, MECHANISM, HAZARD, TARGET(sensor), COLLECTIBLE(sensor), ZONE(sensor), BRANCH |
 | ANCHOR | 0x0004 | — (raycast only; mask = QUERY_ONLY) |
 | HANDLE | 0x0008 | — (raycast only; mask = QUERY_ONLY) |
 | TARGET | 0x0010 | PAYLOAD (sensor) |
 | HAZARD (spikes, saw body) | 0x0020 | PAYLOAD (sensor) |
 | HAZARD_CUTTER (saw, electric) | 0x0040 | — (rope raycast only; mask = QUERY_ONLY) |
 | COLLECTIBLE | 0x0080 | PAYLOAD (sensor) |
-| MECHANISM | 0x0100 | SOLID, PAYLOAD, MECHANISM (button plates: PAYLOAD, sensor) |
+| MECHANISM | 0x0100 | SOLID, PAYLOAD, MECHANISM (button plates: PAYLOAD, sensor); a falling platform once it falls: PAYLOAD only (`kMaskFallingPlatform`) |
 | ZONE (water, wind, low gravity, fire) | 0x0200 | PAYLOAD (sensor) |
+| BRANCH (branch limbs) | 0x0400 | PAYLOAD only (`kMaskBranch`); not in any ray mask, so the hook passes through the limb |
 | QUERY_ONLY | 0x8000 | no shape carries it; used only as a mask |
 
 Values live in `lib/core/constants/collision_categories.dart`.
 
-Hook raycast mask (`kHookRayMask`): `PAYLOAD | ANCHOR | HANDLE | SOLID | MECHANISM`. Solids and solid mechanism parts (closed gates, platforms, seesaw planks, springs, conveyors) block the shot; a gate that has slid open is out of the ray and no longer blocks. `HookSweep` skips two kinds of MECHANISM shape: sensors (button plates) and lever arms (shapes on a body whose `userData` is a HANDLE ref), so only a lever's handle is hookable. The held payload is hookable too, so it blocks retargeting shots (03-low-level-design.md §1.4). `AimPreview` uses the same sweep, so it shows the same blocking.
+Hook raycast mask (`kHookRayMask`): `PAYLOAD | ANCHOR | HANDLE | SOLID | MECHANISM`. Solids and solid mechanism parts (closed gates, platforms, seesaw planks, springs, conveyors) block the shot; a gate that has slid open is out of the ray and no longer blocks. `HookSweep` skips two kinds of MECHANISM shape: sensors (button plates) and lever arms (shapes on a body whose `userData` is a HANDLE ref), so only a lever's handle is hookable. Branch limbs are in BRANCH, outside the ray mask; a branch's hookable tip is an ANCHOR shape (§8.2, ADR-0020). A falling platform is MECHANISM, so it blocks like a solid, static or falling. The held payload is hookable too, so it blocks retargeting shots (03-low-level-design.md §1.4). `AimPreview` uses the same sweep, so it shows the same blocking.
 Rope-cut raycast mask (`kRopeCutRayMask`): `HAZARD_CUTTER`.
 
 **Query filter rule (Box2D v3).** A query finds a shape only when `shape.categoryBits & query.maskBits` **and** `shape.maskBits & query.categoryBits` are both non-zero. So:
@@ -154,6 +155,15 @@ Hazards and targets:
 - **Target:** a static sensor rectangle. A payload counts only if the target **accepts** it (id or `tag:<tag>`; an empty `accepts` accepts all) and its **centre of mass** is inside the rectangle.
 - **Chain solids** are built from one **two-sided** segment per pair of points, so every listed segment is solid (Box2D's own chain shapes make the end segments one-sided ghosts).
 
+### 8.2 World 2 mechanisms (as built, ADR-0020)
+
+| Mechanism | Physics | Behaviour |
+|---|---|---|
+| Falling platform | Static box `size`, centred on `position`, rotated by `angle`; MECHANISM | A payload's first `ContactBegan` with it (contact log, `postStep`) records the touch tick `T`. In the `postStep` of tick `T + round(fallDelay × 60)` it turns **dynamic** (`kMechanismDensity`) and its mask becomes PAYLOAD only, so it drops through solids and leaves the level; a payload riding it falls with it and lands on whatever is below. `fallDelay` 0 falls in the touch tick. When its centre is more than `kOutOfBoundsMargin` outside the world it is destroyed; it is not a payload, so that is not a fail. The hook ray treats it as a solid, static or falling. A reset builds a fresh world, so it is static again |
+| Branch | Static root body at `position`, turned to the rest `angle`; dynamic limb (`kBranchDensity` × `length` × `kBranchThickness`, so a 2 m limb is 3.2 kg) on a revolute joint with a spring (`stiffness` Hz, `damping` ratio) toward the rest angle; limb `gravityScale` 0 | The limb's **body origin is the tip**, so a rope hangs from the tip and the hook's anchor magnet aims at it. The tip is a ray-only ANCHOR circle (`kBranchTipRadius`) with ref `anchor:<branchId>`, so the rope rules treat it as an anchor: retargeting a held payload to it gives `anchored`; a fire from idle clinks. The limb is BRANCH (payloads land on it and bend it; the hook passes through). Box2D's joint spring acts on the limb alone, so the bend scales with the load: a steady 20 N at the tip of a default 2 m branch bends it about 0.2 rad; heavier payloads bend it more. **Break:** with `breakForce`, after each step `WorldRules` reads the joint's constraint force; above `breakForce` it destroys the joint (in `postStep`, never in a callback), sets the limb's `gravityScale` to 1 and clears the tip's mask (no longer hookable). A rope hanging from it is cut (`onRopeCut`, sound `snap`, visual `RopeCut`). Transients raise the hinge force: a sudden load overshoots to about 1.6× its static force at damping 0.5, and a swing adds the centripetal pull, so set `breakForce` with margin. A broken limb whose centre leaves the world is destroyed (not a fail) |
+
+`postStep` order (WorldRules): … springs, buttons and falling-platform touches → blasts → destruction → levers and buttons → **falling platforms fall, branches break** → out of bounds (payloads, then falling platforms and broken limbs) → targets. `WorldTickReport.fallingPlatforms` and `.brokenBranches` list the ids of the tick, in file order; `SimulationRules` (and the sandbox rules) cut a rope hanging from a broken branch right after `WorldRules.postStep`, before the hazard rope-cut check.
+
 ## 9. Sandbox scene (milestone M1 deliverable)
 
-A debug level `sandbox.json` with one payload of each kind, three anchors, a lever, a water zone, a wind zone and a barrel. Sliders in the debug overlay change constants live. Tuned values get copied back into this document and into the constants files.
+A debug level `sandbox.json` with one payload of each kind, three anchors, a lever, a water zone, a wind zone, a barrel, a falling platform above the basket and a branch on the right wall (`breakForce` 50 N, so a heavy payload swinging from it can snap it). Sliders in the debug overlay change constants live. Tuned values get copied back into this document and into the constants files.

@@ -52,6 +52,11 @@ abstract final class LevelIssueCode {
 
   /// The level has too many dynamic bodies.
   static const tooManyBodies = 'L012';
+
+  /// A mechanism field is out of its valid range (World 2 kinds): a
+  /// non-positive size, length, stiffness or break force, or a negative
+  /// fall delay or damping.
+  static const badValue = 'L013';
 }
 
 /// One problem found in a level or manifest file.

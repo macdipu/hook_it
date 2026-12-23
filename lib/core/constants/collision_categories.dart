@@ -43,6 +43,10 @@ const int kCategoryMechanism = 0x0100;
 /// Zone sensors (water, wind, fire).
 const int kCategoryZone = 0x0200;
 
+/// Branch limbs (World 2): collide with payloads only, invisible to the
+/// hook ray (only the branch tip, an anchor shape, is hookable).
+const int kCategoryBranch = 0x0400;
+
 /// A category no shape carries; the mask of query-only shapes.
 const int kCategoryQueryOnly = 0x8000;
 
@@ -61,7 +65,8 @@ const int kMaskPayload =
     kCategoryHazard |
     kCategoryTarget |
     kCategoryCollectible |
-    kCategoryZone;
+    kCategoryZone |
+    kCategoryBranch;
 
 /// Anchors collide with nothing; only rays find them.
 const int kMaskAnchor = kCategoryQueryOnly;
@@ -84,6 +89,13 @@ const int kMaskCollectible = kCategoryPayload;
 /// What mechanism parts collide with.
 const int kMaskMechanism =
     kCategorySolid | kCategoryPayload | kCategoryMechanism;
+
+/// What branch limbs collide with.
+const int kMaskBranch = kCategoryPayload;
+
+/// What a falling platform collides with once it falls: payloads only, so
+/// it drops through the level and leaves it (docs/04 §8.2).
+const int kMaskFallingPlatform = kCategoryPayload;
 
 /// What zone sensors detect.
 const int kMaskZone = kCategoryPayload;

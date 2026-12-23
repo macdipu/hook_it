@@ -56,4 +56,9 @@ void main() {
     const handle = EntityRef(EntityKind.handle, 'lever1');
     expect(reachable([handle]), {handle});
   });
+
+  test('the launcher can hook the branch tip directly', () {
+    const tip = EntityRef(EntityKind.anchor, 'branch1');
+    expect(reachable([tip]), {tip});
+  });
 }

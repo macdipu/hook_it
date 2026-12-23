@@ -7,8 +7,10 @@ import 'package:hook_it/game/components/anchors/anchor_component.dart';
 import 'package:hook_it/game/components/collectibles/gear_component.dart';
 import 'package:hook_it/game/components/hazards/hazard_component.dart';
 import 'package:hook_it/game/components/launcher/launcher_component.dart';
+import 'package:hook_it/game/components/mechanisms/branch_component.dart';
 import 'package:hook_it/game/components/mechanisms/button_component.dart';
 import 'package:hook_it/game/components/mechanisms/conveyor_component.dart';
+import 'package:hook_it/game/components/mechanisms/falling_platform_component.dart';
 import 'package:hook_it/game/components/mechanisms/gate_component.dart';
 import 'package:hook_it/game/components/mechanisms/lever_component.dart';
 import 'package:hook_it/game/components/mechanisms/mechanism_component.dart';
@@ -167,6 +169,8 @@ class LevelFactory {
     final SpringDef d => SpringComponent(d),
     final ButtonDef d => ButtonComponent(d),
     final ConveyorDef d => ConveyorComponent(d),
+    final FallingPlatformDef d => FallingPlatformComponent(d),
+    final BranchDef d => BranchComponent(d),
   };
 }
 

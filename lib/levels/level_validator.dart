@@ -52,9 +52,13 @@ const double _angleEpsilon = 1e-6;
 /// * **L008** lever and button links target existing mechanisms.
 /// * **L011** (warning) body dimensions below [kMinBodySize]: payload specs,
 ///   box and target sizes, circle and saw diameters, mechanism sizes and
-///   lever handles.
+///   lever handles and branch lengths.
 /// * **L012** (warning) more than [kMaxDynamicBodies] dynamic bodies:
-///   payloads, levers, seesaws and both platforms of each pulley.
+///   payloads, levers, seesaws, falling platforms, branches and both
+///   platforms of each pulley.
+/// * **L013** World 2 mechanism fields in range: falling platform size > 0
+///   and `fallDelay` ≥ 0; branch `length` > 0, `stiffness` > 0,
+///   `damping` ≥ 0 and `breakForce` > 0 when present.
 ///
 /// L009 and L010 need solution files and the simulation; pass them as
 /// [extraChecks].
@@ -77,6 +81,7 @@ final class LevelValidator {
     ..._links(level),
     ..._sizes(level),
     ..._bodyCount(level),
+    ..._values(level),
     for (final check in extraChecks) ...check(level),
   ];
 
@@ -235,7 +240,9 @@ final class LevelValidator {
             GateDef(:final id, :final position) ||
             SpringDef(:final id, :final position) ||
             ButtonDef(:final id, :final position) ||
-            ConveyorDef(:final id, :final position):
+            ConveyorDef(:final id, :final position) ||
+            FallingPlatformDef(:final id, :final position) ||
+            BranchDef(:final id, :final position):
           yield (id, 'position', position);
         case PlatformDef(:final id, :final position, :final movement):
           yield (id, 'position', position);
@@ -463,8 +470,11 @@ final class LevelValidator {
             PlatformDef(:final id, :final size) ||
             SeesawDef(:final id, :final size) ||
             ButtonDef(:final id, :final size) ||
-            ConveyorDef(:final id, :final size):
+            ConveyorDef(:final id, :final size) ||
+            FallingPlatformDef(:final id, :final size):
           yield* box(id, 'mechanism', size);
+        case BranchDef(:final id, :final length):
+          yield (id, 'length', length);
         case PulleyDef(:final id, :final platformA, :final platformB):
           yield* box(id, 'platformA', platformA.size);
           yield* box(id, 'platformB', platformB.size);
@@ -485,12 +495,48 @@ final class LevelValidator {
     }
   }
 
+  Iterable<ValidationIssue> _values(LevelDefinition level) sync* {
+    ValidationIssue bad(String id, String message) =>
+        ValidationIssue(LevelIssueCode.badValue, message, entityId: id);
+
+    for (final mechanism in level.mechanisms) {
+      switch (mechanism) {
+        case FallingPlatformDef(:final id, :final size, :final fallDelay):
+          if (size.x <= 0 || size.y <= 0) {
+            yield bad(id, 'size [${size.x}, ${size.y}] must be positive');
+          }
+          if (fallDelay < 0) {
+            yield bad(id, 'fallDelay $fallDelay s must not be negative');
+          }
+        case BranchDef(
+          :final id,
+          :final length,
+          :final stiffness,
+          :final damping,
+          :final breakForce,
+        ):
+          if (length <= 0) yield bad(id, 'length $length m must be positive');
+          if (stiffness <= 0) {
+            yield bad(id, 'stiffness $stiffness Hz must be positive');
+          }
+          if (damping < 0) {
+            yield bad(id, 'damping $damping must not be negative');
+          }
+          if (breakForce != null && breakForce <= 0) {
+            yield bad(id, 'breakForce $breakForce N must be positive');
+          }
+        case _:
+          break;
+      }
+    }
+  }
+
   Iterable<ValidationIssue> _bodyCount(LevelDefinition level) sync* {
     var count = level.payloads.length;
     for (final mechanism in level.mechanisms) {
       count += switch (mechanism) {
         PulleyDef() => 2,
-        LeverDef() || SeesawDef() => 1,
+        LeverDef() || SeesawDef() || FallingPlatformDef() || BranchDef() => 1,
         _ => 0,
       };
     }
