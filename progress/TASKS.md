@@ -264,6 +264,31 @@ Owns: each branch only its own level JSON, solution, brief and docs/07 rows
 Owns: `assets/levels/w1/w1_0{09,10}.json`, `assets/solutions/w1/w1_0{09,10}.solution.json`, `levels/briefs/w1_0{09,10}.md`, docs/07 W1 rows for these levels
 - [ ] w1_009 harder (release window 40–60 t, iron shot ~0.15 rad); w1_010 recorded pair moved off the window edges
 
+## World 2 (Forest), phase 1 (2026-12-23)
+Goal: W2 cycle A, `w2_001`–`w2_010`, unlock 20★ (manifest). New mechanics per docs/01 §7/§10: **wind, water** (exist), **branches** and **falling platforms** (new). Integrator added `assets/{levels,solutions}/w2/` and `assets/images/w2_forest/{high,standard,low}/` to pubspec.
+
+**Contract (frozen for phase 1; AG implements it, AF/AH/AI code against it):**
+- `fallingPlatform` mechanism: `id`, `kind`, `position` (centre, m), `size` [w, h] (m), `angle` (deg, default 0), `fallDelay` (s, default 1.0): a static platform that turns dynamic `fallDelay` after a payload first touches it (counted in ticks), then falls under gravity and leaves the level. Deterministic. The hook ray treats it as a solid.
+- `branch` mechanism: `id`, `kind`, `position` (root, m), `length` (m), `angle` (deg, rest direction), `stiffness` (Hz, default 2.0), `damping` (ratio, default 0.5), optional `breakForce` (N; absent = never breaks): a springy hookable limb hinged at its root. A payload or the rope can hang from its tip and bend it; it snaps (joint removed, limb falls) when the joint force exceeds `breakForce`. The rope attaches to its tip like an anchor (rope state Mechanism or Anchored: AG decides and documents it in the ADR).
+
+## AF: W2 design + levels w2_001–w2_005 (existing mechanics)
+**IN PROGRESS (agent, 2026-12-23)** · branch `wp/af-w2-design`
+Owns: `levels/briefs/w2_*.md`, `assets/levels/w2/w2_00{1..5}.json`, `assets/solutions/w2/w2_00{1..5}.solution.json`, `assets/levels/manifest.json` (w2 list), docs/07 new W2 section
+- [ ] W2 10-level plan (slots, teaching order) + briefs for all 10; levels 1–5 built with wind, water and swing; solutions, fuzz ≥ 90 %, difficulty report
+
+## AG: Falling platform + branch mechanisms
+**IN PROGRESS (agent, 2026-12-23)** · branch `wp/ag-w2-mechanics`
+Owns: new files under `lib/game/components/mechanisms/`, parser/model/validator additions in `lib/levels/**`, `lib/core/constants/` (new section), mechanism wiring in `lib/game/level_factory.dart` and rules as needed, docs/04 + docs/05 sections, new ADR + index, sandbox additions, tests
+- [ ] Contract above implemented, deterministic, replays unchanged; placeholder rendering
+
+## AH: Forest art kit
+**IN PROGRESS (agent, 2026-12-23)** · branch `wp/ah-w2-forest-art`
+Owns: `art/**`, `tool/art/**`, `assets/images/w2_forest/**`, ADD-only `lib/game/render/**` + `render_constants.dart` (new section), per-theme background hook, docs/08 + docs/14 W2 lines, tests
+- [ ] Forest background (sky, treetops), forest solid materials, falling-platform + branch art per the contract, theme picked from the world of the level
+
+## AI: Levels w2_006–w2_010 (new mechanics), phase 2 after AG merges
+**WAITING (AG)**
+
 ---
 
 ## Requests (cross-lane changes for the integrator)
