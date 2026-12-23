@@ -9,7 +9,7 @@ Rows for docs/07 (the integrator merges them into §9/§10). Briefs: `levels/bri
 | w1_011 | Ceiling Trolley | Teach | Moving anchor: retarget onto a ceiling trolley as it passes over the box; it carries the box over a stone wall to the basket | 2 | 1 | 198/200 (99 %) |
 | w1_012 | Heavy Foot | Teach | Pressure plate: only the iron is heavy enough to hold the plate down; that slides the lid off the basket for the box | 2 | 1 | 200/200 (100 %) |
 | w1_013 | Catapult | Practice | Seesaw: drop the iron on the plank's free arm and the box on the other end is thrown up onto a high ledge | 1 | 1 | 200/200 (100 %) |
-| w1_014 | Bounce House | Practice | Spring pad: the iron is too heavy to hoist and the ledge is out of the rope's reach; drop it from the end of a swing onto the pad and it bounces up | 1 | 1 | 200/200 (100 %) |
+| w1_014 | Springboard | Practice | Spring pad: the iron is too heavy to hoist and the ledge is out of the rope's reach; drop it from the end of a swing onto the pad and it bounces up | 1 | 1 | 200/200 (100 %) |
 | w1_015 | Cellar Door | Combine | Two payloads: the light box goes onto the plate to open the cellar door, then the iron pendulum is swung in under the roof through the door | 2 | 1 | 186/200 (93 %) |
 
 ## Tolerance table (docs/07 §10.6 columns; `tool/difficulty_report.dart`, seed 1, 100 runs per point)

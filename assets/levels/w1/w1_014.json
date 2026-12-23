@@ -3,7 +3,7 @@
   "id": "w1_014",
   "worldId": "w1",
   "index": 14,
-  "name": "Bounce House",
+  "name": "Springboard",
   "world": { "width": 10, "height": 17.78, "gravity": [0, 10] },
 
   "launcher": { "position": [3.0, 12.0], "minAngle": -60, "maxAngle": 120 },
