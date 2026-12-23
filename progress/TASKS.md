@@ -277,7 +277,7 @@ Owns: `levels/briefs/w2_*.md`, `assets/levels/w2/w2_00{1..5}.json`, `assets/solu
 - [ ] W2 10-level plan (slots, teaching order) + briefs for all 10; levels 1–5 built with wind, water and swing; solutions, fuzz ≥ 90 %, difficulty report
 
 ## AG: Falling platform + branch mechanisms
-**IN PROGRESS (agent, 2026-12-23)** · branch `wp/ag-w2-mechanics`
+**DONE (2026-12-23)** · merged · ADR-0020: branch tip = anchor; L013; kCategoryBranch 0x0400
 Owns: new files under `lib/game/components/mechanisms/`, parser/model/validator additions in `lib/levels/**`, `lib/core/constants/` (new section), mechanism wiring in `lib/game/level_factory.dart` and rules as needed, docs/04 + docs/05 sections, new ADR + index, sandbox additions, tests
 - [ ] Contract above implemented, deterministic, replays unchanged; placeholder rendering
 
@@ -286,8 +286,10 @@ Owns: new files under `lib/game/components/mechanisms/`, parser/model/validator 
 Owns: `art/**`, `tool/art/**`, `assets/images/w2_forest/**`, ADD-only `lib/game/render/**` + `render_constants.dart` (new section), per-theme background hook, docs/08 + docs/14 W2 lines, tests
 - [ ] Forest background (sky, treetops), forest solid materials, falling-platform + branch art per the contract, theme picked from the world of the level
 
-## AI: Levels w2_006–w2_010 (new mechanics), phase 2 after AG merges
-**WAITING (AG)**
+## AI: Levels w2_006–w2_010 (new mechanics)
+**IN PROGRESS (agent, 2026-12-23)** · branch `wp/ai-w2-levels-b`
+Owns: `levels/briefs/w2_0{06..10}.md`, `assets/levels/w2/w2_0{06..10}.json`, their solutions, docs/07 W2 rows for these levels (manifest entries are added by the integrator)
+- [ ] Falling platforms and branches taught in slots 6–9, mini-boss 10; fuzz ≥ 180/200; difficulty report
 
 ---
 
