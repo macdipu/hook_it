@@ -21,6 +21,7 @@
 Outside the slot bands:
 - w1_016: ±12 t is 77 % (band 50–70 %). The tightest window (24) is in band.
 - w1_018: the tightest window is 22 ticks (band 15–20) and ±12 t is 65 % (band 45–60 %). A 20-tick version fuzzed at 89 %, under the 90 % bar.
+- w1_019: ±12 t is 40 % (band 45–60 %). The tightest window (20) is in band, at the loose edge.
 - w1_020: ±12 t is 30 % (band 40–60 %). The tightest window (15) is in band, but it is only ±7 t, so ±12 t jitter often misses it.
 
 ## Engine behaviour relied on / found

@@ -311,10 +311,10 @@ Slots: 11 Teach **moving anchor** (anchor `movement`: retarget timing) · 12 Tea
 - [ ] Briefs, levels, solutions; fuzz ≥ 180/200; difficulty report in the bands; notes file
 
 ## AK: W1 levels w1_016–w1_020 (world boss)
-**IN PROGRESS (claude agent, chowdhury, 2026-12-24)**
+**DONE (2026-12-24)** · merged · fuzz 189,190,188,182,193; out of band: w1_016 looser (±12 t 77 %), w1_018 looser (22 ticks, 65 %), w1_019 harder (±12 t 40 %), w1_020 harder (±12 t 30 %): playtest; docs/07 §9
 Owns: `levels/briefs/w1_01{6..9}.md` + `w1_020.md`, `assets/levels/w1/w1_01{6..9}.json` + `w1_020.json`, their solutions, `progress/notes/AK.md`, own manifest ids
 Slots: 16 Combine seesaw + moving anchor · 17 Challenge **saw** hazard (cuts the rope; a moving saw sets timing) · 18 Challenge **boom barrel** or ice block with a hazard · 19 Expert 3–4 moves, order matters · 20 **World boss "The Big Machine"**: multi-stage workshop machine using swing, lever, button, seesaw/spring and a hazard, 3–5 moves
-- [ ] Briefs, levels, solutions; fuzz ≥ 180/200; difficulty report in the bands; notes file
+- [x] Briefs, levels, solutions; fuzz ≥ 180/200; difficulty report (4 of 5 outside a band, see status); notes file
 
 ## AL: W2 levels w2_011–w2_015
 **DONE (2026-12-24)** · merged · fuzz 186,200,199,194,200; all in band (w2_011 ±12 t at the low edge); docs/07 §10.7
