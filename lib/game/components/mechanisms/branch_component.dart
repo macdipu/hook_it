@@ -3,6 +3,9 @@ import 'package:hook_it/core/constants/collision_categories.dart';
 import 'package:hook_it/core/constants/world_constants.dart';
 import 'package:hook_it/game/components/mechanisms/mechanism_component.dart';
 import 'package:hook_it/game/level_geometry.dart';
+import 'package:hook_it/game/render/branch_art.dart';
+import 'package:hook_it/game/render/hook_it_atlas.dart';
+import 'package:hook_it/game/render/scene_art_rendering.dart';
 import 'package:hook_it/levels/model/entity_defs.dart';
 import 'package:hook_it/simulation/entity_ref.dart';
 import 'package:material_ui/material_ui.dart';
@@ -36,7 +39,7 @@ import 'package:material_ui/material_ui.dart';
 /// Drawn as a flat placeholder (limb box and tip circle); the art pass can
 /// draw from [root], [tip], [limbAngle], [bend], [isBroken] and [isGone]
 /// without touching the bodies.
-class BranchComponent extends MechanismComponent {
+class BranchComponent extends MechanismComponent with SceneArtRendering {
   /// Creates the branch of [def].
   BranchComponent(this.def)
     : restAngle = degToRad(def.angle),
@@ -47,6 +50,31 @@ class BranchComponent extends MechanismComponent {
 
   /// The rest angle of the limb, in radians.
   final double restAngle;
+
+  /// The branch art, or `null` to draw the placeholder.
+  ///
+  /// Set from the game's atlas when it settles; tests may set it directly.
+  BranchArt? art;
+
+  @override
+  void resolveArt(HookItAtlas? atlas) => art ??= BranchArt.resolve(atlas);
+
+  // The limb body's origin is the tip and the limb runs along -x, so in
+  // the body frame the root sits at (-length, 0).
+  @override
+  void render(Canvas canvas) {
+    final a = art;
+    if (a == null) {
+      super.render(canvas);
+      return;
+    }
+    a.render(
+      canvas,
+      root: Offset(-def.length, 0),
+      tip: Offset.zero,
+      bend: isBroken ? 0 : bend,
+    );
+  }
 
   /// The reference of the hookable tip: an anchor with the branch's id.
   EntityRef get tipRef => EntityRef(EntityKind.anchor, def.id);

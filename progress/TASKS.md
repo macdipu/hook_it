@@ -282,7 +282,7 @@ Owns: new files under `lib/game/components/mechanisms/`, parser/model/validator 
 - [ ] Contract above implemented, deterministic, replays unchanged; placeholder rendering
 
 ## AH: Forest art kit
-**IN PROGRESS (agent, 2026-12-23)** · branch `wp/ah-w2-forest-art`
+**DONE (2026-12-23)** · merged · w2_forest atlas (7 frames), theme background, wood→log / stone→earth in forest; integrator hooked FallingPlatformArt/BranchArt into the components and preloads the world atlas in GameplayScreen
 Owns: `art/**`, `tool/art/**`, `assets/images/w2_forest/**`, ADD-only `lib/game/render/**` + `render_constants.dart` (new section), per-theme background hook, docs/08 + docs/14 W2 lines, tests
 - [ ] Forest background (sky, treetops), forest solid materials, falling-platform + branch art per the contract, theme picked from the world of the level
 

@@ -3,6 +3,9 @@ import 'package:hook_it/core/constants/collision_categories.dart';
 import 'package:hook_it/core/constants/physics_constants.dart';
 import 'package:hook_it/game/components/mechanisms/mechanism_component.dart';
 import 'package:hook_it/game/level_geometry.dart';
+import 'package:hook_it/game/render/falling_platform_art.dart';
+import 'package:hook_it/game/render/hook_it_atlas.dart';
+import 'package:hook_it/game/render/scene_art_rendering.dart';
 import 'package:hook_it/levels/model/entity_defs.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -28,7 +31,8 @@ import 'package:material_ui/material_ui.dart';
 /// Drawn as a flat placeholder box; the art pass can draw from [centre],
 /// [currentAngle], [platformSize], [isTouched], [isFalling] and [isGone]
 /// without touching the body.
-class FallingPlatformComponent extends MechanismComponent {
+class FallingPlatformComponent extends MechanismComponent
+    with SceneArtRendering {
   /// Creates the falling platform of [def].
   FallingPlatformComponent(this.def)
     : angleRad = degToRad(def.angle),
@@ -43,6 +47,26 @@ class FallingPlatformComponent extends MechanismComponent {
 
   /// The ticks between the first touch and the fall.
   final int delayTicks;
+
+  /// The platform art, or `null` to draw the placeholder.
+  ///
+  /// Set from the game's atlas when it settles; tests may set it directly.
+  FallingPlatformArt? art;
+
+  @override
+  void resolveArt(HookItAtlas? atlas) =>
+      art ??= FallingPlatformArt.resolve(atlas);
+
+  @override
+  void render(Canvas canvas) {
+    final a = art;
+    if (a == null) {
+      super.render(canvas);
+      return;
+    }
+    final size = platformSize;
+    a.render(canvas, Size(size.x, size.y), cracked: isTouched);
+  }
 
   int? _touchedTick;
   int? _fellTick;

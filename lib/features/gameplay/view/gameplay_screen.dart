@@ -17,6 +17,7 @@ import 'package:hook_it/features/gameplay/widgets/gameplay_hud.dart';
 import 'package:hook_it/features/level_complete/models/level_complete_data.dart';
 import 'package:hook_it/game/hook_it_game_controller.dart';
 import 'package:hook_it/game/render/hook_it_atlas.dart';
+import 'package:hook_it/game/render/theme_atlas.dart';
 import 'package:hook_it/l10n/app_localizations.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -221,6 +222,8 @@ class _GameViewState extends State<_GameView> {
       devicePixelRatio: devicePixelRatio,
       ramMb: ramMb,
       tier: tier,
+      // The world atlas (forest, …) loads behind the same indicator.
+      themeAtlas: game is HasThemeAtlas ? game.themeAtlasName : null,
     );
     game.useAtlas(atlas);
   }
