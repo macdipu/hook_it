@@ -396,3 +396,147 @@ const double kWindStreakMinSpeed = 0.6;
 
 /// Fastest streak drift, in metres per second.
 const double kWindStreakMaxSpeed = 4;
+
+// ---------------------------------------------------------------------------
+// WP AH: World 2 forest art kit (tool/art/README.md, docs/08 §4, docs/14 §1).
+// ---------------------------------------------------------------------------
+
+/// The atlas with the forest kit (World 2), loaded only for forest levels.
+const String kForestAtlas = 'w2_forest';
+
+/// Forest tiles that replace the common solid tiles in forest levels, by
+/// level material name (`SolidMaterial.name`). Materials not listed keep
+/// their `common_solid_tile_<material>` frame.
+const Map<String, String> kForestSolidTiles = {
+  'wood': 'w2_forest_solid_tile_log',
+  'stone': 'w2_forest_solid_tile_earth',
+};
+
+/// First frame name of the falling platform clip: `_00` intact, `_01`
+/// about to give way.
+const String kFallingPlatformFrameBase = 'w2_forest_mechanism_falling_platform';
+
+/// 9-slice border of the falling platform: the rope-lashed ends (one plank
+/// and its lashing, 0.25 m) stay fixed, the deck repeats.
+const SliceInsetsMetres kFallingPlatformInsets = (
+  left: 0.25,
+  top: 0,
+  right: 0.25,
+  bottom: 0,
+);
+
+/// The branch limb: 1 m of bark along +x, thick end at the root.
+const String kBranchLimbFrame = 'w2_forest_mechanism_branch_limb';
+
+/// The knot drawn over the branch's root (the hinge).
+const String kBranchRootFrame = 'w2_forest_mechanism_branch_root';
+
+/// The leafy cluster drawn at the branch's tip.
+const String kBranchTipFrame = 'w2_forest_mechanism_branch_tip';
+
+/// Fixed lengths at the limb's root and tip ends, in metres of the sprite;
+/// the bark between them stretches to the branch length.
+const double kBranchLimbEndInset = 0.1;
+
+/// How many straight pieces a bent limb is drawn with.
+const int kBranchArcSegments = 8;
+
+/// Overlap between neighbouring limb pieces, in metres, so no hairline gap
+/// shows where two pieces meet on a bend.
+const double kBranchSegmentOverlap = 0.01;
+
+/// The game background of World 1 (and of themes without art), as before
+/// WP AH.
+const Color kWorkshopLetterboxColor = Color(0xFF1E2A2A);
+
+/// Letterbox colour around forest levels (the bottom of the forest sky).
+const Color kForestLetterboxColor = Color(0xFF1F3A26);
+
+/// Forest sky, top to bottom: warm haze high up, sunlit green lower down.
+const List<Color> kForestSkyColors = [
+  Color(0xFFF6E7B0),
+  Color(0xFFCFE2A0),
+  Color(0xFF6FA36A),
+  Color(0xFF2E5A3A),
+];
+
+/// Where each [kForestSkyColors] stop sits, from the top (0) to the bottom
+/// (1) of the level.
+const List<double> kForestSkyStops = [0, 0.3, 0.7, 1];
+
+/// The sun's glow: centre as a fraction of the level size, radius as a
+/// fraction of the level width, and colour.
+const Offset kForestSunCentre = Offset(0.78, 0.08);
+
+/// Radius of the sun glow as a fraction of the level width.
+const double kForestSunRadius = 0.45;
+
+/// Colour at the centre of the sun glow (fades to transparent).
+const Color kForestSunColor = Color(0x99FFE9A0);
+
+/// Treetop silhouette layers, far to near: baseline (fraction of the level
+/// height), bump height (m), bump width (m), colour and sway amplitude (m).
+const List<
+  ({double baseline, double height, double width, Color color, double sway})
+>
+kForestTreelines = [
+  (
+    baseline: 0.42,
+    height: 1.4,
+    width: 1.6,
+    color: Color(0x5578A86E),
+    sway: 0.04,
+  ),
+  (
+    baseline: 0.58,
+    height: 1.8,
+    width: 2.2,
+    color: Color(0x88497F4C),
+    sway: 0.06,
+  ),
+  (
+    baseline: 0.78,
+    height: 2.2,
+    width: 2.8,
+    color: Color(0xCC2B5634),
+    sway: 0.08,
+  ),
+];
+
+/// Sway speed of the treetops, radians per second.
+const double kForestSwayRadPerSecond = 0.6;
+
+/// Golden light shafts falling from the upper right.
+const int kForestLightShafts = 4;
+
+/// Colour of a light shaft at its top (fades to transparent below).
+const Color kForestShaftColor = Color(0x30FFE7A0);
+
+/// Lean of the light shafts, metres sideways per metre down (they slope
+/// down to the left, away from the sun).
+const double kForestShaftLean = -0.35;
+
+/// Width of a light shaft, in metres.
+const double kForestShaftWidth = 0.9;
+
+/// Fireflies per square metre of level (capped by [kForestFireflyMax]).
+const double kForestFirefliesPerSquareMetre = 0.12;
+
+/// The most fireflies drawn.
+const int kForestFireflyMax = 24;
+
+/// Firefly glow radius, in metres.
+const double kForestFireflyRadius = 0.09;
+
+/// Firefly colour at full glow.
+const Color kForestFireflyColor = Color(0xFFFFF3A0);
+
+/// How far a firefly drifts from its home point, in metres.
+const double kForestFireflyDrift = 0.25;
+
+/// Firefly drift and pulse speed, radians per second.
+const double kForestFireflyRadPerSecond = 0.9;
+
+/// Draw order of the theme background in the level world: behind every
+/// layer of `render_layers.dart`.
+const int kThemeBackgroundPriority = -1000;

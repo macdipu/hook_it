@@ -67,6 +67,8 @@ Delivered as rendered sprite clips (no Rive rig; decided by the WP Y spike, ADR-
 | Volcano | Basalt, orange glow | Lava glow pulse, embers |
 | Deep Sea | Teal, bioluminescent | Caustics, bubbles, jellyfish |
 
+**Forest as built (WP AH, 2026-12-23).** The theme comes from the level's world (`LevelDefinition.worldId`, else the level id prefix; manifest `theme`, built-in map `kDefaultWorldThemes` without a manifest; `resolveWorldTheme` in `lib/game/render/world_theme.dart`). Forest levels draw `ThemeBackground` behind every layer: a warm sky fading to sunlit green, the sun's glow top right, four golden light shafts, three treetop silhouette layers that sway gently, and drifting, pulsing fireflies (golden-ratio positions, fixed sines, no randomness). It is a plain component with no body and its own cosmetic clock; with reduced motion the clock stays at 0 and the picture is still. The letterbox is deep forest green. Solids use the `w2_forest` tiles where the material has one: `wood` → mossy log bark, `stone` → grassy earth; `metal`, `rubber` and `ice` keep their common tiles (no level-format change). Falling platforms are weathered planks on a bark beam with rope-lashed ends (an intact and a cracked look); branches are a bark knot at the root, a tapering limb that stretches to the branch length and bends along an arc, and a leafy tip. The flowing stream is the existing water zone. World 1 is unchanged (no background, common atlas only).
+
 ## 5. UI
 
 - Chunky 3D-looking buttons (rendered or 9-slice from renders) with a press-down animation.

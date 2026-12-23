@@ -116,6 +116,12 @@ The OS reports a little less than the marketed RAM (a 4 GB phone ≈ 3.6–3.8 G
 - Mechanisms, hazards and zones (WP AB, `slice_art.dart`, `mechanism_art.dart`, `hazard_art.dart`, `zone_art.dart`): `SliceArt` (fixed caps, stretched or tiled middle: gate, platform, seesaw plank, lever arm), `LeverArt`, `ButtonArt`, `SeesawArt`, `SpringArt`, `SpikesArt`, `ElectricArt`, `FireArt`, `WaterArt`, `WindArt`. Seamless strips (spikes, water surface) are exactly 1 m periodic so they tile at any length. Each component keeps its placeholder when its frames are missing.
 - `TargetArt`: the kind's sprite as a stretched 9-slice filling exactly the target rectangle. `TargetComponent` draws it under the accepts markers (05-level-format-spec.md §3.4).
 
+**World atlases and themes as built (WP AH).** `HookItGame` resolves a `WorldTheme` from the level's world (`world_theme.dart`). A theme with an atlas (forest: `w2_forest`) is loaded by `HasThemeAtlas` (`theme_atlas.dart`) at the same tier as the common atlas, right after it (from `useAtlas` or `loadAtlasOnce`); `atlasPending` stays true until it has loaded or failed, so scene art resolves once with both. `game.atlas` is then the common atlas with the world atlas as `HookItAtlas.theme`; `HookItAtlas.owner(name)` finds which of the two holds a frame. `loadCommonAtlas(themeAtlas: …)` can preload both together. World 1 loads nothing extra.
+- `SolidArt.resolve` prefers the world tile (`kForestSolidTiles`: `wood` → `w2_forest_solid_tile_log`, `stone` → `w2_forest_solid_tile_earth`) and falls back to the common tile.
+- `FallingPlatformArt` (`falling_platform_art.dart`): tiled 9-slice over the platform rect, rope ends fixed (`kFallingPlatformInsets`, 0.25 m), `_00` intact / `_01` cracked.
+- `BranchArt` (`branch_art.dart`): limb stretched from root to tip with fixed 0.1 m ends, drawn in `kBranchArcSegments` pieces along a circular arc that turns through `bend` (current minus rest angle; leaves the root at chord − bend/2, reaches the tip at chord + bend/2), knot at the root, leaves at the tip turned with the end direction; mirrored top to bottom when pointing left.
+- `ThemeBackground` (`theme_background.dart`): forest sky, sun, shafts (recorded once into a `Picture`), swaying treelines and fireflies, added to the level world at `kThemeBackgroundPriority`; cosmetic only.
+
 ## 6. Budgets
 
 | Item | Budget |
@@ -140,7 +146,7 @@ assets/images/
   <atlas>/<tier>/<atlas>.atlas.png    # tier = high | standard | low
   <atlas>/<tier>/<atlas>.atlas.json
 ```
-Atlases so far: `common` (payloads and scene props). Its pages as packed: 2048² (high), 2048 × 1024 (standard), 1024² (low). Planned: `hookie`, `ui`, `w1_workshop`, `w2_forest`, `w3_factory`.
+Atlases so far: `common` (payloads and scene props). Its pages as packed: 2048² (high), 2048 × 1024 (standard), 1024² (low). `w2_forest` (WP AH: forest solid tiles, falling platform, branch; 7 frames): 512² (high, 151 KiB), 256² (standard, 97 KiB), 256² (low, 49 KiB); sources in `art/w2_forest/`, configs `art/configs/w2_forest_*.yaml`. Planned: `hookie`, `ui`, `w1_workshop`, `w3_factory`.
 
 Frame names: `<world|common>_<category>_<name>[_<layer|state>][_<frame>]`, for example `common_payload_wood_box_07`, `common_payload_rubber_ball_shadow` or `common_fx_steam_puff_03`.
 

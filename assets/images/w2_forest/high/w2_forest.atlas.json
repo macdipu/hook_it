@@ -1,0 +1,128 @@
+{
+ "frames": {
+  "w2_forest_mechanism_branch_limb": {
+   "blend": "srcOver",
+   "h": 26,
+   "offsetX": 8,
+   "offsetY": 61,
+   "pass": "lit",
+   "pivotX": 74.0,
+   "pivotY": 74.0,
+   "sourceH": 148,
+   "sourceW": 148,
+   "w": 132,
+   "x": 310,
+   "y": 205
+  },
+  "w2_forest_mechanism_branch_root": {
+   "blend": "srcOver",
+   "h": 50,
+   "offsetX": 17,
+   "offsetY": 19,
+   "pass": "lit",
+   "pivotX": 42.0,
+   "pivotY": 42.0,
+   "sourceH": 84,
+   "sourceW": 84,
+   "w": 46,
+   "x": 262,
+   "y": 205
+  },
+  "w2_forest_mechanism_branch_tip": {
+   "blend": "srcOver",
+   "h": 71,
+   "offsetX": 20,
+   "offsetY": 14,
+   "pass": "lit",
+   "pivotX": 50.0,
+   "pivotY": 50.0,
+   "sourceH": 100,
+   "sourceW": 100,
+   "w": 66,
+   "x": 270,
+   "y": 2
+  },
+  "w2_forest_mechanism_falling_platform_00": {
+   "blend": "srcOver",
+   "h": 62,
+   "offsetX": 15,
+   "offsetY": 113,
+   "pass": "lit",
+   "pivotX": 144.0,
+   "pivotY": 144.0,
+   "scene_frame": 1,
+   "sourceH": 288,
+   "sourceW": 288,
+   "w": 258,
+   "x": 2,
+   "y": 205
+  },
+  "w2_forest_mechanism_falling_platform_01": {
+   "blend": "srcOver",
+   "h": 62,
+   "offsetX": 14,
+   "offsetY": 113,
+   "pass": "lit",
+   "pivotX": 144.0,
+   "pivotY": 144.0,
+   "scene_frame": 2,
+   "sourceH": 288,
+   "sourceW": 288,
+   "w": 260,
+   "x": 2,
+   "y": 141
+  },
+  "w2_forest_solid_tile_earth": {
+   "blend": "srcOver",
+   "h": 137,
+   "offsetX": 36,
+   "offsetY": 33,
+   "pass": "lit",
+   "pivotX": 102.0,
+   "pivotY": 102.0,
+   "sourceH": 204,
+   "sourceW": 204,
+   "w": 132,
+   "x": 2,
+   "y": 2
+  },
+  "w2_forest_solid_tile_log": {
+   "blend": "srcOver",
+   "h": 137,
+   "offsetX": 36,
+   "offsetY": 33,
+   "pass": "lit",
+   "pivotX": 102.0,
+   "pivotY": 102.0,
+   "sourceH": 204,
+   "sourceW": 204,
+   "w": 132,
+   "x": 136,
+   "y": 2
+  }
+ },
+ "meta": {
+  "alpha": "straight",
+  "clips": {
+   "w2_forest_mechanism_falling_platform": {
+    "fps": 8,
+    "frames": [
+     "w2_forest_mechanism_falling_platform_00",
+     "w2_forest_mechanism_falling_platform_01"
+    ]
+   }
+  },
+  "format": "hook_it_atlas/1",
+  "generator": "tool/art/pack_atlases.py",
+  "image": "w2_forest.atlas.png",
+  "padding": 2,
+  "pxPerMetre": 128.0,
+  "scale": 1.0,
+  "size": {
+   "h": 512,
+   "w": 512
+  },
+  "tier": "high",
+  "trimBorder": 1
+ }
+}

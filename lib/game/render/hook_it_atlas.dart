@@ -16,14 +16,32 @@ import 'package:hook_it/game/render/atlas_data.dart';
 /// its pixel size divided by [pxPerMetre], and it is placed relative to its
 /// pivot, the physics centre.
 class HookItAtlas {
-  /// Wraps already-loaded [data] and [image].
-  HookItAtlas({required this.data, required this.image});
+  /// Wraps already-loaded [data] and [image], with an optional world
+  /// [theme] atlas whose frames are looked up first ([owner]).
+  HookItAtlas({required this.data, required this.image, this.theme});
 
   /// The parsed JSON.
   final AtlasData data;
 
   /// The packed atlas image.
   final ui.Image image;
+
+  /// The world atlas loaded next to this one (for example `w2_forest` in
+  /// forest levels), or `null`. Its frames have their own names and image;
+  /// find them with [owner].
+  final HookItAtlas? theme;
+
+  /// This atlas with [theme] as its world atlas (same data and image).
+  HookItAtlas withTheme(HookItAtlas? theme) =>
+      HookItAtlas(data: data, image: image, theme: theme);
+
+  /// The atlas that holds the frame [name]: the [theme] when it has it,
+  /// else this atlas when it has it, else `null`.
+  HookItAtlas? owner(String name) {
+    final t = theme;
+    if (t != null && t.has(name)) return t;
+    return has(name) ? this : null;
+  }
 
   /// Atlas pixels per metre.
   double get pxPerMetre => data.pxPerMetre;
@@ -186,6 +204,10 @@ mixin HasCommonAtlas on Game implements AtlasProvider {
 /// implicit view's) and the device's [ramMb] (low-RAM devices cap the
 /// tier; `null` means unknown), unless [tier] overrides it (the
 /// graphics-quality setting). Returns `null` when loading fails.
+///
+/// When [themeAtlas] is given (the world atlas, `WorldTheme.atlas`), it is
+/// loaded at the same tier and attached as [HookItAtlas.theme]; if only it
+/// fails, the common atlas comes back without a theme.
 Future<HookItAtlas?> loadCommonAtlas({
   required Images images,
   required Vector2 canvasSize,
@@ -194,6 +216,7 @@ Future<HookItAtlas?> loadCommonAtlas({
   int? ramMb,
   ArtTier? tier,
   AssetTextReader? readText,
+  String? themeAtlas,
 }) {
   final logical = math.min(
     canvasSize.x / worldSize.x,
@@ -208,8 +231,10 @@ Future<HookItAtlas?> loadCommonAtlas({
     ramMb: ramMb,
     override: tier,
   );
-  return AtlasLoader(
-    images: images,
-    readText: readText,
-  ).tryLoad(kCommonAtlas, selected);
+  final loader = AtlasLoader(images: images, readText: readText);
+  final common = loader.tryLoad(kCommonAtlas, selected);
+  if (themeAtlas == null) return common;
+  return common.then(
+    (base) async => base?.withTheme(await loader.tryLoad(themeAtlas, selected)),
+  );
 }

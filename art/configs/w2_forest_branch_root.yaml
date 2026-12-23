@@ -1,0 +1,10 @@
+# Branch root knot (WP AH): bark burl with a moss cap, centred on the hinge
+# (BranchDef.position). Drawn over the limb's root end, not turned.
+name: branch_root
+world: w2_forest
+category: mechanism
+atlas: w2_forest
+type: static
+source: art/w2_forest/forest_branch_root.blend
+collection: forest_branch_root
+layers: [lit]
