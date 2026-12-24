@@ -361,7 +361,7 @@ Owns: `art/**`, `tool/art/**`, `assets/images/w3_factory/**`, ADD-only `lib/game
 - [x] Factory background (brass, copper, steam), factory solid materials, pulley, conveyor, cog and electric-barrier art per the contract; art classes ready for the integrator to hook into the components
 
 ## AP: W3 plan + levels w3_001–w3_005 (existing mechanics)
-**IN PROGRESS (claude agent, chowdhury, 2026-12-24)**
+**REVIEW (wp/ap-w3-001-005)**
 Owns: `levels/briefs/w3_00{1..5}.md`, `assets/levels/w3/w3_00{1..5}.json`, their solutions, `progress/notes/AP.md`, own manifest ids
 Slots: 1 Teach **conveyor** · 2 Teach **electric barrier** (cuts the rope, not the payload) · 3 Practice conveyor · 4 Practice pulsed barrier (`period`) · 5 Combine conveyor + barrier + lever/gate or moving wall. No `running` or conveyor links, pulley or cog
 - [ ] Briefs, levels, solutions; fuzz ≥ 180/200; difficulty report in the bands; notes file
