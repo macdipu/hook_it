@@ -3,9 +3,12 @@ import 'package:hook_it/app/theme.dart';
 import 'package:hook_it/app_state/settings_cubit.dart';
 import 'package:hook_it/core/constants/economy_constants.dart';
 import 'package:hook_it/core/constants/flags.dart';
+import 'package:hook_it/features/common/widgets/game_button.dart';
+import 'package:hook_it/features/common/widgets/game_panel.dart';
 import 'package:hook_it/features/gameplay/bloc/gameplay_bloc.dart';
 import 'package:hook_it/features/gameplay/widgets/reel_button.dart';
 import 'package:hook_it/l10n/app_localizations.dart';
+import 'package:hook_it/simulation/game_events.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// The Flutter HUD over the play field (docs/06-controls-and-ux.md §2).
@@ -16,20 +19,24 @@ class GameplayHud extends StatelessWidget {
   /// Creates the HUD.
   const GameplayHud({super.key});
 
+  static const _toolSize = 54.0;
+
   @override
   Widget build(BuildContext context) {
     final leftHanded = context.select<SettingsCubit, bool>(
       (c) => c.state.settings.leftHanded,
     );
-    final tools = Column(
+    final tools = Row(
       mainAxisSize: MainAxisSize.min,
       spacing: 8,
       children: [
         BlocSelector<GameplayBloc, GameplayState, bool>(
           selector: (s) => s.nextHintFree,
-          builder: (context, free) => _HudIconButton(
+          builder: (context, free) => GameButton.icon(
             key: const Key('hud_hint'),
-            icon: Icons.lightbulb_outline,
+            icon: Icons.lightbulb_rounded,
+            color: HookItColors.teal,
+            height: _toolSize,
             tooltip: free
                 ? AppLocalizations.of(context).hudHint
                 : AppLocalizations.of(context).hudHintPrice(kHintCoinPrice),
@@ -38,16 +45,19 @@ class GameplayHud extends StatelessWidget {
           ),
         ),
         if (kDebugTools)
-          _HudIconButton(
+          GameButton.icon(
             key: const Key('hud_autoplay'),
             icon: Icons.smart_toy_outlined,
+            height: _toolSize,
             tooltip: 'Auto-play (debug)',
             onPressed: () =>
                 context.read<GameplayBloc>().add(const AutoplayPressed()),
           ),
-        _HudIconButton(
+        GameButton.icon(
           key: const Key('hud_reset'),
-          icon: Icons.replay,
+          icon: Icons.replay_rounded,
+          color: HookItColors.orange,
+          height: _toolSize,
           tooltip: AppLocalizations.of(context).hudReset,
           onPressed: () =>
               context.read<GameplayBloc>().add(const ResetPressed()),
@@ -81,17 +91,14 @@ class _TopBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    return DecoratedBox(
-      decoration: const BoxDecoration(
-        color: HookItColors.hudScrim,
-        borderRadius: BorderRadius.all(Radius.circular(12)),
-      ),
+    return SizedBox(
+      width: double.infinity,
       child: Row(
         spacing: 8,
         children: [
-          _HudIconButton(
+          GameButton.icon(
             key: const Key('hud_pause'),
-            icon: Icons.pause,
+            icon: Icons.pause_rounded,
             tooltip: l10n.hudPause,
             onPressed: () =>
                 context.read<GameplayBloc>().add(const PauseToggled()),
@@ -104,12 +111,17 @@ class _TopBar extends StatelessWidget {
                 key: const Key('hud_title'),
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
+                style: outlinedText(20),
               ),
             ),
           ),
-          const _Gears(),
-          const _Moves(),
-          const SizedBox(width: 8),
+          const GameChip(
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              spacing: 10,
+              children: [_Gears(), _Moves()],
+            ),
+          ),
         ],
       ),
     );
@@ -130,10 +142,11 @@ class _Gears extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           spacing: 2,
           children: [
-            const Icon(Icons.settings),
+            const Icon(Icons.settings, size: 20, color: HookItColors.gold),
             Text(
               AppLocalizations.of(context).hudGears(collected, total),
               key: const Key('hud_gears'),
+              style: outlinedText(16),
             ),
           ],
         );
@@ -154,9 +167,9 @@ class _Moves extends StatelessWidget {
         return Text(
           AppLocalizations.of(context).hudMoves(count),
           key: const Key('hud_moves'),
-          style: TextStyle(
+          style: outlinedText(
+            16,
             color: withinLimit ? HookItColors.gold : HookItColors.spent,
-            fontWeight: FontWeight.bold,
           ),
         );
       },
@@ -169,41 +182,16 @@ class _Reel extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return BlocSelector<GameplayBloc, GameplayState, bool>(
-      selector: (s) => s.canReel,
-      builder: (context, canReel) => ReelButton(
+    return BlocSelector<GameplayBloc, GameplayState, (bool, bool)>(
+      selector: (s) => (s.canReel, s.coach?.gesture == CoachGesture.reel),
+      builder: (context, reel) => ReelButton(
         key: const Key('hud_reel'),
-        enabled: canReel,
+        enabled: reel.$1,
+        beckons: reel.$2,
         onPressed: () => context.read<GameplayBloc>().add(const ReelPressed()),
         onReleased: () =>
             context.read<GameplayBloc>().add(const ReelReleased()),
       ),
-    );
-  }
-}
-
-class _HudIconButton extends StatelessWidget {
-  const _HudIconButton({
-    required this.icon,
-    required this.tooltip,
-    required this.onPressed,
-    super.key,
-  });
-
-  final IconData icon;
-  final String tooltip;
-  final VoidCallback onPressed;
-
-  @override
-  Widget build(BuildContext context) {
-    return IconButton.filledTonal(
-      constraints: const BoxConstraints(
-        minWidth: HookItSizes.minTapTarget,
-        minHeight: HookItSizes.minTapTarget,
-      ),
-      icon: Icon(icon),
-      tooltip: tooltip,
-      onPressed: onPressed,
     );
   }
 }

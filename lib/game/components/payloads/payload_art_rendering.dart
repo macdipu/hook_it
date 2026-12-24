@@ -11,6 +11,7 @@ import 'package:hook_it/game/level_world.dart';
 import 'package:hook_it/game/render/hook_it_atlas.dart';
 import 'package:hook_it/game/render/payload_art.dart';
 import 'package:hook_it/game/render/render_math.dart';
+import 'package:hook_it/game/render/scene3d_host.dart';
 import 'package:hook_it/simulation/entity_ref.dart';
 
 /// Draws a payload body with its atlas sprites (docs/14-art-pipeline.md §3,
@@ -112,6 +113,29 @@ mixin PayloadArtRendering on BodyComponent {
     _currTick = tick;
   }
 
+  /// Where to draw the payload now: its body's pose, interpolated between
+  /// the last two ticks. The body must be valid when nothing was snapshot.
+  ({double x, double y, double angle}) get visualPose {
+    if (_currTick < 0) {
+      final p = body.position;
+      return (x: p.x, y: p.y, angle: body.angle);
+    }
+    final w = world;
+    final t = w is LevelWorld
+        ? snapshotBlend(
+            prevTick: _prevTick,
+            currTick: _currTick,
+            clockTick: w.clock.tick,
+            alpha: w.clock.alpha,
+          )
+        : 1.0;
+    return (
+      x: _prevPos.x + (_currPos.x - _prevPos.x) * t,
+      y: _prevPos.y + (_currPos.y - _prevPos.y) * t,
+      angle: _prevAngle + shortestAngleDelta(_prevAngle, _currAngle) * t,
+    );
+  }
+
   void _castShadow() {
     final from = _currPos;
     var best = double.infinity;
@@ -146,24 +170,13 @@ mixin PayloadArtRendering on BodyComponent {
       super.renderTree(canvas);
       return;
     }
-    final w = world;
-    final t = w is LevelWorld
-        ? snapshotBlend(
-            prevTick: _prevTick,
-            currTick: _currTick,
-            clockTick: w.clock.tick,
-            alpha: w.clock.alpha,
-          )
-        : 1.0;
-    _drawPos.setValues(
-      _prevPos.x + (_currPos.x - _prevPos.x) * t,
-      _prevPos.y + (_currPos.y - _prevPos.y) * t,
-    );
-    final angle = _prevAngle + shortestAngleDelta(_prevAngle, _currAngle) * t;
+    if (Scene3dHost.isOn(this)) return;
+    final pose = visualPose;
+    _drawPos.setValues(pose.x, pose.y);
     a.render(
       canvas,
       position: _drawPos,
-      angle: angle,
+      angle: pose.angle,
       shadowAt: _hasShadow ? _shadowPoint : null,
       shadowOpacity: _shadowOpacity,
     );

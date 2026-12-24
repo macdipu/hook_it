@@ -2,6 +2,7 @@ import 'package:flame/components.dart';
 import 'package:hook_it/core/constants/gameplay_constants.dart';
 import 'package:hook_it/core/constants/physics_constants.dart';
 import 'package:hook_it/game/components/hook/rope_controller.dart';
+import 'package:hook_it/game/render/scene3d_host.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// The visual rope: a Verlet chain pinned to the two rope ends (ADR-0008,
@@ -101,7 +102,7 @@ class RopeRenderer extends Component {
 
   @override
   void render(Canvas canvas) {
-    if (_points.length < 2) return;
+    if (_points.length < 2 || Scene3dHost.isOn(this)) return;
     final path = Path()..moveTo(_points.first.x, _points.first.y);
     for (final p in _points.skip(1)) {
       path.lineTo(p.x, p.y);

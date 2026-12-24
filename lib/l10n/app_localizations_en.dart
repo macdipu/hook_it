@@ -233,4 +233,92 @@ class AppLocalizationsEn extends AppLocalizations {
   String hudHintPrice(int price) {
     return 'Hint ($price coins)';
   }
+
+  @override
+  String get homeTagline => 'Hook it. Swing it. Drop it.';
+
+  @override
+  String get goalTitle => 'GOAL';
+
+  @override
+  String goalLine(String payload, String target) {
+    String _temp0 = intl.Intl.selectLogic(payload, {
+      'rubberBall': 'rubber ball',
+      'ironBall': 'iron ball',
+      'woodBox': 'crate',
+      'balloon': 'balloon',
+      'boomBarrel': 'barrel',
+      'iceBlock': 'ice block',
+      'other': 'cargo',
+    });
+    String _temp1 = intl.Intl.selectLogic(target, {
+      'basket': 'into the basket',
+      'pad': 'onto the pad',
+      'pipe': 'into the pipe',
+      'other': 'to the goal',
+    });
+    return 'Get the $_temp0 $_temp1';
+  }
+
+  @override
+  String goalStarMoves(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'In $count moves',
+      one: 'In 1 move',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String goalStarGears(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Grab $count gears',
+      one: 'Grab the gear',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get goalStarDeliver => 'Deliver';
+
+  @override
+  String get goalStart => 'TAP TO START';
+
+  @override
+  String get tutAimBall => 'Drag to the ball';
+
+  @override
+  String get tutAimBox => 'Drag to the crate';
+
+  @override
+  String get tutLetGo => 'Let go to fire!';
+
+  @override
+  String get tutReel => 'Hold REEL to pull';
+
+  @override
+  String get tutAimRing => 'Now hook the ring';
+
+  @override
+  String get tutDrop => 'Tap to drop it';
+
+  @override
+  String get tutSwing => 'Tap mid-swing!';
+
+  @override
+  String get coachStuck => 'Stuck? Restart or get a hint';
+
+  @override
+  String levelNumber(int number) {
+    return 'Level $number';
+  }
+
+  @override
+  String worldStars(int stars, int total) {
+    return '$stars/$total';
+  }
 }

@@ -2,6 +2,7 @@ import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:hook_it/app_state/coin_reward.dart';
 import 'package:hook_it/core/constants/economy_constants.dart';
 import 'package:hook_it/data/models/level_result.dart';
+import 'package:hook_it/simulation/game_events.dart';
 import 'package:hook_it/simulation/rope_state.dart';
 
 part 'gameplay_state.freezed.dart';
@@ -42,6 +43,13 @@ abstract class GameplayState with _$GameplayState {
     /// The attempt number, starting at 1; each `LevelReset` adds one.
     @Default(1) int attempt,
     @Default(0) int hintsUsed,
+
+    /// Whether the player has started the clock of the first attempt; until
+    /// then the goal card is shown.
+    @Default(false) bool started,
+
+    /// What the coach is telling the player to do.
+    CoachTip? coach,
 
     /// What the hint flow is asking; the screen shows it, then sends
     /// `HintAdRequested` or `HintPromptDismissed`.

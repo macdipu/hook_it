@@ -33,6 +33,7 @@ dependencies:
   device_info_plus: ^13.3.0
   equatable: ^3.0.0
   flame: 1.38.2
+  flame_3d: 0.3.2
   flame_audio: ^2.12.2
   flame_bloc: 1.12.24
   flame_forge2d: 0.20.0
@@ -75,6 +76,11 @@ flutter:
   generate: true
   uses-material-design: true
 
+  fonts:
+    # Display face, SIL OFL 1.1 (assets/fonts/LilitaOne-OFL.txt).
+    - family: LilitaOne
+      fonts:
+        - asset: assets/fonts/LilitaOne-Regular.ttf
   assets:
     - assets/levels/
     - assets/levels/w1/
@@ -83,6 +89,11 @@ flutter:
     - assets/solutions/w2/
     - assets/levels/w3/
     - assets/solutions/w3/
+    - assets/shaders/
+    - assets/images/ui/
+    - assets/models/
+    - assets/models/tiles/
+    - assets/models/backdrops/
     - assets/images/common/high/
     - assets/images/common/standard/
     - assets/images/common/low/

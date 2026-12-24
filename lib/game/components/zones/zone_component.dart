@@ -85,6 +85,10 @@ class ZoneComponent extends LevelBodyComponent with SceneArtRendering {
 
   // ---- Rendering (visual only) ----
 
+  /// Water and wind are see-through overlays in both looks.
+  @override
+  bool get hasSceneModel => false;
+
   /// The water art, for water zones once the atlas has settled.
   WaterArt? waterArt;
 

@@ -467,6 +467,108 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Hint ({price} coins)'**
   String hudHintPrice(int price);
+
+  /// Home: the game in one line, under the title.
+  ///
+  /// In en, this message translates to:
+  /// **'Hook it. Swing it. Drop it.'**
+  String get homeTagline;
+
+  /// Heading of the card shown before a level starts.
+  ///
+  /// In en, this message translates to:
+  /// **'GOAL'**
+  String get goalTitle;
+
+  /// What to do in a level with one kind of delivery.
+  ///
+  /// In en, this message translates to:
+  /// **'Get the {payload, select, rubberBall{rubber ball} ironBall{iron ball} woodBox{crate} balloon{balloon} boomBarrel{barrel} iceBlock{ice block} other{cargo}} {target, select, basket{into the basket} pad{onto the pad} pipe{into the pipe} other{to the goal}}'**
+  String goalLine(String payload, String target);
+
+  /// How to earn the moves star.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{In 1 move} other{In {count} moves}}'**
+  String goalStarMoves(int count);
+
+  /// How to earn the gears star.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Grab the gear} other{Grab {count} gears}}'**
+  String goalStarGears(int count);
+
+  /// How to earn the first star.
+  ///
+  /// In en, this message translates to:
+  /// **'Deliver'**
+  String get goalStarDeliver;
+
+  /// Prompt under the goal card.
+  ///
+  /// In en, this message translates to:
+  /// **'TAP TO START'**
+  String get goalStart;
+
+  /// Tutorial: at most 4 words.
+  ///
+  /// In en, this message translates to:
+  /// **'Drag to the ball'**
+  String get tutAimBall;
+
+  /// Tutorial: at most 4 words.
+  ///
+  /// In en, this message translates to:
+  /// **'Drag to the crate'**
+  String get tutAimBox;
+
+  /// Tutorial: at most 4 words.
+  ///
+  /// In en, this message translates to:
+  /// **'Let go to fire!'**
+  String get tutLetGo;
+
+  /// Tutorial: at most 4 words.
+  ///
+  /// In en, this message translates to:
+  /// **'Hold REEL to pull'**
+  String get tutReel;
+
+  /// Tutorial: at most 4 words.
+  ///
+  /// In en, this message translates to:
+  /// **'Now hook the ring'**
+  String get tutAimRing;
+
+  /// Tutorial: at most 4 words.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap to drop it'**
+  String get tutDrop;
+
+  /// Tutorial: at most 4 words.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap mid-swing!'**
+  String get tutSwing;
+
+  /// Nudge for a player who has done nothing for a while.
+  ///
+  /// In en, this message translates to:
+  /// **'Stuck? Restart or get a hint'**
+  String get coachStuck;
+
+  /// Level number above its name.
+  ///
+  /// In en, this message translates to:
+  /// **'Level {number}'**
+  String levelNumber(int number);
+
+  /// Stars earned out of all stars in a world.
+  ///
+  /// In en, this message translates to:
+  /// **'{stars}/{total}'**
+  String worldStars(int stars, int total);
 }
 
 class _AppLocalizationsDelegate

@@ -35,7 +35,8 @@ void main() {
   testWidgets('boots to the Home screen', (tester) async {
     await _pumpApp(tester);
     expect(find.byKey(const Key('home_title')), findsOneWidget);
-    expect(find.text('Hook It'), findsOneWidget);
+    // The letters and their dark outline.
+    expect(find.text('Hook It'), findsNWidgets(2));
     expect(find.byKey(const Key('home_coins')), findsOneWidget);
   });
 

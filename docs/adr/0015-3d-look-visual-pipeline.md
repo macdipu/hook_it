@@ -1,6 +1,6 @@
 # ADR-0015: 3D-rendered look on 2D physics ("2.5D")
 
-- **Status:** Accepted
+- **Status:** Accepted; real-time 3D is now used, see [ADR-0022](0022-realtime-3d-scene.md) (the sprites remain as its fallback)
 - **Date:** 2026-12-12
 
 ## Context

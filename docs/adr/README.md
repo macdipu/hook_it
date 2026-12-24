@@ -25,6 +25,7 @@ ADRs record **why** a significant decision was made. They are immutable once Acc
 | [0019](0019-hookie-animation.md) | Hookie animation as rendered sprite clips, not a Rive rig | Accepted |
 | [0020](0020-branch-anchor-and-break.md) | Branch tip is an anchor; branches and falling platforms change in postStep | Accepted |
 | [0021](0021-pulley-rocker-conveyor-cog.md) | Pulley as a hidden rocker; conveyor by shape rebuild; cog as a kinematic wheel | Accepted |
+| [0022](0022-realtime-3d-scene.md) | Real-time 3D scene (flame_3d) under the 2D game; sprites as fallback | Accepted |
 
 ## Template
 

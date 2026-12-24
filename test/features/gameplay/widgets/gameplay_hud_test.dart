@@ -104,13 +104,13 @@ void main() {
       tester,
     ) async {
       String? tooltip() => tester
-          .widget<IconButton>(
+          .widget<Tooltip>(
             find.descendant(
               of: find.byKey(const Key('hud_hint')),
-              matching: find.byType(IconButton),
+              matching: find.byType(Tooltip),
             ),
           )
-          .tooltip;
+          .message;
       await pumpHud(tester, playing);
       expect(tooltip(), 'Hint');
       await pumpHud(tester, playing.copyWith(hintsUsed: 1));

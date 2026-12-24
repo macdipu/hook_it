@@ -5,6 +5,8 @@ import 'package:flame_forge2d/flame_forge2d.dart';
 import 'package:hook_it/core/constants/gameplay_constants.dart';
 import 'package:hook_it/core/constants/physics_constants.dart';
 import 'package:hook_it/core/constants/render_layers.dart';
+import 'package:hook_it/game/coach/coach.dart';
+import 'package:hook_it/game/coach/coach_overlay.dart';
 import 'package:hook_it/game/components/hook/aim_preview.dart';
 import 'package:hook_it/game/components/hook/rope_renderer.dart';
 import 'package:hook_it/game/input/input_router.dart';
@@ -13,6 +15,7 @@ import 'package:hook_it/game/level_factory.dart';
 import 'package:hook_it/game/level_world.dart';
 import 'package:hook_it/game/render/game_presentation.dart';
 import 'package:hook_it/game/render/hook_it_atlas.dart';
+import 'package:hook_it/game/render/scene3d_host.dart';
 import 'package:hook_it/game/render/theme_atlas.dart';
 import 'package:hook_it/game/render/theme_background.dart';
 import 'package:hook_it/game/render/world_theme.dart';
@@ -37,7 +40,8 @@ import 'package:material_ui/material_ui.dart';
 /// ([resetLevel]); the old one is destroyed once Flame has removed it. Call
 /// [destroy] when the game is gone for good.
 class HookItGame extends Forge2DGame<LevelWorld>
-    with HasCommonAtlas, HasThemeAtlas {
+    with HasCommonAtlas, HasThemeAtlas
+    implements Scene3dHost {
   /// Creates the game for [level]; events go to [onEvent].
   ///
   /// [presentation] holds the player's visual choices at creation; the
@@ -46,7 +50,9 @@ class HookItGame extends Forge2DGame<LevelWorld>
     required this.level,
     this.onEvent,
     this.presentation = const GamePresentation(),
-  }) : super(
+    this.guided = false,
+  }) : _awaitingStart = guided,
+       super(
          world: LevelWorld(),
          metersToPixels: 1,
          camera: CameraComponent.withFixedResolution(
@@ -68,6 +74,24 @@ class HookItGame extends Forge2DGame<LevelWorld>
   /// shake, hit-stop or flash; new effects must check it.
   GamePresentation presentation;
 
+  /// Whether a 3D scene behind this game draws the bodies (ADR-0022). Set it
+  /// before the game is mounted.
+  @override
+  bool scene3d = false;
+
+  /// Whether a player is being guided: the first attempt waits for a touch
+  /// before its clock starts, and a [Coach] shows tutorial steps and nudges.
+  /// Off for tests and replays.
+  final bool guided;
+
+  /// Whether the level still waits for the player's first touch.
+  bool get isAwaitingStart => _awaitingStart;
+  bool _awaitingStart;
+
+  /// The coach of the current attempt; `null` when not [guided] or while the
+  /// recorded solution plays.
+  Coach? coach;
+
   /// Receives every event of every attempt.
   final GameEventListener? onEvent;
 
@@ -79,6 +103,9 @@ class HookItGame extends Forge2DGame<LevelWorld>
 
   /// The aim line of the current attempt.
   late AimPreview aimPreview;
+
+  /// The rope of the current attempt.
+  late RopeRenderer ropeRenderer;
 
   /// The gesture router of the current attempt.
   late InputRouter input;
@@ -98,7 +125,8 @@ class HookItGame extends Forge2DGame<LevelWorld>
   int get tick => world.clock.tick;
 
   @override
-  Color backgroundColor() => theme.letterboxColor;
+  Color backgroundColor() =>
+      scene3d ? const Color(0x00000000) : theme.letterboxColor;
 
   /// The look of the level's world (background, world atlas); visual only.
   late final WorldTheme theme = resolveWorldTheme(
@@ -129,6 +157,7 @@ class HookItGame extends Forge2DGame<LevelWorld>
   @override
   void update(double dt) {
     if (_destroyed) return;
+    if (_built && !_awaitingStart) coach?.update(dt);
     super.update(dt);
     if (!_built) return;
     rules.hook.alpha = world.clock.alpha;
@@ -146,7 +175,41 @@ class HookItGame extends Forge2DGame<LevelWorld>
   }
 
   /// Queues [command] for its tick (from the controller or a replay).
-  bool enqueue(GameCommand command) => _built && rules.enqueue(command);
+  bool enqueue(GameCommand command) {
+    if (!_built) return false;
+    coach?.onInput();
+    return rules.enqueue(command);
+  }
+
+  /// Starts the clock of a level that waits for the player.
+  void begin() {
+    if (!_awaitingStart) return;
+    _awaitingStart = false;
+    onEvent?.call(const LevelStarted());
+  }
+
+  /// Stops coaching this attempt (the recorded solution is about to play).
+  void dismissCoach() {
+    begin();
+    coach = null;
+    onEvent?.call(const CoachChanged(null));
+  }
+
+  bool _holdBefore(int tick) =>
+      _awaitingStart || (coach?.holdsAt(tick) ?? false);
+
+  /// A shot or release from the play field.
+  void _onGesture(GameCommand command) {
+    if (command is FireCommand) {
+      final target = rules.sweep
+          .trace(entities.launcher.pivot, command.angleRad)
+          .snapTarget;
+      if (!(coach?.accepts(target) ?? true)) return;
+      coach?.onFired();
+    }
+    begin();
+    enqueue(command);
+  }
 
   /// Shows the aim line at [angleRad] for [kHintDisplaySeconds].
   void showAimHint(double angleRad) {
@@ -162,6 +225,8 @@ class HookItGame extends Forge2DGame<LevelWorld>
   /// `LevelReset`.
   Future<void> resetLevel() async {
     if (!_built || _destroyed) return;
+    // Only the first attempt waits: a retry starts at once.
+    begin();
     _retireLater(world);
     final fresh = LevelWorld();
     world = fresh;
@@ -225,7 +290,11 @@ class HookItGame extends Forge2DGame<LevelWorld>
       ropeState: () => rope.state,
     );
     input = InputRouter(
-      enqueue: (command) => rules.enqueue(command),
+      enqueue: _onGesture,
+      onTouch: () {
+        coach?.onInput();
+        begin();
+      },
       currentTick: () => target.clock.tick,
       isAttached: () => rope.state.isAttached,
       canAim: () =>
@@ -242,20 +311,39 @@ class HookItGame extends Forge2DGame<LevelWorld>
           ..angle = angle
           ..clamped = clamped;
         if (angle == null) return;
+        begin();
         launcher.aimAngle = angle;
         onEvent?.call(
           AimChanged(angle, snapTarget: aimPreview.trace?.snapTarget?.id),
         );
       },
     );
+    if (guided) {
+      target.holdBefore = _holdBefore;
+      coach = Coach(
+        steps: level.tutorial?.steps ?? const [],
+        entities: entities,
+        rules: rules,
+        isAiming: () => input.isAiming,
+        onTip: (tip) => onEvent?.call(CoachChanged(tip)),
+      );
+    }
     // Not awaited: a fresh world mounts on the next game update.
     unawaited(
       target.addAll([
-        RopeRenderer(rules.rope)..priority = kLayerRope,
+        ropeRenderer = RopeRenderer(rules.rope)..priority = kLayerRope,
         aimPreview..priority = kLayerRope,
         rules.hook..priority = kLayerRope,
         input,
-        if (theme.hasBackground)
+        if (guided)
+          CoachOverlay(
+            entities: entities,
+            tip: () => _awaitingStart ? null : coach?.tip,
+            isAiming: () => input.isAiming,
+            reduceMotion: () => presentation.reduceMotion,
+            showGoal: () => rules.status is InProgress && rules.moves == 0,
+          )..priority = kLayerRope,
+        if (theme.hasBackground && !scene3d)
           ThemeBackground(
             theme: theme,
             levelSize: Vector2(level.world.width, level.world.height),

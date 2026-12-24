@@ -194,3 +194,15 @@ Frame names: `<world|common>_<category>_<name>[_<layer|state>][_<frame>]`, for e
 | **Total** | | **≈ 49–51 days** |
 
 This runs **in parallel** with code where possible. A solo developer should seriously consider buying a stylised 3D prop pack (commercial licence) and re-rendering it through the master scene. That can cut world kits and props by about half.
+
+## Real-time 3D models (ADR-0022)
+
+The level scene and the menus use models exported from the same `.blend` files:
+
+| Script | Writes |
+|---|---|
+| `tool/art/export_glb.py [-- --only a,b] [--shard i/n]` | `assets/models/*.glb` and `assets/models/tiles/*.png` |
+| `tool/art/render_backdrops.py [-- workshop forest factory] [--draft]` | `assets/models/backdrops/*.jpg` |
+| `tool/art/render_ui_art.py [-- icons home]` | `assets/images/ui/` (key art, icons); run after the two above |
+
+Run them with `blender -b --factory-startup --python <script>`. Backdrops are fixed-seed. After editing `shaders/`, run `dart run flame_3d:build_shaders`.

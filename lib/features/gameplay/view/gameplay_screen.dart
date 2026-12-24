@@ -10,14 +10,23 @@ import 'package:hook_it/app_state/progress_cubit.dart';
 import 'package:hook_it/app_state/settings_cubit.dart';
 import 'package:hook_it/app_state/wallet_cubit.dart';
 import 'package:hook_it/core/constants/economy_constants.dart';
+import 'package:hook_it/data/models/settings.dart';
 import 'package:hook_it/data/services/device_ram.dart';
+import 'package:hook_it/features/common/widgets/game_button.dart';
+import 'package:hook_it/features/common/widgets/game_panel.dart';
+import 'package:hook_it/features/common/widgets/scene_backdrop.dart';
 import 'package:hook_it/features/gameplay/bloc/gameplay_bloc.dart';
 import 'package:hook_it/features/gameplay/models/game_presentation_mapping.dart';
+import 'package:hook_it/features/gameplay/widgets/coach_bubble.dart';
 import 'package:hook_it/features/gameplay/widgets/gameplay_hud.dart';
+import 'package:hook_it/features/gameplay/widgets/goal_card.dart';
 import 'package:hook_it/features/level_complete/models/level_complete_data.dart';
+import 'package:hook_it/game/hook_it_game.dart';
 import 'package:hook_it/game/hook_it_game_controller.dart';
 import 'package:hook_it/game/render/hook_it_atlas.dart';
 import 'package:hook_it/game/render/theme_atlas.dart';
+import 'package:hook_it/game3d/level_scene_game.dart';
+import 'package:hook_it/game3d/scene_support.dart';
 import 'package:hook_it/l10n/app_localizations.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -79,6 +88,7 @@ class GameplayScreen extends StatelessWidget {
                 children: [
                   const _GameView(),
                   const GameplayHud(),
+                  const CoachBubble(),
                   if (state.status == GameplayStatus.failed)
                     const _FailedBanner(),
                   if (state.status == GameplayStatus.paused) const _PauseMenu(),
@@ -180,6 +190,7 @@ class _GameView extends StatefulWidget {
 
 class _GameViewState extends State<_GameView> {
   Future<void>? _preload;
+  LevelSceneGame? _scene;
 
   @override
   Widget build(BuildContext context) {
@@ -187,16 +198,51 @@ class _GameViewState extends State<_GameView> {
     if (controller == null) return const SizedBox.shrink();
     return LayoutBuilder(
       builder: (context, constraints) {
-        _preload ??= _preloadAtlas(controller, constraints.biggest);
+        _preload ??= _preloadArt(controller, constraints.biggest);
         return FutureBuilder<void>(
           future: _preload,
-          builder: (context, snapshot) =>
-              snapshot.connectionState == ConnectionState.done
-              ? GameWidget(game: controller.game)
-              : const _Loading(),
+          builder: (context, snapshot) {
+            if (snapshot.connectionState != ConnectionState.done) {
+              return const _Loading();
+            }
+            final scene = _scene;
+            return Stack(
+              fit: StackFit.expand,
+              children: [
+                if (scene != null)
+                  IgnorePointer(child: GameWidget(game: scene)),
+                GameWidget(game: controller.game),
+                const _GoalGate(),
+              ],
+            );
+          },
         );
       },
     );
+  }
+
+  Future<void> _preloadArt(HookItGameController controller, Size canvas) async {
+    final quality = context
+        .read<SettingsCubit>()
+        .state
+        .settings
+        .graphicsQuality;
+    await _preloadAtlas(controller, canvas);
+    final game = controller.game;
+    if (!SceneSupport.isAvailable ||
+        quality == GraphicsQuality.low ||
+        game is! HookItGame) {
+      return;
+    }
+    try {
+      _scene = await LevelSceneGame.open(game);
+      game.scene3d = true;
+    } on Object catch (error, stackTrace) {
+      // The sprites are a complete game; carry on with them.
+      FlutterError.reportError(
+        FlutterErrorDetails(exception: error, stack: stackTrace),
+      );
+    }
   }
 
   /// Loads the common atlas for a canvas of [canvas] logical pixels and
@@ -257,6 +303,23 @@ class _HintPromptDialog extends StatelessWidget {
   }
 }
 
+/// The goal card, until the player's first touch.
+class _GoalGate extends StatelessWidget {
+  const _GoalGate();
+
+  @override
+  Widget build(BuildContext context) {
+    final waiting = context.select<GameplayBloc, bool>(
+      (b) =>
+          b.state.status == GameplayStatus.playing &&
+          !b.state.started &&
+          b.state.attempt == 1 &&
+          b.state.moves == 0,
+    );
+    return waiting ? const GoalCard() : const SizedBox.shrink();
+  }
+}
+
 class _FailedBanner extends StatelessWidget {
   const _FailedBanner();
 
@@ -264,17 +327,33 @@ class _FailedBanner extends StatelessWidget {
   Widget build(BuildContext context) {
     return IgnorePointer(
       child: Center(
-        child: DecoratedBox(
-          decoration: const BoxDecoration(
-            color: HookItColors.hudScrim,
-            borderRadius: BorderRadius.all(Radius.circular(12)),
-          ),
-          child: Padding(
-            padding: const EdgeInsets.all(16),
-            child: Text(
-              AppLocalizations.of(context).failedMessage,
-              key: const Key('gameplay_failed'),
-              style: Theme.of(context).textTheme.titleLarge,
+        child: TweenAnimationBuilder<double>(
+          tween: Tween(begin: 0.6, end: 1),
+          duration: const Duration(milliseconds: 260),
+          curve: Curves.easeOutBack,
+          builder: (context, scale, child) =>
+              Transform.scale(scale: scale, child: child),
+          child: GamePanel(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              spacing: 8,
+              children: [
+                Image.asset(
+                  UiArt.icon('hookie'),
+                  width: 88,
+                  height: 88,
+                  excludeFromSemantics: true,
+                ),
+                Text(
+                  AppLocalizations.of(context).failedMessage,
+                  key: const Key('gameplay_failed'),
+                  style: const TextStyle(
+                    fontFamily: HookItFonts.display,
+                    fontSize: 26,
+                    color: HookItColors.ink,
+                  ),
+                ),
+              ],
             ),
           ),
         ),
@@ -291,13 +370,13 @@ class _PauseMenu extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
     final bloc = context.read<GameplayBloc>();
     return ColoredBox(
-      color: HookItColors.hudScrim,
+      color: const Color(0xA6100804),
       child: SafeArea(
         child: Center(
-          child: Card(
-            child: Padding(
-              padding: const EdgeInsets.all(24),
-              child: IntrinsicWidth(
+          child: SingleChildScrollView(
+            child: SizedBox(
+              width: 300,
+              child: GamePanel(
                 child: Column(
                   key: const Key('pause_menu'),
                   mainAxisSize: MainAxisSize.min,
@@ -307,28 +386,39 @@ class _PauseMenu extends StatelessWidget {
                     Text(
                       l10n.pauseTitle,
                       textAlign: TextAlign.center,
-                      style: Theme.of(context).textTheme.headlineSmall,
+                      style: const TextStyle(
+                        fontFamily: HookItFonts.display,
+                        fontSize: 30,
+                        color: HookItColors.ink,
+                      ),
                     ),
-                    FilledButton(
+                    GameButton(
                       key: const Key('pause_resume'),
+                      label: l10n.pauseResume,
+                      icon: Icons.play_arrow_rounded,
+                      color: HookItColors.green,
                       onPressed: () => bloc.add(const PauseToggled()),
-                      child: Text(l10n.pauseResume),
                     ),
-                    OutlinedButton(
+                    GameButton(
                       key: const Key('pause_restart'),
+                      label: l10n.pauseRestart,
+                      icon: Icons.replay_rounded,
                       onPressed: () => bloc.add(const ResetPressed()),
-                      child: Text(l10n.pauseRestart),
                     ),
-                    OutlinedButton(
+                    GameButton(
                       key: const Key('pause_levels'),
+                      label: l10n.levels,
+                      icon: Icons.grid_view_rounded,
+                      color: HookItColors.teal,
                       onPressed: () =>
                           context.goToLevelSelect(bloc.state.levelId),
-                      child: Text(l10n.levels),
                     ),
-                    OutlinedButton(
+                    GameButton(
                       key: const Key('pause_settings'),
+                      label: l10n.settingsTitle,
+                      icon: Icons.settings,
+                      color: HookItColors.slate,
                       onPressed: () => context.push(Routes.settings),
-                      child: Text(l10n.settingsTitle),
                     ),
                   ],
                 ),

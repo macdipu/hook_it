@@ -53,10 +53,9 @@ A rope is a few pixels wide and moving. Releasing by tapping anywhere is reliabl
 │                                   │
 │                                   │
 │                                   │
-│ 💡                          ⟲     │  ← hint · reset
 │                         ┌──────┐  │
-│                         │ REEL │  │  ← right side by default; left-hand mode swaps it
-│                         └──────┘  │
+│ 💡 ⟲                    │ REEL │  │  ← hint · reset below the field; REEL on the right,
+│                         └──────┘  │     left-hand mode swaps them
 └───────────────────────────────────┘
 ```
 
@@ -108,10 +107,12 @@ Splash → Home ─┬─► World Map ─► Level Select ─► Gameplay ─�
 
 ## 5. Tutorial approach
 
+- **Goal card:** a level opens with what goes where, how to earn its stars, and "Tap to start". The clock waits for the first touch; a drag starts and aims at once. Restarts don't wait. Arrows mark the targets until the first shot.
 - Levels 1–4 each teach one thing with tutorial steps (05-level-format-spec.md §3.13).
 - Prompts show a hand animation plus at most 4 words of text.
-- Prompts wait for the action. They never pause physics, except in Level 1 where the payload starts asleep.
-- The first time a new mechanic appears in later worlds, show a one-time card (image + one line). It can be dismissed.
+- Prompts wait for the action. They never pause physics, except in Level 1, where the clock waits with the ball over the pad until the player hooks it (`showWhen.hold`).
+- **Nudge:** after a shot and 7 s without input (14 s before the first shot), Hookie suggests Restart or a hint.
+- *Planned:* the first time a new mechanic appears in later worlds, show a one-time card (image + one line). It can be dismissed.
 
 ## 6. Accessibility
 

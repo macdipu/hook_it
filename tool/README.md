@@ -23,6 +23,7 @@ Full commands, requirements and conventions: [art/README.md](art/README.md). Pip
 | `art/build_models.py [-- --only a,b]` | Models each asset in metres from `payload_specs.dart`; one `.blend` per asset (run in Blender) | Art pipeline |
 | `art/render_sprites.py -- --config <name> \| --all` | Blender headless render of layers and frames from `art/configs/<name>.yaml` at 128 px/m | Art pipeline |
 | `art/pack_atlases.py --atlas <name>` | Packs frames into `assets/images/<atlas>/<tier>/<atlas>.atlas.{png,json}` for the high, standard and low tiers | Art pipeline |
+| `art/export_glb.py`, `art/render_backdrops.py`, `art/render_ui_art.py` | Models, backdrops, key art and icons for the real-time 3D scene and menus (docs/14-art-pipeline.md, "Real-time 3D models") | Art pipeline |
 | `art/validate_assets.py [-v] [--skip-renders]` | Checks configs, renders and atlases (naming, pivots, size budgets); `--skip-renders` on a clean checkout | Art changes; CI runs `--skip-renders` (`.github/workflows/assets.yml`, numpy only, no Blender) |
 
 Scripts that run the simulation headlessly import `package:hook_it/...` and use the same `LevelWorld.stepOneTick()` as the game, through `replay()` (docs/10-testing-strategy.md §2). Because the game code imports Flame and native Box2D, they run under `flutter test`, not plain `dart run`.

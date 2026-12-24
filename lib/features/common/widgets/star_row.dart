@@ -47,6 +47,14 @@ class StarRow extends StatelessWidget {
                 key: Key('star_$i'),
                 size: size,
                 color: i < stars ? HookItColors.gold : HookItColors.spent,
+                shadows: [
+                  if (i < stars)
+                    const Shadow(
+                      color: Color(0xFF7A4300),
+                      offset: Offset(0, 1.5),
+                      blurRadius: 2,
+                    ),
+                ],
               ),
             ),
         ],

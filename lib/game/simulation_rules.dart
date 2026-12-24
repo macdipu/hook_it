@@ -128,6 +128,9 @@ class SimulationRules implements TickRules {
   /// Moves made so far (one per accepted fire, hit or miss; ADR-0011).
   int get moves => _moves;
 
+  /// The tick last begun.
+  int get tick => _tick;
+
   /// Gears collected so far.
   int get gears => _gears;
 

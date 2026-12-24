@@ -33,11 +33,13 @@ class GameController implements HookItGameController, GamePresentationTarget {
     this.level, {
     this.levels,
     GamePresentation presentation = const GamePresentation(),
+    bool guided = false,
   }) {
     _game = HookItGame(
       level: level,
       onEvent: _forward,
       presentation: presentation,
+      guided: guided,
     );
   }
 
@@ -46,14 +48,17 @@ class GameController implements HookItGameController, GamePresentationTarget {
   ///
   /// [presentation] is read once per controller, when it is created, so
   /// every level starts with the player's current settings and cosmetics.
+  /// [guided] turns on the start gate, tutorial prompts and nudges.
   static HookItGameControllerFactory factory({
     LevelRepository? levels,
     GamePresentation Function()? presentation,
+    bool guided = false,
   }) =>
       (level) => GameController(
         level,
         levels: levels,
         presentation: presentation?.call() ?? const GamePresentation(),
+        guided: guided,
       );
 
   @override
@@ -109,6 +114,7 @@ class GameController implements HookItGameController, GamePresentationTarget {
     final solution = await (_solution ??= _loadSolution());
     if (solution == null || _game.isDestroyed) return;
     await _game.resetLevel();
+    _game.dismissCoach();
     solution.commands.forEach(_game.enqueue);
   }
 

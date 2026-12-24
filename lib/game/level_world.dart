@@ -24,10 +24,19 @@ class LevelWorld extends Forge2DWorld {
   /// (0 = paused, null = real time). Never changes [kFixedDt].
   int? debugTicksPerFrame;
 
+  /// Asked before every tick of the frame loop; `true` holds the clock
+  /// between two ticks (the start gate and tutorial waits). Time spent
+  /// waiting does not exist for the simulation, so replays are unaffected.
+  bool Function(int tick)? holdBefore;
+
   @override
   void update(double dt) {
+    // Leave the clock alone while held, so its alpha stays put and nothing
+    // drawn between two ticks trembles.
+    if (holdBefore?.call(clock.tick) ?? false) return;
     final steps = debugTicksPerFrame ?? clock.advance(dt);
     for (var i = 0; i < steps; i++) {
+      if (i > 0 && (holdBefore?.call(clock.tick) ?? false)) return;
       stepOneTick();
     }
   }

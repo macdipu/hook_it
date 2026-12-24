@@ -102,3 +102,63 @@ final class LevelReset extends GameEvent {
   /// Creates the event.
   const LevelReset();
 }
+
+/// The player's first touch started the clock of a waiting level.
+final class LevelStarted extends GameEvent {
+  /// Creates the event.
+  const LevelStarted();
+}
+
+/// What the player is being shown to do next, or `null` when nothing is
+/// ([tip]); docs/06-controls-and-ux.md §5.
+final class CoachChanged extends GameEvent {
+  /// Creates the event.
+  const CoachChanged(this.tip);
+
+  /// The prompt to show.
+  final CoachTip? tip;
+}
+
+/// One prompt of the coach.
+@immutable
+final class CoachTip {
+  /// Creates a tip.
+  const CoachTip(this.text, {this.gesture = CoachGesture.none, this.highlight});
+
+  /// The localisation key of the text.
+  final String text;
+
+  /// The movement to demonstrate.
+  final CoachGesture gesture;
+
+  /// The entity to point at.
+  final EntityId? highlight;
+
+  @override
+  bool operator ==(Object other) =>
+      other is CoachTip &&
+      other.text == text &&
+      other.gesture == gesture &&
+      other.highlight == highlight;
+
+  @override
+  int get hashCode => Object.hash(text, gesture, highlight);
+
+  @override
+  String toString() => 'CoachTip($text, ${gesture.name}, $highlight)';
+}
+
+/// The gesture a [CoachTip] demonstrates.
+enum CoachGesture {
+  /// Text only.
+  none,
+
+  /// Drag from the launcher to the highlighted entity.
+  drag,
+
+  /// Hold the Reel button.
+  reel,
+
+  /// Tap anywhere.
+  tap,
+}

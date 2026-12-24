@@ -42,6 +42,7 @@ class InputRouter extends PositionComponent
     super.position,
     this.canAim = _always,
     this.onAim,
+    this.onTouch,
     Duration Function()? elapsed,
   }) : launcherPivot = launcherPivot.clone(),
        _elapsed = elapsed ?? _stopwatchElapsed();
@@ -60,6 +61,9 @@ class InputRouter extends PositionComponent
 
   /// Receives aim-line updates for the preview and the launcher turret.
   final AimListener? onAim;
+
+  /// Called when a finger comes down.
+  final void Function()? onTouch;
 
   /// The launcher pivot in world metres.
   final Vector2 launcherPivot;
@@ -147,6 +151,7 @@ class InputRouter extends PositionComponent
   void onTapDown(TapDownEvent event) {
     _tapStartCanvas = event.canvasPosition.clone();
     _tapStartTime = _elapsed();
+    onTouch?.call();
   }
 
   @override
