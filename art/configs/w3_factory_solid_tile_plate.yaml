@@ -1,0 +1,11 @@
+# Factory tile for `metal` (WP AO, docs/08 §4): riveted iron plate, copper cap.
+# 1 m face, 0.3 m deep, drawn like the common tiles.
+name: tile_plate
+world: w3_factory
+category: solid
+atlas: w3_factory
+type: static
+source: art/w3_factory/factory_tile_plate.blend
+collection: factory_tile_plate
+layers: [lit]
+size_m: [1.0, 1.044]

@@ -1,0 +1,9 @@
+# Pulley tray (WP AO): 2.0 x 0.3 x 0.6 m nominal, brass end lugs, 9-sliced.
+name: pulley_platform
+world: w3_factory
+category: mechanism
+atlas: w3_factory
+type: static
+source: art/w3_factory/factory_pulley_platform.blend
+collection: factory_pulley_platform
+layers: [lit]

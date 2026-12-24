@@ -1,0 +1,10 @@
+# Pulley sheave (WP AO), face-on, r 0.3 m, turned by the cable travel.
+name: pulley_wheel
+world: w3_factory
+category: mechanism
+atlas: w3_factory
+type: static
+source: art/w3_factory/factory_pulley_wheel.blend
+collection: factory_pulley_wheel
+layers: [lit]
+size_m: [0.6, 0.6]

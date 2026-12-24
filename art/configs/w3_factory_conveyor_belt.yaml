@@ -1,0 +1,10 @@
+# Conveyor belt edge (WP AO): exactly 1 m, a cleat every 0.25 m. ConveyorArt
+# scrolls it along the top and (backwards) the bottom run.
+name: conveyor_belt
+world: w3_factory
+category: mechanism
+atlas: w3_factory
+type: static
+source: art/w3_factory/factory_conveyor_belt.blend
+collection: factory_conveyor_belt
+layers: [lit]

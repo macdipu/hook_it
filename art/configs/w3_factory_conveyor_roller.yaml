@@ -1,0 +1,10 @@
+# Conveyor end roller (WP AO), face-on, r 0.2 m nominal; turned by the scroll.
+name: conveyor_roller
+world: w3_factory
+category: mechanism
+atlas: w3_factory
+type: static
+source: art/w3_factory/factory_conveyor_roller.blend
+collection: factory_conveyor_roller
+layers: [lit]
+size_m: [0.4, 0.4]

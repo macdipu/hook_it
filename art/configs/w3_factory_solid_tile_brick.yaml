@@ -1,0 +1,11 @@
+# Factory tile for `stone` (WP AO): red brick in a running bond, steel cap. The
+# bond repeats exactly over the 0.8 m a 9-slice tiles.
+name: tile_brick
+world: w3_factory
+category: solid
+atlas: w3_factory
+type: static
+source: art/w3_factory/factory_tile_brick.blend
+collection: factory_tile_brick
+layers: [lit]
+size_m: [1.0, 1.044]

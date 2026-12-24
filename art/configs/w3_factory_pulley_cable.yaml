@@ -1,0 +1,9 @@
+# 1 m of steel cable along X (WP AO), twist periodic every 0.125 m, scrolled.
+name: pulley_cable
+world: w3_factory
+category: mechanism
+atlas: w3_factory
+type: static
+source: art/w3_factory/factory_pulley_cable.blend
+collection: factory_pulley_cable
+layers: [lit]

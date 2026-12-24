@@ -1,0 +1,9 @@
+# Cog hub cap (WP AO), drawn over the turning body.
+name: cog_hub
+world: w3_factory
+category: mechanism
+atlas: w3_factory
+type: static
+source: art/w3_factory/factory_cog_hub.blend
+collection: factory_cog_hub
+layers: [lit]

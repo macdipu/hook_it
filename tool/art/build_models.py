@@ -987,6 +987,341 @@ def forest_branch_tip(col):
         leaf.rotation_euler = (0, math.radians(-angle), 0)
 
 
+# --------------------------------------------------------------------------
+# World 3 factory kit (WP AO; docs/08 §4 Factory: steel, copper, steam). All
+# frames go to the w3_factory atlas. Materials are made here, so
+# art/master_scene.blend is not rebuilt. The three solid tiles share the
+# common tile's 1 m face and 0.3 m depth. Their courses are laid out so that
+# the part a 9-slice repeats (inside the 0.1 m kSolidTileInsets borders) is a
+# whole number of bricks, planks or rivets, so no brick is cut at a repeat.
+# --------------------------------------------------------------------------
+
+_TILT = math.radians(assets.CAMERA_TILT_DEG)
+# World heights on a tile's front face that project onto the 9-slice borders:
+# the top border holds the visible top face plus FACTORY_CAP of the front.
+FACTORY_BORDER = 0.1
+FACTORY_CAP = (FACTORY_BORDER - SOLID_TILE_DEPTH * math.sin(_TILT)) / math.cos(_TILT)
+FACTORY_BASE = FACTORY_BORDER / math.cos(_TILT)
+FACTORY_MIDDLE = SOLID_TILE - FACTORY_CAP - FACTORY_BASE
+FACTORY_BRICK_COURSES = 8  # in the middle; even, so the bond repeats
+FACTORY_BRICK = 0.2  # brick pitch: 4 in the 0.8 m middle
+# Brick shade per (course, column), a fixed 4 x 4 pattern (no randomness).
+FACTORY_BRICK_SHADES = ((0, 1, 0, 2), (1, 0, 2, 1), (0, 2, 1, 0), (2, 0, 1, 1))
+
+CONVEYOR_BELT_PERIOD = 0.25  # cleat pitch; the 1 m strip holds 4
+CONVEYOR_ROLLER_RADIUS = 0.2  # kConveyorRollerArtRadius
+COG_ROOT_RADIUS = 0.8  # kCogBodyArtRadius
+COG_TOOTH = (0.24, 0.24)  # base width, height above the root (kCogToothArtSize)
+COG_TOOTH_SINK = 0.06  # how far a tooth reaches in under the rim
+PULLEY_WHEEL_RADIUS = 0.3  # kPulleyWheelArtRadius
+PULLEY_PLATFORM_SIZE = (2.0, 0.3, 0.6)  # width, height, depth (nominal)
+
+
+def _factory_materials():
+    """Copper, brass, steels, belt rubber, brick, plank and lamp finishes.
+
+    Metals are only half metallic: the master scene has no environment to
+    reflect, so a full metal would go black away from the highlights.
+    """
+    _mech_material("MAT_factory_copper", "#DB8D63", metallic=0.45, roughness=0.34)
+    _mech_material("MAT_factory_brass", "#EDC062", metallic=0.45, roughness=0.3)
+    _mech_material("MAT_factory_steel", "#8C9AA6", metallic=0.5, roughness=0.38)
+    _mech_material("MAT_factory_iron", "#586672", metallic=0.4, roughness=0.5)
+    _mech_material("MAT_factory_dark", "#23292F", metallic=0.2, roughness=0.6)
+    # No highlights at all on parts that repeat (a highlight in every copy
+    # would show the seams) or turn (it would turn with them).
+    for name, color in (("belt", "#33353B"), ("panel", "#4A5762"), ("cleat", "#F0B23A")):
+        mat = _mech_material(f"MAT_factory_{name}", color, roughness=1.0)
+        mat.node_tree.nodes["Principled BSDF"].inputs["Specular IOR Level"].default_value = 0.0
+    _mech_material("MAT_factory_mortar", "#8A756C", roughness=0.95)
+    for i, color in enumerate(("#A5523C", "#8F4333", "#B9654A")):
+        _mech_material(f"MAT_factory_brick_{i}", color, roughness=0.85)
+    for i, color in enumerate(("#A9763F", "#93632F", "#BA8850")):
+        _mech_material(f"MAT_factory_plank_{i}", color, roughness=0.75)
+    _mech_material("MAT_factory_lamp_on", "#FF8A00", emission=0.45, roughness=0.4)
+    _mech_material("MAT_factory_lamp_off", "#5E4A2A", roughness=0.5)
+    _mech_material("MAT_factory_porcelain", "#E9E4D8", roughness=0.25)
+    _mech_material("MAT_factory_spark", "#9FE6FF", emission=2.6, roughness=0.3)
+
+
+def _rivet(col, name, x, z, y, r=0.024, mat="MAT_factory_brass"):
+    dome = sphere(col, name, r, loc=(x, y, z), mat=mat, segments=24, rings=12)
+    dome.scale = (1.0, 0.5, 1.0)
+
+
+def _factory_cap(col, name, mat):
+    """The strip along the top of a tile, inside the top 9-slice border."""
+    s, d, c = SOLID_TILE, SOLID_TILE_DEPTH, FACTORY_CAP
+    box(col, name, (s, d, c), loc=(0, 0, s / 2 - c / 2), mat=mat, bevel=0.006)
+
+
+def factory_tile_plate(col):
+    """Factory `metal`: iron plate, framed panel, brass rivets, copper cap."""
+    _factory_materials()
+    s, d = SOLID_TILE, SOLID_TILE_DEPTH
+    y = -d / 2
+    box(col, "factory_plate_body", (s, d - 0.02, s - FACTORY_CAP), loc=(0, 0.01, -FACTORY_CAP / 2),
+        mat="MAT_factory_iron")
+    # A raised panel in the middle, leaving a seam a metre apart.
+    mid_z = -s / 2 + FACTORY_BASE + FACTORY_MIDDLE / 2
+    box(col, "factory_plate_panel", (0.78, 0.03, FACTORY_MIDDLE - 0.02), loc=(0, y + 0.01, mid_z),
+        mat="MAT_factory_steel", bevel=0.012)
+    box(col, "factory_plate_base", (s, 0.03, FACTORY_BASE - 0.01), loc=(0, y + 0.012, -s / 2 + FACTORY_BASE / 2),
+        mat="MAT_factory_iron", bevel=0.006)
+    half = FACTORY_MIDDLE / 2 - 0.075
+    for i, (sx, sz) in enumerate(((-1, -1), (1, -1), (-1, 1), (1, 1))):
+        _rivet(col, f"factory_plate_rivet_{i}", sx * 0.33, mid_z + sz * half, y - 0.008)
+    for i, z in enumerate((mid_z - 0.22, mid_z + 0.22)):  # side straps
+        for sx in (-1, 1):
+            _rivet(col, f"factory_plate_side_{i}_{sx}", sx * 0.45, z, y + 0.01, r=0.022, mat="MAT_factory_steel")
+    _factory_cap(col, "factory_plate_cap", "MAT_factory_copper")
+
+
+def factory_tile_brick(col):
+    """Factory `stone`: red brick in a running bond under a steel cap."""
+    _factory_materials()
+    s, d = SOLID_TILE, SOLID_TILE_DEPTH
+    box(col, "factory_brick_mortar", (s, d - 0.04, s - FACTORY_CAP), loc=(0, 0.02, -FACTORY_CAP / 2),
+        mat="MAT_factory_mortar")
+    pitch = FACTORY_MIDDLE / FACTORY_BRICK_COURSES
+    gap = 0.014
+    courses = [(-s / 2 + FACTORY_BASE + pitch * (j + 0.5), pitch, j) for j in range(FACTORY_BRICK_COURSES)]
+    courses.append((-s / 2 + FACTORY_BASE / 2, FACTORY_BASE, -1))
+    for z, h, j in courses:
+        shift = 0.0 if j % 2 == 0 else FACTORY_BRICK / 2
+        for i in range(-3, 4):
+            # Clip each brick to the tile face, so tiles meet flush.
+            x0 = max(-s / 2, i * FACTORY_BRICK + shift - FACTORY_BRICK / 2)
+            x1 = min(s / 2, i * FACTORY_BRICK + shift + FACTORY_BRICK / 2)
+            if x1 - x0 < gap * 2:
+                continue
+            shade = FACTORY_BRICK_SHADES[j % 4][i % 4]
+            box(col, f"factory_brick_{j + 1}_{i + 3}", (x1 - x0 - gap, 0.06, h - gap),
+                loc=((x0 + x1) / 2, -d / 2 + 0.03, z), mat=f"MAT_factory_brick_{shade}", bevel=0.009)
+    _factory_cap(col, "factory_brick_cap", "MAT_factory_steel")
+
+
+def factory_tile_crate(col):
+    """Factory `wood`: freight planks with copper straps and an iron sill."""
+    _factory_materials()
+    s, d = SOLID_TILE, SOLID_TILE_DEPTH
+    y = -d / 2
+    box(col, "factory_crate_core", (s, d - 0.04, s - FACTORY_CAP), loc=(0, 0.02, -FACTORY_CAP / 2),
+        mat="MAT_factory_dark")
+    planks = 4
+    pitch = FACTORY_MIDDLE / planks
+    for j in range(planks):
+        z = -s / 2 + FACTORY_BASE + pitch * (j + 0.5)
+        box(col, f"factory_crate_plank_{j}", (s, 0.06, pitch - 0.016), loc=(0, y + 0.03, z),
+            mat=f"MAT_factory_plank_{(0, 1, 2, 0)[j]}", bevel=0.01)
+        for sx in (-1, 1):
+            _rivet(col, f"factory_crate_nail_{j}_{sx}", sx * 0.455, z, y - 0.016, r=0.02)
+    box(col, "factory_crate_sill", (s, 0.06, FACTORY_BASE - 0.012), loc=(0, y + 0.03, -s / 2 + FACTORY_BASE / 2),
+        mat="MAT_factory_iron", bevel=0.01)
+    for sx in (-1, 1):
+        box(col, f"factory_crate_strap_{sx}", (0.082, 0.02, FACTORY_MIDDLE), mat="MAT_factory_copper",
+            loc=(sx * 0.455, y - 0.004, -s / 2 + FACTORY_BASE + FACTORY_MIDDLE / 2), bevel=0.005)
+    _factory_cap(col, "factory_crate_cap", "MAT_factory_iron")
+
+
+def factory_conveyor_belt(col):
+    """1 m of belt edge with bright cleats, periodic every 0.25 m."""
+    _factory_materials()
+    box(col, "conveyor_belt_band", (1.0, 0.12, 0.07), mat="MAT_factory_belt")
+    n = round(1.0 / CONVEYOR_BELT_PERIOD)
+    for i in range(n):
+        x = -0.5 + CONVEYOR_BELT_PERIOD * (i + 0.5)
+        box(col, f"conveyor_belt_cleat_{i}", (0.075, 0.124, 0.072), loc=(x, -0.001, 0), mat="MAT_factory_cleat",
+            bevel=0.006)
+
+
+def factory_conveyor_frame(col):
+    """1 m side panel between the belt runs (tiled), iron with copper rails."""
+    _factory_materials()
+    box(col, "conveyor_frame_panel", (1.0, 0.1, 0.2), mat="MAT_factory_panel")
+    for i, z in enumerate((-0.088, 0.088)):
+        box(col, f"conveyor_frame_rail_{i}", (1.0, 0.03, 0.024), loc=(0, -0.05, z), mat="MAT_factory_copper")
+
+
+def factory_conveyor_roller(col):
+    """End roller, face-on: belt round the rim, brass wheel with 4 spokes."""
+    _factory_materials()
+    r = CONVEYOR_ROLLER_RADIUS
+    cylinder(col, "conveyor_roller_belt", r, 0.05, mat="MAT_factory_belt")
+    torus(col, "conveyor_roller_rim", r * 0.66, r * 0.13, loc=(0, 0, 0.02), mat="MAT_factory_brass")
+    cylinder(col, "conveyor_roller_well", r * 0.6, 0.06, mat="MAT_factory_dark")
+    for i in range(2):
+        spoke = box(col, f"conveyor_roller_spoke_{i}", (r * 1.24, r * 0.2, 0.04), loc=(0, 0, 0.03),
+                    mat="MAT_factory_brass", bevel=0.006)
+        spoke.rotation_euler = (0, 0, i * math.pi / 2)
+    cylinder(col, "conveyor_roller_hub", r * 0.24, 0.1, loc=(0, 0, 0.02), mat="MAT_factory_copper", bevel=0.008)
+    _tilt_root(col, "conveyor_roller_tilt")
+
+
+def factory_conveyor_chevron(col):
+    """Direction lamp, a chevron along +X: frame 1 dark, frame 2 lit."""
+    _factory_materials()
+    arrow = [(-0.075, 0.09), (0.0, 0.09), (0.075, 0.0), (0.0, -0.09), (-0.075, -0.09), (0.0, 0.0)]
+    for i, mat in enumerate(("MAT_factory_lamp_off", "MAT_factory_lamp_on")):
+        lamp = _prism(col, f"conveyor_chevron_{i}", arrow, 0.03, mat, plane="xy", bevel=0.006)
+        for frame in (1, 2):
+            lamp.hide_render = frame != i + 1
+            lamp.keyframe_insert("hide_render", frame=frame)
+    _tilt_root(col, "conveyor_chevron_tilt")
+
+
+def factory_cog_body(col):
+    """Cog wheel without teeth, face-on; its edge is the root circle."""
+    _factory_materials()
+    r = COG_ROOT_RADIUS
+    cylinder(col, "cog_body_plate", r - 0.01, 0.08, mat="MAT_factory_panel", vertices=96)
+    # Rim: a flat copper ring (a cylinder with the well sunk into it).
+    outer = [(r * math.cos(2 * math.pi * i / 96), r * math.sin(2 * math.pi * i / 96)) for i in range(96)]
+    inner = [(u * 0.76, v * 0.76) for u, v in outer]
+    _ring(col, "cog_body_rim", outer, inner, 0.16, "MAT_factory_copper")
+    for i in range(6):
+        a = i * math.pi / 3
+        spoke = box(col, f"cog_body_spoke_{i}", (r * 0.62, 0.13, 0.12),
+                    loc=(r * 0.47 * math.cos(a), r * 0.47 * math.sin(a), 0.01), mat="MAT_factory_copper", bevel=0.015)
+        spoke.rotation_euler = (0, 0, a)
+        b = a + math.pi / 6
+        dome = sphere(col, f"cog_body_bolt_{i}", 0.035, loc=(r * 0.88 * math.cos(b), r * 0.88 * math.sin(b), 0.08),
+                      mat="MAT_factory_brass", segments=24, rings=12)
+        dome.scale = (1.0, 1.0, 0.6)
+    _tilt_root(col, "cog_body_tilt")
+
+
+def _ring(col, name, outer, inner, depth, mat, bevel=0.012):
+    """Flat ring between two outlines of equal length, facing +Z."""
+    n, h = len(outer), depth / 2
+    verts = [(u, v, h) for u, v in outer] + [(u, v, h) for u, v in inner]
+    verts += [(u, v, -h) for u, v in outer] + [(u, v, -h) for u, v in inner]
+    faces = []
+    for i in range(n):
+        j = (i + 1) % n
+        faces += [(i, j, n + j, n + i), (2 * n + i, 3 * n + i, 3 * n + j, 2 * n + j),
+                  (i, 2 * n + i, 2 * n + j, j), (n + i, n + j, 3 * n + j, 3 * n + i)]
+    mesh = bpy.data.meshes.new(name)
+    mesh.from_pydata(verts, [], faces)
+    mesh.update()
+    obj = bpy.data.objects.new(name, mesh)
+    col.objects.link(obj)
+    obj.data.materials.append(bpy.data.materials[mat])
+    _bevel(obj, bevel)
+    return obj
+
+
+def factory_cog_hub(col):
+    """Brass hub cap with a hex axle, drawn over the turning wheel."""
+    _factory_materials()
+    cylinder(col, "cog_hub_plate", 0.22, 0.1, mat="MAT_factory_brass", bevel=0.02)
+    cylinder(col, "cog_hub_collar", 0.13, 0.16, mat="MAT_factory_iron", bevel=0.015)
+    cylinder(col, "cog_hub_axle", 0.075, 0.22, mat="MAT_factory_steel", vertices=6, bevel=0.01)
+    _tilt_root(col, "cog_hub_tilt")
+
+
+def factory_cog_tooth(col):
+    """One tooth pointing up; the pivot is on the root circle."""
+    _factory_materials()
+    w, h = COG_TOOTH
+    tooth = _prism(col, "cog_tooth", [(-w / 2, -COG_TOOTH_SINK), (w / 2, -COG_TOOTH_SINK), (w / 2, 0.0),
+                                      (w * 0.3, h), (-w * 0.3, h), (-w / 2, 0.0)],
+                   0.14, "MAT_factory_brass", plane="xy", bevel=0.014)
+    tooth.location = (0, 0, 0)
+    _tilt_root(col, "cog_tooth_tilt")
+
+
+def factory_pulley_platform(col):
+    """Hanging tray: steel deck, copper skirt, brass end lugs (9-sliced)."""
+    _factory_materials()
+    w, h, d = PULLEY_PLATFORM_SIZE
+    box(col, "pulley_platform_deck", (w - 0.26, d - 0.004, h * 0.34), loc=(0, 0, h * 0.33), mat="MAT_factory_steel", bevel=0.015)
+    box(col, "pulley_platform_skirt", (w - 0.26, d - 0.06, h * 0.66), loc=(0, 0, -h * 0.17), mat="MAT_factory_copper",
+        bevel=0.02)
+    for sx in (-1, 1):
+        box(col, f"pulley_platform_lug_{sx}", (0.14, d + 0.004, h), loc=(sx * (w / 2 - 0.07), 0, 0),
+            mat="MAT_factory_brass", bevel=0.02)
+        _rivet(col, f"pulley_platform_bolt_{sx}", sx * (w / 2 - 0.07), 0, -d / 2 - 0.006, r=0.035,
+               mat="MAT_factory_iron")
+    for i in range(4):  # one rivet per 0.4 m of the repeated middle (1.6 m)
+        _rivet(col, f"pulley_platform_rivet_{i}", -0.6 + 0.4 * i, -h * 0.17, -d / 2 + 0.026, r=0.026)
+
+
+def factory_pulley_wheel(col):
+    """Grooved sheave, face-on, with 5 spokes so its turning shows."""
+    _factory_materials()
+    r = PULLEY_WHEEL_RADIUS
+    cylinder(col, "pulley_wheel_well", r * 0.9, 0.05, mat="MAT_factory_dark")
+    torus(col, "pulley_wheel_groove", r * 0.93, r * 0.07, mat="MAT_factory_iron")
+    torus(col, "pulley_wheel_rim", r * 0.76, r * 0.11, loc=(0, 0, 0.02), mat="MAT_factory_copper")
+    for i in range(5):
+        a = math.pi / 2 + i * 2 * math.pi / 5
+        spoke = box(col, f"pulley_wheel_spoke_{i}", (r * 0.62, 0.05, 0.05),
+                    loc=(r * 0.42 * math.cos(a), r * 0.42 * math.sin(a), 0.02), mat="MAT_factory_copper", bevel=0.01)
+        spoke.rotation_euler = (0, 0, a)
+    cylinder(col, "pulley_wheel_hub", r * 0.27, 0.12, mat="MAT_factory_brass", bevel=0.012)
+    _tilt_root(col, "pulley_wheel_tilt")
+
+
+def factory_pulley_mount(col):
+    """Fixed iron strap that carries a sheave; the axle is at the origin."""
+    _factory_materials()
+    _prism(col, "pulley_mount_strap", [(-0.055, -0.07), (0.055, -0.07), (0.075, 0.4), (-0.075, 0.4)], 0.03,
+           "MAT_factory_iron", plane="xy", bevel=0.01)
+    box(col, "pulley_mount_foot", (0.36, 0.08, 0.1), loc=(0, 0.42, 0), mat="MAT_factory_steel", bevel=0.014)
+    for sx in (-1, 1):
+        dome = sphere(col, f"pulley_mount_bolt_{sx}", 0.024, loc=(sx * 0.12, 0.42, 0.05), mat="MAT_factory_brass",
+                      segments=24, rings=12)
+        dome.scale = (1.0, 1.0, 0.6)
+    cylinder(col, "pulley_mount_axle", 0.045, 0.08, mat="MAT_factory_brass", vertices=6, bevel=0.008)
+    _tilt_root(col, "pulley_mount_tilt")
+
+
+def factory_pulley_cable(col):
+    """1 m of steel cable along X; its twist repeats every 0.125 m."""
+    _factory_materials()
+    cylinder(col, "pulley_cable_core", 0.021, 1.0, rot=(0, math.pi / 2, 0), mat="MAT_factory_dark", vertices=24)
+    n = 8
+    for i in range(n):
+        x = -0.5 + (i + 0.5) / n
+        strand = sphere(col, f"pulley_cable_strand_{i}", 1.0, loc=(x, 0, 0), mat="MAT_factory_steel", segments=24,
+                        rings=12)
+        strand.scale = (0.062, 0.03, 0.019)
+        strand.rotation_euler = (0, math.radians(-16), 0)
+
+
+def factory_barrier_node(col):
+    """Electric barrier emitter facing +X. Frame 1 live, frame 2 off.
+
+    Live: the two prongs are open round a bright orb. Off: they are shut over
+    a dark orb, so the two states differ in outline as well as in light.
+    """
+    _factory_materials()
+    box(col, "barrier_node_foot", (0.1, 0.34, 0.12), loc=(-0.17, 0, 0), mat="MAT_factory_iron", bevel=0.015)
+    for i, x in enumerate((-0.105, -0.05)):
+        cylinder(col, f"barrier_node_insulator_{i}", 0.1 - 0.02 * i, 0.035, loc=(x, 0, 0), rot=(0, math.pi / 2, 0),
+                 mat="MAT_factory_porcelain", bevel=0.01)
+    cylinder(col, "barrier_node_neck", 0.045, 0.2, loc=(-0.05, 0, 0), rot=(0, math.pi / 2, 0),
+             mat="MAT_factory_copper")
+    for i, mat in enumerate(("MAT_factory_spark", "MAT_factory_dark")):
+        orb = sphere(col, f"barrier_node_orb_{i}", 0.075 if i == 0 else 0.05, loc=(0.06, 0, 0.0), mat=mat,
+                     segments=32, rings=16)
+        for frame in (1, 2):
+            orb.hide_render = frame != i + 1
+            orb.keyframe_insert("hide_render", frame=frame)
+    for sy in (-1, 1):
+        prong = _prism(col, f"barrier_node_prong_{sy}",
+                       [(0.0, -0.02), (0.13, 0.0), (0.19, -0.05), (0.2, -0.02), (0.14, 0.04), (0.0, 0.025)],
+                       0.08, "MAT_factory_copper", plane="xy", bevel=0.008)
+        prong.scale = (1.0, sy, 1.0)
+        for frame, turn, off in ((1, 38, 0.06), (2, -4, 0.062)):
+            prong.location = (-0.02, sy * off, 0.02)
+            prong.rotation_euler = (0, 0, math.radians(sy * turn))
+            prong.keyframe_insert("location", frame=frame)
+            prong.keyframe_insert("rotation_euler", index=2, frame=frame)
+    _tilt_root(col, "barrier_node_tilt")
+
+
 MODELS = {
     "rubber_ball": ("payloads", rubber_ball),
     "iron_ball": ("payloads", iron_ball),
@@ -1028,6 +1363,21 @@ MODELS = {
     "forest_branch_limb": ("w2_forest", forest_branch_limb),
     "forest_branch_root": ("w2_forest", forest_branch_root),
     "forest_branch_tip": ("w2_forest", forest_branch_tip),
+    "factory_tile_plate": ("w3_factory", factory_tile_plate),
+    "factory_tile_brick": ("w3_factory", factory_tile_brick),
+    "factory_tile_crate": ("w3_factory", factory_tile_crate),
+    "factory_conveyor_belt": ("w3_factory", factory_conveyor_belt),
+    "factory_conveyor_frame": ("w3_factory", factory_conveyor_frame),
+    "factory_conveyor_roller": ("w3_factory", factory_conveyor_roller),
+    "factory_conveyor_chevron": ("w3_factory", factory_conveyor_chevron),
+    "factory_cog_body": ("w3_factory", factory_cog_body),
+    "factory_cog_hub": ("w3_factory", factory_cog_hub),
+    "factory_cog_tooth": ("w3_factory", factory_cog_tooth),
+    "factory_pulley_platform": ("w3_factory", factory_pulley_platform),
+    "factory_pulley_wheel": ("w3_factory", factory_pulley_wheel),
+    "factory_pulley_mount": ("w3_factory", factory_pulley_mount),
+    "factory_pulley_cable": ("w3_factory", factory_pulley_cable),
+    "factory_barrier_node": ("w3_factory", factory_barrier_node),
 }
 
 
