@@ -1,0 +1,61 @@
+{
+  "schemaVersion": 1,
+  "id": "w3_009",
+  "worldId": "w3",
+  "index": 9,
+  "name": "Rush Order",
+  "world": { "width": 10, "height": 17.78, "gravity": [0, 10] },
+
+  "launcher": { "position": [2.6, 2.0], "minAngle": -15, "maxAngle": 195 },
+
+  "payloads": [
+    { "id": "p1", "kind": "woodBox", "position": [5.27, 10.8], "tags": ["crate"] },
+    { "id": "p2", "kind": "woodBox", "position": [6.13, 10.8], "tags": ["crate"] },
+    { "id": "p3", "kind": "ironBall", "position": [9.1, 5.1], "tags": ["iron"] }
+  ],
+
+  "anchors": [],
+
+  "targets": [
+    { "id": "t1", "kind": "basket", "position": [1.35, 11.4], "size": [2.1, 2.4], "accepts": ["tag:crate"] },
+    { "id": "t2", "kind": "basket", "position": [9.1, 16.3], "size": [1.2, 1.4], "accepts": ["tag:iron"] }
+  ],
+
+  "solids": [
+    { "id": "floor", "type": "box", "position": [5, 17.5], "size": [10, 0.6], "material": "metal" },
+    { "id": "wallL", "type": "box", "position": [0.15, 8.89], "size": [0.3, 17.78], "material": "metal" },
+    { "id": "wallR", "type": "box", "position": [9.85, 8.89], "size": [0.3, 17.78], "material": "metal" },
+    { "id": "ceiling", "type": "box", "position": [5, 0.5], "size": [10, 1.0], "material": "metal" },
+    { "id": "shelf", "type": "box", "position": [9.025, 5.625], "size": [1.35, 0.25], "material": "metal" },
+    { "id": "ledge", "type": "box", "position": [1.5, 12.8], "size": [2.4, 0.4], "material": "metal" },
+    { "id": "lip", "type": "box", "position": [2.55, 11.7], "size": [0.3, 1.8], "material": "metal" },
+    { "id": "shaftL", "type": "box", "position": [4.6, 12.3], "size": [0.3, 9.8], "material": "stone" },
+    { "id": "shaftM", "type": "box", "position": [6.8, 12.0], "size": [0.3, 10.4], "material": "stone" },
+    { "id": "shaftR", "type": "box", "position": [8.65, 8.0], "size": [0.2, 4.5], "material": "metal" },
+    { "id": "plinth", "type": "box", "position": [5.7, 14.2], "size": [1.9, 6.0], "material": "stone" }
+  ],
+
+  "mechanisms": [
+    {
+      "id": "lift", "kind": "pulley",
+      "platformA": { "position": [5.7, 11.325], "size": [1.86, 0.25] },
+      "platformB": { "position": [7.75, 7.5], "size": [1.56, 0.25] },
+      "travel": 4.0
+    },
+    { "id": "cog1", "kind": "cog", "position": [7.85, 11.6], "radius": 0.9, "teeth": 6, "speed": 75 }
+  ],
+  "hazards": [],
+  "zones": [],
+  "gears": [
+    { "id": "g1", "position": [3.9, 5.0] }
+  ],
+
+  "deliveries": [
+    { "tag": "crate", "targetId": "t1" },
+    { "tag": "crate", "targetId": "t1" },
+    { "tag": "iron", "targetId": "t2" }
+  ],
+
+  "stars": { "maxMoves": 3 },
+  "tutorial": null
+}

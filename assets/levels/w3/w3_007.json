@@ -1,0 +1,51 @@
+{
+  "schemaVersion": 1,
+  "id": "w3_007",
+  "worldId": "w3",
+  "index": 7,
+  "name": "Big Wheel",
+  "world": { "width": 10, "height": 17.78, "gravity": [0, 10] },
+
+  "launcher": { "position": [4.6, 2.0], "minAngle": -15, "maxAngle": 195 },
+
+  "payloads": [
+    { "id": "p1", "kind": "ironBall", "position": [7.0, 5.0], "tags": ["iron"] }
+  ],
+
+  "anchors": [],
+
+  "targets": [
+    { "id": "t1", "kind": "basket", "position": [8.6, 13.0], "size": [2.2, 1.6], "accepts": ["p1"] }
+  ],
+
+  "solids": [
+    { "id": "floor", "type": "box", "position": [5, 17.5], "size": [10, 0.6], "material": "metal" },
+    { "id": "wallL", "type": "box", "position": [0.15, 8.89], "size": [0.3, 17.78], "material": "metal" },
+    { "id": "wallR", "type": "box", "position": [9.85, 8.89], "size": [0.3, 17.78], "material": "metal" },
+    { "id": "ceiling", "type": "box", "position": [5, 0.5], "size": [10, 1.0], "material": "metal" },
+    { "id": "shelf", "type": "box", "position": [7.3, 5.525], "size": [1.6, 0.25], "material": "metal" },
+    { "id": "ramp", "type": "box", "position": [2.5, 12.08], "size": [1.5, 0.3], "angle": 14, "material": "metal" },
+    { "id": "roof", "type": "box", "position": [6.85, 8.6], "size": [5.7, 0.3], "material": "metal" },
+    { "id": "curb", "type": "box", "position": [1.85, 11.2], "size": [0.2, 1.4], "material": "metal" },
+    { "id": "guard", "type": "box", "position": [3.63, 10.6], "size": [1.2, 0.2], "angle": -40, "material": "metal" },
+    { "id": "ledge", "type": "box", "position": [8.6, 14.0], "size": [2.2, 0.4], "material": "metal" }
+  ],
+
+  "mechanisms": [
+    { "id": "cog1", "kind": "cog", "position": [5.4, 12.7], "radius": 2.2, "teeth": 6, "speed": 45 }
+  ],
+  "hazards": [
+    { "id": "h1", "kind": "spikes", "position": [1.7, 16.95], "size": [2.8, 0.5], "angle": 0 }
+  ],
+  "zones": [],
+  "gears": [
+    { "id": "g1", "position": [5.4, 10.15] }
+  ],
+
+  "deliveries": [
+    { "payloadId": "p1", "targetId": "t1" }
+  ],
+
+  "stars": { "maxMoves": 1 },
+  "tutorial": null
+}
