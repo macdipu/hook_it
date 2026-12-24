@@ -8,6 +8,7 @@ import 'package:hook_it/game/components/mechanisms/movement_path.dart';
 import 'package:hook_it/game/fx/fx_probe.dart';
 import 'package:hook_it/game/level_geometry.dart';
 import 'package:hook_it/game/prebuilt_body.dart';
+import 'package:hook_it/game/render/factory_barrier_art.dart';
 import 'package:hook_it/game/render/hazard_art.dart';
 import 'package:hook_it/game/render/hook_it_atlas.dart';
 import 'package:hook_it/game/render/scene_art_rendering.dart';
@@ -119,6 +120,9 @@ class HazardComponent extends LevelBodyComponent with SceneArtRendering {
   /// The barrier art, for `electric` (its emitters may be dots).
   ElectricArt? electricArt;
 
+  /// The factory barrier (World 3 only), used instead of [electricArt].
+  FactoryBarrierArt? factoryBarrierArt;
+
   /// The flames, for `fire`.
   FireArt? fireArt;
 
@@ -138,6 +142,7 @@ class HazardComponent extends LevelBodyComponent with SceneArtRendering {
       case SawDef():
         sawArt ??= SpriteArt.resolve(atlas, kSawFrame);
       case ElectricDef():
+        factoryBarrierArt ??= FactoryBarrierArt.resolve(atlas);
         electricArt ??= ElectricArt(
           SpriteArt.resolve(atlas, kElectricNodeFrame),
         );
@@ -166,6 +171,14 @@ class HazardComponent extends LevelBodyComponent with SceneArtRendering {
         spikesArt!.render(canvas, size.x, size.y);
       case SawDef(:final radius) when sawArt != null:
         renderSaw(canvas, sawArt!, radius, _spin);
+      case ElectricDef(:final from, :final to) when factoryBarrierArt != null:
+        factoryBarrierArt!.render(
+          canvas,
+          Offset(from.x, from.y),
+          Offset(to.x, to.y),
+          live: _live,
+          seconds: _seconds,
+        );
       case ElectricDef(:final from, :final to) when electricArt != null:
         // The body sits at the origin, so world points are body points.
         electricArt!.render(

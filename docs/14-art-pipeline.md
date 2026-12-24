@@ -126,7 +126,7 @@ The OS reports a little less than the marketed RAM (a 4 GB phone ≈ 3.6–3.8 G
 - `SolidArt.resolve` also looks up `kFactorySolidTiles` (`metal`, `stone`, `wood`). Factory tiles use `NineSlice(crop: true)`: a middle shorter than one copy is cut instead of squeezed, so bricks keep their size on thin solids. Their bricks and planks fit the repeated part a whole number of times.
 - `ScrollStrip` (`scroll_strip.dart`): a 1 m periodic strip along a run, moved by a phase in metres (belt, cable).
 - `ConveyorArt` (`conveyor_art.dart`): `render(canvas, size, phase:, speed:, running:, reduceMotion:)`, body frame. `phase` is the signed distance the surface has moved (+x). `ConveyorLoop` keeps a whole number of cleats round the loop.
-- `CogArt` (`cog_art.dart`): `render(canvas, radius:, teeth:, angle:, shape:)` on an unturned canvas; tooth 0 is on +x at angle 0. `cogShape` gives the default root radius and tooth width; pass the collision shape's own values if they differ.
+- `CogArt` (`cog_art.dart`): `render(canvas, radius:, teeth:, angle:, shape:)` on an unturned canvas; tooth 0 is on +x at angle 0. `CogComponent.artShape` passes the root radius and tooth width of the collision shape; `cogShape` is only the default without a component.
 - `PulleyArt` + `PulleyRig` (`pulley_art.dart`): the rig places the sheaves once from the start positions, sizes and travels; `render(canvas, rig, centreA:, centreB:)` draws in the level's frame.
 - `FactoryBarrierArt` (`factory_barrier_art.dart`): same inputs as `ElectricArt`.
 - `FactoryBackground` (`factory_background.dart`): drawn by `ThemeBackground`; the still parts are recorded once per size.

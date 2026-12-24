@@ -5,6 +5,9 @@ import 'package:hook_it/core/constants/collision_categories.dart';
 import 'package:hook_it/core/constants/world_constants.dart';
 import 'package:hook_it/game/components/mechanisms/mechanism_component.dart';
 import 'package:hook_it/game/level_geometry.dart';
+import 'package:hook_it/game/render/hook_it_atlas.dart';
+import 'package:hook_it/game/render/pulley_art.dart';
+import 'package:hook_it/game/render/scene_art_rendering.dart';
 import 'package:hook_it/levels/model/entity_defs.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -28,9 +31,9 @@ import 'package:material_ui/material_ui.dart';
 /// ([kPulleyHoldForce]) that keeps a balanced pulley still, or a brake that
 /// holds the faster platform at [kPulleyMaxSpeed].
 ///
-/// Platform A is the main body. Drawn as a flat placeholder; the art pass
-/// can draw from [centreA], [centreB], [displacement] and the definition.
-class PulleyComponent extends MechanismComponent {
+/// Platform A is the main body and draws the whole pulley: [PulleyArt], or a
+/// flat placeholder without the factory atlas.
+class PulleyComponent extends MechanismComponent with SceneArtRendering {
   /// Creates the pulley of [def].
   PulleyComponent(this.def)
     : super(paint: Paint()..color = const Color(0xFF7A6A55));
@@ -197,9 +200,41 @@ class PulleyComponent extends MechanismComponent {
     ..color = const Color(0xFFB8A888)
     ..strokeWidth = 0.05;
 
-  /// Draws both platforms and their ropes, in platform A's frame.
+  static Offset _offset(Vector2 v) => Offset(v.x, v.y);
+
+  /// The pulley art, or `null` to draw the placeholder.
+  PulleyArt? art;
+
+  /// Where the art hangs its wheels.
+  late final PulleyRig rig = PulleyRig(
+    startA: _offset(def.platformA.position.vector),
+    startB: _offset(def.platformB.position.vector),
+    sizeA: Size(def.platformA.size.x, def.platformA.size.y),
+    sizeB: Size(def.platformB.size.x, def.platformB.size.y),
+    travelA: def.travel,
+    travelB: def.travel * def.ratio,
+  );
+
+  @override
+  void resolveArt(HookItAtlas? atlas) => art ??= PulleyArt.resolve(atlas);
+
   @override
   void render(Canvas canvas) {
+    final a = art;
+    if (a == null) {
+      _renderPlaceholder(canvas);
+      return;
+    }
+    // The art draws in the level frame; platform A never tilts.
+    canvas
+      ..save()
+      ..translate(-centreA.x, -centreA.y);
+    a.render(canvas, rig, centreA: _offset(centreA), centreB: _offset(centreB));
+    canvas.restore();
+  }
+
+  /// Draws both platforms and their ropes, in platform A's frame.
+  void _renderPlaceholder(Canvas canvas) {
     super.render(canvas);
     final a = centreA;
     final b = centreB - a;

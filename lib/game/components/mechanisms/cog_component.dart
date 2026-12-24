@@ -2,9 +2,13 @@ import 'dart:math' as math;
 
 import 'package:flame_forge2d/flame_forge2d.dart';
 import 'package:hook_it/core/constants/physics_constants.dart';
+import 'package:hook_it/core/constants/render_constants.dart';
 import 'package:hook_it/core/constants/world_constants.dart';
 import 'package:hook_it/game/components/mechanisms/mechanism_component.dart';
 import 'package:hook_it/game/level_geometry.dart';
+import 'package:hook_it/game/render/cog_art.dart';
+import 'package:hook_it/game/render/hook_it_atlas.dart';
+import 'package:hook_it/game/render/scene_art_rendering.dart';
 import 'package:hook_it/levels/model/entity_defs.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -17,7 +21,7 @@ import 'package:material_ui/material_ui.dart';
 /// Its angle is a pure function of the ticks it has been running
 /// ([angleAt]). `start`, `stop` and `toggle` links change [running]; a
 /// stopped cog holds its angle and later carries on from it.
-class CogComponent extends MechanismComponent {
+class CogComponent extends MechanismComponent with SceneArtRendering {
   /// Creates the cog of [def].
   CogComponent(this.def)
     : running = def.running,
@@ -95,5 +99,48 @@ class CogComponent extends MechanismComponent {
       );
     }
     return cog;
+  }
+
+  // ---- Rendering (visual only) ----
+
+  /// The cog art, or `null` to draw the placeholder.
+  CogArt? art;
+
+  /// The drawn teeth, taken from the collision shape: the same height, and
+  /// the same width halfway up (the sprite tapers a little more than the
+  /// physics tooth, so the widths differ slightly at the root and tip).
+  CogShape get artShape {
+    final pitch = 2 * math.pi / def.teeth;
+    final root = 2 * rootRadius * math.sin(pitch * kCogToothRootHalfAngle);
+    final tip = 2 * def.radius * math.sin(pitch * kCogToothTipHalfAngle);
+    return (
+      rootRadius: rootRadius,
+      toothWidth: (root + tip) / (1 + kCogToothTipFraction),
+    );
+  }
+
+  @override
+  void resolveArt(HookItAtlas? atlas) => art ??= CogArt.resolve(atlas);
+
+  @override
+  void render(Canvas canvas) {
+    final a = art;
+    if (a == null) {
+      super.render(canvas);
+      return;
+    }
+    // The art turns the wheel itself, so its hub cap can stay still.
+    final angle = body.angle;
+    canvas
+      ..save()
+      ..rotate(-angle);
+    a.render(
+      canvas,
+      radius: def.radius,
+      teeth: def.teeth,
+      angle: angle,
+      shape: artShape,
+    );
+    canvas.restore();
   }
 }

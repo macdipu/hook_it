@@ -1,6 +1,11 @@
 import 'package:flame_forge2d/flame_forge2d.dart';
+import 'package:hook_it/core/constants/physics_constants.dart';
 import 'package:hook_it/game/components/mechanisms/mechanism_component.dart';
+import 'package:hook_it/game/fx/fx_probe.dart';
 import 'package:hook_it/game/level_geometry.dart';
+import 'package:hook_it/game/render/conveyor_art.dart';
+import 'package:hook_it/game/render/hook_it_atlas.dart';
+import 'package:hook_it/game/render/scene_art_rendering.dart';
 import 'package:hook_it/levels/model/entity_defs.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -14,7 +19,7 @@ import 'package:material_ui/material_ui.dart';
 /// rebuilds the shape in the tick after [running] changed. That also wakes
 /// the payloads resting on it. A belt whose state never changes is never
 /// rebuilt.
-class ConveyorComponent extends MechanismComponent {
+class ConveyorComponent extends MechanismComponent with SceneArtRendering {
   /// Creates the conveyor of [def].
   ConveyorComponent(this.def)
     : running = def.running,
@@ -74,5 +79,33 @@ class ConveyorComponent extends MechanismComponent {
     );
     _createBelt(belt);
     return belt;
+  }
+
+  // ---- Rendering (visual only) ----
+
+  /// The belt art, or `null` to draw the placeholder.
+  ConveyorArt? art;
+
+  /// How far the surface has moved in metres, positive toward +x.
+  double get surfaceTravel => def.speed * _runningTicks * kFixedDt;
+
+  @override
+  void resolveArt(HookItAtlas? atlas) => art ??= ConveyorArt.resolve(atlas);
+
+  @override
+  void render(Canvas canvas) {
+    final a = art;
+    if (a == null) {
+      super.render(canvas);
+      return;
+    }
+    a.render(
+      canvas,
+      Size(def.size.x, def.size.y),
+      phase: surfaceTravel,
+      speed: def.speed,
+      running: running,
+      reduceMotion: FxProbe.reduceMotion(this),
+    );
   }
 }
