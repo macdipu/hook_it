@@ -1,4 +1,5 @@
 import 'package:go_router/go_router.dart';
+import 'package:hook_it/app/feedback_host.dart';
 import 'package:hook_it/app/router.dart';
 import 'package:hook_it/app/theme.dart';
 import 'package:hook_it/l10n/app_localizations.dart';
@@ -41,7 +42,10 @@ class _HookItAppState extends State<HookItApp> {
       // Layouts are built for text up to 1.3× (docs/06 §6).
       builder: (context, child) => MediaQuery.withClampedTextScaling(
         maxScaleFactor: HookItSizes.maxTextScale,
-        child: child ?? const SizedBox.shrink(),
+        child: FeedbackHost(
+          router: _router,
+          child: child ?? const SizedBox.shrink(),
+        ),
       ),
       routerConfig: _router,
     );

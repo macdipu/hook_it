@@ -7,6 +7,7 @@ import 'package:hook_it/game/components/targets/target_markers.dart';
 import 'package:hook_it/game/level_geometry.dart';
 import 'package:hook_it/game/prebuilt_body.dart';
 import 'package:hook_it/game/render/hook_it_atlas.dart';
+import 'package:hook_it/game/render/scene3d_host.dart';
 import 'package:hook_it/game/render/scene_art_rendering.dart';
 import 'package:hook_it/game/render/target_art.dart';
 import 'package:hook_it/levels/model/entity_defs.dart';
@@ -111,10 +112,16 @@ class TargetComponent extends LevelBodyComponent with SceneArtRendering {
   void resolveArt(HookItAtlas? atlas) =>
       art ??= TargetArt.resolve(atlas, def.kind);
 
+  /// Always drawn: the 3D scene has the basket, but not its markers.
+  @override
+  bool get hasSceneModel => false;
+
   @override
   void render(Canvas canvas) {
     final a = art;
-    if (a == null) {
+    if (Scene3dHost.isOn(this)) {
+      // Only the markers below.
+    } else if (a == null) {
       super.render(canvas);
     } else {
       a.render(

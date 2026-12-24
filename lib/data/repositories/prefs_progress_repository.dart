@@ -97,6 +97,17 @@ class PrefsProgressRepository implements ProgressRepository {
   }
 
   @override
+  Future<PlayerProgress> markMechanicsSeen(Set<String> mechanics) async {
+    final progress = await load();
+    if (progress.seenMechanics.containsAll(mechanics)) return progress;
+    return await _write(
+      progress.copyWith(
+        seenMechanics: {...progress.seenMechanics, ...mechanics},
+      ),
+    );
+  }
+
+  @override
   Future<PlayerProgress> saveLoadout(CosmeticLoadout loadout) async {
     final progress = await load();
     return await _write(progress.copyWith(loadout: loadout));

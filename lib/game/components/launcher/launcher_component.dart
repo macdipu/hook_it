@@ -86,6 +86,9 @@ class LauncherComponent extends BodyComponent
   @override
   void resolveArt(HookItAtlas? atlas) => art ??= LauncherArt.resolve(atlas);
 
+  /// The equipped paint, or `null` for the bare brass and steel.
+  Color? skin;
+
   /// The turret's cosmetic recoil.
   final LauncherRecoil recoil = LauncherRecoil();
 
@@ -136,20 +139,15 @@ class LauncherComponent extends BodyComponent
     final a = art;
     final shift = recoilShift;
     if (a != null) {
-      if (shift == Offset.zero) {
-        a.render(canvas, aimAngle);
-        return;
+      final paint = skin;
+      if (paint != null) {
+        canvas.saveLayer(
+          null,
+          Paint()..colorFilter = ColorFilter.mode(paint, BlendMode.modulate),
+        );
       }
-      a.base.render(canvas);
-      canvas
-        ..save()
-        ..translate(shift.dx, shift.dy);
-      a.turret.render(
-        canvas,
-        angle: aimAngle,
-        flipY: LauncherArt.turretFlipped(aimAngle),
-      );
-      canvas.restore();
+      _renderArt(canvas, a, shift);
+      if (paint != null) canvas.restore();
       return;
     }
     final tip = Offset(
@@ -159,5 +157,22 @@ class LauncherComponent extends BodyComponent
     canvas
       ..drawLine(shift, tip + shift, _barrelPaint)
       ..drawCircle(Offset.zero, baseRadius, _basePaint);
+  }
+
+  void _renderArt(Canvas canvas, LauncherArt a, Offset shift) {
+    if (shift == Offset.zero) {
+      a.render(canvas, aimAngle);
+      return;
+    }
+    a.base.render(canvas);
+    canvas
+      ..save()
+      ..translate(shift.dx, shift.dy);
+    a.turret.render(
+      canvas,
+      angle: aimAngle,
+      flipY: LauncherArt.turretFlipped(aimAngle),
+    );
+    canvas.restore();
   }
 }

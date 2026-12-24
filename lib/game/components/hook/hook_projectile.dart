@@ -1,5 +1,6 @@
 import 'package:flame/components.dart';
 import 'package:hook_it/game/components/hook/hook_sweep.dart';
+import 'package:hook_it/game/render/scene3d_host.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// The logical hook in flight (ADR-0013, docs/03-low-level-design.md §2.4).
@@ -71,18 +72,26 @@ class HookProjectile extends Component {
     return s;
   }
 
+  /// Where to draw the hook now, between its last two ticks.
+  Vector2 get visualPosition =>
+      _previous + (_position - _previous) * alpha.clamp(0.0, 1.0);
+
   static final Paint _linePaint = Paint()
     ..color = const Color(0xFFEDE3CF)
     ..strokeWidth = 0.04;
-  static final Paint _headPaint = Paint()..color = const Color(0xFFB8C0C8);
+  final Paint _headPaint = Paint()..color = const Color(0xFFB8C0C8);
+
+  /// The colour of the hook, as equipped.
+  Color get color => _headPaint.color;
+  set color(Color value) => _headPaint.color = value;
 
   /// Radius of the drawn hook head, in metres (cosmetic).
   static const double headRadius = 0.12;
 
   @override
   void render(Canvas canvas) {
-    if (!_active) return;
-    final p = _previous + (_position - _previous) * alpha.clamp(0.0, 1.0);
+    if (!_active || Scene3dHost.isOn(this)) return;
+    final p = visualPosition;
     canvas
       ..drawLine(_origin.toOffset(), p.toOffset(), _linePaint)
       ..drawCircle(p.toOffset(), headRadius, _headPaint);

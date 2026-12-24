@@ -132,6 +132,14 @@ void main() {
       });
     });
 
+    test('remembers which mechanics were explained', () async {
+      final (repo, prefs) = await create();
+      await repo.markMechanicsSeen({'lever'});
+      await repo.markMechanicsSeen({'gate', 'lever'});
+      final saved = await PrefsProgressRepository(prefs).load();
+      expect(saved.seenMechanics, {'lever', 'gate'});
+    });
+
     test('saves the loadout', () async {
       final (repo, prefs) = await create();
       await repo.saveLoadout(const CosmeticLoadout(hook: 'gold'));

@@ -98,6 +98,8 @@ void main() {
     ]) {
       testWidgets('$key pops with $action', (tester) async {
         final popped = await pumpScreen(tester, data());
+        await tester.ensureVisible(find.byKey(Key(key)));
+        await tester.pumpAndSettle();
         await tester.tap(find.byKey(Key(key)));
         await tester.pumpAndSettle();
         expect(popped, [action]);

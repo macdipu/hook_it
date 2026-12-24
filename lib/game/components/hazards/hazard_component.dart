@@ -111,6 +111,10 @@ class HazardComponent extends LevelBodyComponent with SceneArtRendering {
 
   // ---- Rendering (visual only) ----
 
+  /// Fire and electricity stay flat effects over the 3D scene.
+  @override
+  bool get hasSceneModel => def is SpikesDef || def is SawDef;
+
   /// The spike strip, for `spikes` with the atlas loaded.
   SpikesArt? spikesArt;
 

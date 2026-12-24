@@ -1,15 +1,54 @@
 import 'package:material_ui/material_ui.dart';
 
-/// Placeholder theme until the UI kit lands (M5, docs/08-art-and-audio.md §5).
-/// Workshop palette: warm wood with a teal accent.
+/// The game's look (docs/06-controls-and-ux.md §7): a warm workshop with
+/// chunky brass and paint, set in Lilita One.
 ThemeData buildTheme() {
-  return ThemeData(
-    colorScheme: ColorScheme.fromSeed(
-      seedColor: const Color(0xFF2A8C8C),
-      brightness: Brightness.dark,
-    ),
+  final scheme = ColorScheme.fromSeed(
+    seedColor: HookItColors.orange,
+    brightness: Brightness.dark,
+    surface: HookItColors.wood,
+    primary: HookItColors.orange,
+    onPrimary: Colors.white,
+    secondary: HookItColors.teal,
+  );
+  final base = ThemeData(
+    colorScheme: scheme,
+    scaffoldBackgroundColor: HookItColors.wood,
     materialTapTargetSize: MaterialTapTargetSize.padded,
   );
+  TextStyle? display(TextStyle? style) =>
+      style?.copyWith(fontFamily: HookItFonts.display, letterSpacing: 0.4);
+  final text = base.textTheme;
+  return base.copyWith(
+    textTheme: text.copyWith(
+      displayMedium: display(text.displayMedium),
+      headlineMedium: display(text.headlineMedium),
+      headlineSmall: display(text.headlineSmall),
+      titleLarge: display(text.titleLarge),
+      titleMedium: display(text.titleMedium),
+      labelLarge: display(text.labelLarge),
+    ),
+    dialogTheme: const DialogThemeData(
+      backgroundColor: HookItColors.panel,
+      titleTextStyle: TextStyle(
+        fontFamily: HookItFonts.display,
+        fontSize: 24,
+        color: HookItColors.ink,
+      ),
+      contentTextStyle: TextStyle(fontSize: 16, color: HookItColors.ink),
+    ),
+    snackBarTheme: const SnackBarThemeData(
+      backgroundColor: HookItColors.panel,
+      contentTextStyle: TextStyle(fontSize: 16, color: HookItColors.ink),
+      behavior: SnackBarBehavior.floating,
+    ),
+  );
+}
+
+/// Font families.
+abstract final class HookItFonts {
+  /// Titles, buttons and numbers.
+  static const display = 'LilitaOne';
 }
 
 /// Fixed game colours used by the HUD and result screens.
@@ -22,6 +61,30 @@ abstract final class HookItColors {
 
   /// Translucent backing behind HUD controls over the play field.
   static const hudScrim = Color(0x66000000);
+
+  /// The primary action.
+  static const orange = Color(0xFFFF9427);
+
+  /// Go: next, start.
+  static const green = Color(0xFF55B948);
+
+  /// Secondary actions.
+  static const teal = Color(0xFF23A09A);
+
+  /// Tools and quiet actions.
+  static const slate = Color(0xFF5C6B7E);
+
+  /// Dark wood, behind everything.
+  static const wood = Color(0xFF2A1A11);
+
+  /// Cream paper of panels.
+  static const panel = Color(0xFFFFF0D2);
+
+  /// The frame of panels.
+  static const panelEdge = Color(0xFF8C5A2B);
+
+  /// Text on panels.
+  static const ink = Color(0xFF4A2C14);
 }
 
 /// Layout sizes shared by screens (docs/06-controls-and-ux.md §2, §6).

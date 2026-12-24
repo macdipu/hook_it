@@ -3,6 +3,7 @@ import 'package:hook_it/core/constants/collision_categories.dart';
 import 'package:hook_it/core/constants/payload_specs.dart';
 import 'package:hook_it/core/constants/world_constants.dart';
 import 'package:hook_it/game/components/payloads/payload_art_rendering.dart';
+import 'package:hook_it/game/feedback/juice.dart';
 import 'package:hook_it/game/prebuilt_body.dart';
 import 'package:hook_it/simulation/entity_ref.dart';
 import 'package:material_ui/material_ui.dart';
@@ -49,6 +50,10 @@ class PayloadComponent extends LevelBodyComponent with PayloadArtRendering {
 
   /// Whether losing this payload fails the level.
   final bool isRequired;
+
+  /// How the picture of it is squashed by the last hit (cosmetic).
+  @override
+  final ImpactSquash squash = ImpactSquash();
 
   final Vector2 _initialPosition;
   final Vector2 _initialVelocity;

@@ -18,6 +18,7 @@ abstract class ProgressState with _$ProgressState {
   const factory ProgressState({
     @Default(ProgressStatus.initial) ProgressStatus status,
     @Default(<String, LevelResult>{}) Map<String, LevelResult> results,
+    @Default(<String>{}) Set<String> seenMechanics,
     LevelManifest? manifest,
   }) = _ProgressState;
 
@@ -91,6 +92,7 @@ class ProgressCubit extends Cubit<ProgressState> {
         ProgressState(
           status: ProgressStatus.ready,
           results: progress.results,
+          seenMechanics: progress.seenMechanics,
           manifest: manifest,
         ),
       );
@@ -104,5 +106,11 @@ class ProgressCubit extends Cubit<ProgressState> {
   Future<void> recordResult(LevelResult result) async {
     final progress = await _progress.saveResult(result);
     emit(state.copyWith(results: progress.results));
+  }
+
+  /// Remembers that the player was told about [mechanics].
+  Future<void> markMechanicsSeen(Set<String> mechanics) async {
+    final progress = await _progress.markMechanicsSeen(mechanics);
+    emit(state.copyWith(seenMechanics: progress.seenMechanics));
   }
 }

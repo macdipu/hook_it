@@ -76,6 +76,10 @@ class SolidComponent extends LevelBodyComponent with SceneArtRendering {
 
   Picture? _picture;
 
+  /// Open chains have no 3D mesh; they keep their strip.
+  @override
+  bool get hasSceneModel => def is! ChainSolidDef;
+
   @override
   void resolveArt(HookItAtlas? atlas) =>
       art ??= SolidArt.resolve(atlas, def.material);

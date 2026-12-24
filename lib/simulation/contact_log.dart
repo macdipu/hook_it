@@ -42,10 +42,31 @@ final class ContactEnded extends ContactEvent {
 /// Two shapes hit each other faster than the world's hit threshold.
 final class ContactHit extends ContactEvent {
   /// Creates the event.
-  const ContactHit(super.a, super.b, this.approachSpeed);
+  const ContactHit(
+    super.a,
+    super.b,
+    this.approachSpeed, {
+    this.pointX = 0,
+    this.pointY = 0,
+    this.normalX = 0,
+    this.normalY = 0,
+  });
 
   /// The closing speed in m/s (Box2D v3 reports speed, not impulse).
   final double approachSpeed;
+
+  /// Where they met, in metres. For effects only, like the normal: no rule
+  /// reads them.
+  final double pointX;
+
+  /// See [pointX].
+  final double pointY;
+
+  /// The unit direction from [a] to [b].
+  final double normalX;
+
+  /// See [normalX].
+  final double normalY;
 
   @override
   int get _order => 2;

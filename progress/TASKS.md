@@ -399,12 +399,24 @@ Slots: 16 Challenge pulley as a lift or counterweight past a hazard · 17 Challe
 ---
 
 ## AT: Real-time 3D (flame_3d), onboarding and game UI (requested by the user, 2026-12-24)
-Status: IN PROGRESS (Claude Code, macOS, 2026-12-24) · Owns: `lib/game3d/`, `lib/features/**`, `lib/app/theme.dart`, `lib/l10n/`, `tool/art/export_glb.py`, `assets/models/`, tutorial data in `w1_001`–`w1_004`, `pubspec.yaml` (flame_3d), ADR-0022
+Status: REVIEW (`wp/at-3d-ui`) · Owns: `lib/game3d/`, `lib/features/**`, `lib/app/theme.dart`, `lib/l10n/`, `tool/art/export_glb.py`, `assets/models/`, tutorial data in `w1_001`–`w1_004`, `pubspec.yaml` (flame_3d), ADR-0022
+- [x] Real-time 3D scene under the 2D game, sprites as fallback (ADR-0022); `HookItGame` gained `scene3d` and `guided`
+- [x] Blender exports: models, tiles, backdrops, key art, icons
+- [x] Goal card and start gate, tutorial for W1 1–4, stuck nudge
+- [x] Game-style theme, home, worlds, level select, HUD, pause, result, settings
+- [ ] Check on a real low-end Android phone and on iOS (only tested on an Android 17 emulator)
+- [x] One-time card for each new mechanic (docs/06 §5); sound and music (M7): done in WP AU
 
 ---
 
 ## AU: Sound, haptics, impact effects, shop, mechanic cards, level scaffolding (requested by the user, 2026-12-24)
-Status: IN PROGRESS (Claude Code, macOS, 2026-12-24) · Branch `wp/au-feel-and-shop`, on top of `wp/at-3d-ui` · Owns: `lib/core/feedback/`, `lib/core/cosmetics/`, `lib/game/feedback/`, `lib/features/shop/`, `lib/data/services/`, `tool/audio/`, `assets/audio/`, `tool/new_level.dart`, ADR-0023
+Status: REVIEW (`wp/au-feel-and-shop`), on top of `wp/at-3d-ui` · Owns: `lib/core/feedback/`, `lib/core/cosmetics/`, `lib/game/feedback/`, `lib/features/shop/`, `lib/data/services/`, `tool/audio/`, `assets/audio/`, `tool/new_level.dart`, ADR-0023
+- [x] 42 sound effects and 4 music loops, synthesised; volumes and haptics follow Settings
+- [x] Shake, hit-stop, squash, dust, explosions, pops, splashes (off with reduce motion)
+- [x] Shop with 24 items, worn in the game
+- [x] One-time mechanic cards, read off the level
+- [x] `tool/new_level.dart`, solution export in DEBUG_TOOLS builds, themes from the manifest
+- [ ] Listen to the sounds and judge them; try haptics on a real phone; run on iOS
 
 ---
 

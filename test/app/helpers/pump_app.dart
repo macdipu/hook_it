@@ -5,6 +5,7 @@ import 'package:hook_it/app_state/cosmetics_cubit.dart';
 import 'package:hook_it/app_state/progress_cubit.dart';
 import 'package:hook_it/app_state/settings_cubit.dart';
 import 'package:hook_it/app_state/wallet_cubit.dart';
+import 'package:hook_it/core/feedback/feedback_sink.dart';
 import 'package:hook_it/data/services/device_ram.dart';
 import 'package:hook_it/l10n/app_localizations.dart';
 import 'package:material_ui/material_ui.dart';
@@ -48,6 +49,7 @@ extension PumpApp on WidgetTester {
     WalletCubit? wallet,
     CosmeticsCubit? cosmetics,
     DeviceRam? deviceRam,
+    FeedbackDevice? feedback,
     List<RouteBase> routes = const [],
     double textScale = 1,
   }) async {
@@ -60,8 +62,15 @@ extension PumpApp on WidgetTester {
     );
     addTearDown(router.dispose);
     await pumpWidget(
-      RepositoryProvider<DeviceRam>.value(
-        value: deviceRam ?? DeviceRam.known(null),
+      MultiRepositoryProvider(
+        providers: [
+          RepositoryProvider<DeviceRam>.value(
+            value: deviceRam ?? DeviceRam.known(null),
+          ),
+          RepositoryProvider<FeedbackDevice>.value(
+            value: feedback ?? const SilentFeedback(),
+          ),
+        ],
         child: MultiBlocProvider(
           providers: [
             BlocProvider<ProgressCubit>.value(

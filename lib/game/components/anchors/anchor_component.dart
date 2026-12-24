@@ -93,7 +93,13 @@ class AnchorComponent extends BodyComponent
         _tied = tiedNow;
       case RopeReleased() || RopeCut():
         _tied = false;
-      case HookFired() || ShotMissed() || GearPickedUp():
+      case HookFired() ||
+          ShotMissed() ||
+          GearPickedUp() ||
+          PayloadHit() ||
+          PayloadRemoved() ||
+          MechanismActed() ||
+          AttemptEnded():
         break;
     }
   }

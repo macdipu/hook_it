@@ -132,3 +132,124 @@ final class GearPickedUp extends VisualEvent {
   @override
   String toString() => 'GearPickedUp($tick, $gearId)';
 }
+
+/// Payload [payloadId] hit [other] at [speed] m/s, at ([x], [y]).
+///
+/// When two payloads collide there is one event for each.
+final class PayloadHit extends VisualEvent {
+  /// Creates the event.
+  const PayloadHit(
+    super.tick,
+    this.payloadId,
+    this.other, {
+    required this.speed,
+    required this.x,
+    required this.y,
+    required this.angleRad,
+  });
+
+  /// The payload.
+  final EntityId payloadId;
+
+  /// What it hit.
+  final EntityRef other;
+
+  /// The closing speed in m/s.
+  final double speed;
+
+  /// Where they met, in metres.
+  final double x;
+
+  /// See [x].
+  final double y;
+
+  /// The direction from the payload into what it hit, in radians.
+  final double angleRad;
+
+  @override
+  String toString() => 'PayloadHit($tick, $payloadId, $other, $speed m/s)';
+}
+
+/// Payload [payloadId] was lost at ([x], [y]).
+final class PayloadRemoved extends VisualEvent {
+  /// Creates the event.
+  const PayloadRemoved(
+    super.tick,
+    this.payloadId,
+    this.how, {
+    required this.x,
+    required this.y,
+  });
+
+  /// The lost payload.
+  final EntityId payloadId;
+
+  /// What became of it.
+  final PayloadEnd how;
+
+  /// Where it was, in metres.
+  final double x;
+
+  /// See [x].
+  final double y;
+
+  @override
+  String toString() => 'PayloadRemoved($tick, $payloadId, ${how.name})';
+}
+
+/// How a payload can be lost.
+enum PayloadEnd {
+  /// By a hazard or a blast.
+  destroyed,
+
+  /// It was a barrel and blew up.
+  exploded,
+
+  /// It left the level.
+  outOfBounds,
+}
+
+/// Mechanism [mechanismId] did something.
+final class MechanismActed extends VisualEvent {
+  /// Creates the event.
+  const MechanismActed(super.tick, this.mechanismId, this.act);
+
+  /// The mechanism.
+  final EntityId mechanismId;
+
+  /// What it did.
+  final MechanismAct act;
+
+  @override
+  String toString() => 'MechanismActed($tick, $mechanismId, ${act.name})';
+}
+
+/// What a mechanism can do.
+enum MechanismAct {
+  /// A lever tipped over.
+  lever,
+
+  /// A pressure plate went down or up.
+  button,
+
+  /// A linked machine (gate, platform, conveyor, cog) was switched.
+  machine,
+
+  /// A spring pad fired.
+  spring,
+
+  /// A platform or a branch gave way.
+  gaveWay,
+}
+
+/// The attempt was decided.
+final class AttemptEnded extends VisualEvent {
+  /// Creates the event.
+  const AttemptEnded(super.tick, {required this.won});
+
+  /// Whether the player won.
+  final bool won;
+
+  @override
+  String toString() => 'AttemptEnded($tick, won: $won)';
+}

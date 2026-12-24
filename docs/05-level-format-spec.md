@@ -191,13 +191,18 @@ The gears star is implicit: collect all `gears[]`.
 ```json
 {
   "steps": [
-    { "id": "aim",     "text": "tut.drag_to_aim",  "highlight": "p1",  "until": "aimStarted" },
-    { "id": "fire",    "text": "tut.lift_to_fire", "until": "ropeAttached" },
-    { "id": "release", "text": "tut.tap_release",  "until": "ropeReleased", "showWhen": { "payloadNear": ["t1", 4.0] } }
+    { "id": "aim",     "text": "tutAimBox",  "highlight": "p1",  "until": "aimStarted" },
+    { "id": "fire",    "text": "tutLetGo", "until": "ropeAttached" },
+    { "id": "release", "text": "tutDrop",  "until": "ropeReleased", "showWhen": { "payloadAbove": ["t1", 0.8] } }
   ]
 }
 ```
-Text values are localisation keys.
+Text values are localisation keys, listed in `coachText` (`lib/features/gameplay/widgets/coach_bubble.dart`). Steps run in order; a player who is ahead skips the steps in between. The tutorial is shown by `Coach` (`lib/game/coach/`) and never changes the simulation.
+
+- `until`: `aimStarted`, `ropeAttached`, `reelStarted`, `ropeAnchored` or `ropeReleased`.
+- `highlight`: the payload, anchor, target or mechanism to point at.
+- `showWhen.hold: <tick>`: the clock waits before that tick until the player fires, and only a shot that hits `highlight` is accepted. Time spent waiting does not exist for the simulation, so solutions stay valid.
+- `showWhen.payloadAbove: [targetId, metres]`: show once a payload hangs nearly still within that distance left or right of the target's middle.
 
 ## 4. Validation rules
 

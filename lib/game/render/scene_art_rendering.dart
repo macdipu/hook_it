@@ -2,6 +2,7 @@ import 'dart:ui';
 
 import 'package:flame_forge2d/flame_forge2d.dart';
 import 'package:hook_it/game/render/hook_it_atlas.dart';
+import 'package:hook_it/game/render/scene3d_host.dart';
 import 'package:meta/meta.dart';
 
 /// Picks atlas art for a static scene body (launcher, anchor, gear, solid)
@@ -14,6 +15,11 @@ import 'package:meta/meta.dart';
 /// placeholder from then on.
 mixin SceneArtRendering on BodyComponent {
   bool _artSettled = false;
+
+  /// Whether the 3D scene draws this component, so it draws nothing itself
+  /// while that scene is on (ADR-0022). Flat effects return `false`.
+  @protected
+  bool get hasSceneModel => true;
 
   /// Whether [resolveArt] has run.
   bool get artResolved => _artSettled;
@@ -48,6 +54,7 @@ mixin SceneArtRendering on BodyComponent {
   @override
   void renderTree(Canvas canvas) {
     if (!_artSettled || (isLoaded && !body.isValid)) return;
+    if (hasSceneModel && Scene3dHost.isOn(this)) return;
     super.renderTree(canvas);
   }
 }

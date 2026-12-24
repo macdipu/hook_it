@@ -9,6 +9,7 @@ import 'package:hook_it/features/home/view/home_screen.dart';
 import 'package:hook_it/features/level_complete/view/level_complete_screen.dart';
 import 'package:hook_it/features/level_select/view/level_select_screen.dart';
 import 'package:hook_it/features/settings/view/settings_screen.dart';
+import 'package:hook_it/features/shop/view/shop_screen.dart';
 import 'package:hook_it/features/world_map/view/world_map_screen.dart';
 import 'package:hook_it/l10n/app_localizations.dart';
 import 'package:material_ui/material_ui.dart';
@@ -23,6 +24,9 @@ abstract final class Routes {
 
   /// Settings.
   static const settings = '/settings';
+
+  /// The shop.
+  static const shop = '/shop';
 
   /// Physics sandbox; only registered with `--dart-define=DEBUG_TOOLS=true`.
   static const sandbox = '/debug/sandbox';
@@ -105,6 +109,10 @@ GoRouter createRouter({
                 ),
               ),
             ],
+          ),
+          GoRoute(
+            path: 'shop',
+            builder: (context, state) => const ShopScreen(),
           ),
           GoRoute(
             path: 'settings',

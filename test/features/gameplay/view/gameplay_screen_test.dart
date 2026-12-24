@@ -7,6 +7,7 @@ import 'package:hook_it/app_state/coin_reward.dart';
 import 'package:hook_it/app_state/progress_cubit.dart';
 import 'package:hook_it/app_state/settings_cubit.dart';
 import 'package:hook_it/app_state/wallet_cubit.dart';
+import 'package:hook_it/core/constants/feedback_constants.dart';
 import 'package:hook_it/data/models/settings.dart';
 import 'package:hook_it/features/gameplay/bloc/gameplay_bloc.dart';
 import 'package:hook_it/features/gameplay/view/gameplay_screen.dart';
@@ -120,6 +121,12 @@ void main() {
           ),
         ],
       );
+      when(() => bloc.state)
+          .thenReturn(playing.copyWith(status: GameplayStatus.won));
+      // The delivery is seen first.
+      await tester.pump(const Duration(milliseconds: 500));
+      expect(shown, isNull);
+      await tester.pump(kWinCelebration);
       await tester.pumpAndSettle();
       expect(shown?.nextLevelId, 'w1_002');
       expect(shown?.reward.total, 50);
@@ -160,10 +167,35 @@ void main() {
           ),
         ],
       );
+      when(() => bloc.state)
+          .thenReturn(playing.copyWith(status: GameplayStatus.won));
+      await tester.pump(kWinCelebration);
       await tester.pumpAndSettle();
       await tester.tap(find.text('levels'));
       await tester.pumpAndSettle();
       expect(find.text('select w1'), findsOneWidget);
+    });
+
+    testWidgets('a reset during the celebration skips Level Complete', (
+      tester,
+    ) async {
+      whenListen(
+        bloc,
+        Stream.value(
+          playing.copyWith(
+            status: GameplayStatus.won,
+            result: testResult('w1_001'),
+          ),
+        ),
+        initialState: playing,
+      );
+      // No complete route: pushing it would throw.
+      await pump(tester, playing);
+      when(() => bloc.state).thenReturn(playing);
+      await tester.pump(kWinCelebration);
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+      expect(find.byType(GameplayScreen), findsOneWidget);
     });
 
     testWidgets('system back opens the level select', (tester) async {

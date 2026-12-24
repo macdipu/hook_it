@@ -1,12 +1,13 @@
-import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hook_it/app/router.dart';
 import 'package:hook_it/app/theme.dart';
-import 'package:hook_it/app_state/wallet_cubit.dart';
+import 'package:hook_it/features/common/widgets/coin_chip.dart';
+import 'package:hook_it/features/common/widgets/game_button.dart';
+import 'package:hook_it/features/common/widgets/scene_backdrop.dart';
 import 'package:hook_it/l10n/app_localizations.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// Home screen: Play, Shop, Settings and the coin balance.
+/// Home screen: Play, Shop, Settings and the coin balance over the key art.
 class HomeScreen extends StatelessWidget {
   /// Creates the screen.
   const HomeScreen({this.debugTools = false, super.key});
@@ -18,84 +19,130 @@ class HomeScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     return Scaffold(
-      body: SafeArea(
-        child: Stack(
-          children: [
-            const Align(
-              alignment: AlignmentDirectional.topEnd,
-              child: Padding(padding: EdgeInsets.all(16), child: _Coins()),
-            ),
-            Center(
-              child: SingleChildScrollView(
-                padding: const EdgeInsets.all(24),
-                child: ConstrainedBox(
-                  constraints: const BoxConstraints(
-                    maxWidth: HookItSizes.maxContentWidth,
-                  ),
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    spacing: 16,
-                    children: [
-                      Text(
-                        l10n.appTitle,
-                        key: const Key('home_title'),
-                        textAlign: TextAlign.center,
-                        style: Theme.of(context).textTheme.displayMedium,
-                      ),
-                      const SizedBox(height: 8),
-                      FilledButton(
-                        key: const Key('home_play'),
-                        onPressed: () => context.push(Routes.worlds),
-                        child: Text(l10n.homePlay),
-                      ),
-                      OutlinedButton(
-                        key: const Key('home_shop'),
-                        onPressed: () => ScaffoldMessenger.of(context)
-                          ..hideCurrentSnackBar()
-                          ..showSnackBar(
-                            SnackBar(content: Text(l10n.shopComingSoon)),
+      body: SceneBackdrop(
+        image: UiArt.home,
+        veil: const [
+          Color(0x99100804),
+          Color(0x00100804),
+          Color(0x00100804),
+          Color(0xE6100804),
+        ],
+        child: SafeArea(
+          child: Center(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(
+                maxWidth: HookItSizes.maxContentWidth,
+              ),
+              child: Padding(
+                padding: const EdgeInsets.all(16),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    const Align(
+                      alignment: AlignmentDirectional.topEnd,
+                      child: CoinChip(textKey: Key('home_coins')),
+                    ),
+                    const SizedBox(height: 8),
+                    const Flexible(child: FittedBox(child: _Logo())),
+                    const Spacer(flex: 6),
+                    Text(
+                      l10n.homeTagline,
+                      textAlign: TextAlign.center,
+                      style: outlinedText(18, color: HookItColors.panel),
+                    ),
+                    const SizedBox(height: 12),
+                    GameButton(
+                      key: const Key('home_play'),
+                      label: l10n.homePlay,
+                      icon: Icons.play_arrow_rounded,
+                      height: 76,
+                      fontSize: 34,
+                      onPressed: () => context.push(Routes.worlds),
+                    ),
+                    const SizedBox(height: 12),
+                    Row(
+                      spacing: 12,
+                      children: [
+                        Expanded(
+                          child: GameButton(
+                            key: const Key('home_shop'),
+                            label: l10n.homeShop,
+                            color: HookItColors.teal,
+                            fontSize: 18,
+                            onPressed: () => context.push(Routes.shop),
                           ),
-                        child: Text(l10n.homeShop),
-                      ),
-                      OutlinedButton(
-                        key: const Key('home_settings'),
-                        onPressed: () => context.push(Routes.settings),
-                        child: Text(l10n.homeSettings),
-                      ),
-                      if (debugTools)
-                        OutlinedButton(
-                          key: const Key('home_sandbox'),
-                          onPressed: () => context.push(Routes.sandbox),
-                          child: Text(l10n.homeSandbox),
                         ),
-                    ],
-                  ),
+                        Expanded(
+                          child: GameButton(
+                            key: const Key('home_settings'),
+                            label: l10n.homeSettings,
+                            color: HookItColors.slate,
+                            fontSize: 18,
+                            onPressed: () => context.push(Routes.settings),
+                          ),
+                        ),
+                      ],
+                    ),
+                    if (debugTools)
+                      TextButton(
+                        key: const Key('home_sandbox'),
+                        onPressed: () => context.push(Routes.sandbox),
+                        child: Text(l10n.homeSandbox),
+                      ),
+                  ],
                 ),
               ),
             ),
-          ],
+          ),
         ),
       ),
     );
   }
 }
 
-class _Coins extends StatelessWidget {
-  const _Coins();
+/// The title in thick painted letters.
+class _Logo extends StatelessWidget {
+  const _Logo();
+
+  static const _size = 92.0;
 
   @override
   Widget build(BuildContext context) {
-    final coins = context.select<WalletCubit, int>((c) => c.state.coins);
-    return Semantics(
-      label: AppLocalizations.of(context).coinsLabel(coins),
-      excludeSemantics: true,
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        spacing: 4,
+    final title = AppLocalizations.of(context).appTitle;
+    TextStyle style(Paint paint) => TextStyle(
+      fontFamily: HookItFonts.display,
+      fontSize: _size,
+      height: 1.1,
+      foreground: paint,
+    );
+    return Transform.rotate(
+      angle: -0.05,
+      child: Stack(
         children: [
-          const Icon(Icons.monetization_on, color: HookItColors.gold),
-          Text('$coins', key: const Key('home_coins')),
+          ExcludeSemantics(
+            child: Text(
+              title,
+              style: style(
+                Paint()
+                  ..style = PaintingStyle.stroke
+                  ..strokeJoin = StrokeJoin.round
+                  ..strokeWidth = 16
+                  ..color = const Color(0xFF3A1D0A),
+              ),
+            ),
+          ),
+          Text(
+            title,
+            key: const Key('home_title'),
+            style: style(
+              Paint()
+                ..shader = const LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  colors: [Color(0xFFFFE27A), Color(0xFFFF8A1F)],
+                ).createShader(const Rect.fromLTWH(0, 16, 1, _size * 0.8)),
+            ),
+          ),
         ],
       ),
     );

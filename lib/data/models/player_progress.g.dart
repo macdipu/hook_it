@@ -37,6 +37,7 @@ _PlayerProgress _$PlayerProgressFromJson(Map<String, dynamic> json) {
       'coins',
       'ownedCosmetics',
       'loadout',
+      'seenMechanics',
       'schemaVersion',
     ],
   );
@@ -56,6 +57,11 @@ _PlayerProgress _$PlayerProgressFromJson(Map<String, dynamic> json) {
     loadout: json['loadout'] == null
         ? const CosmeticLoadout()
         : CosmeticLoadout.fromJson(json['loadout'] as Map<String, dynamic>),
+    seenMechanics:
+        (json['seenMechanics'] as List<dynamic>?)
+            ?.map((e) => e as String)
+            .toSet() ??
+        const <String>{},
     schemaVersion: (json['schemaVersion'] as num?)?.toInt() ?? 1,
   );
 }
@@ -66,5 +72,6 @@ Map<String, dynamic> _$PlayerProgressToJson(_PlayerProgress instance) =>
       'coins': instance.coins,
       'ownedCosmetics': instance.ownedCosmetics.toList(),
       'loadout': instance.loadout.toJson(),
+      'seenMechanics': instance.seenMechanics.toList(),
       'schemaVersion': instance.schemaVersion,
     };

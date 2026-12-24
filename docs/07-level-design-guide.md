@@ -27,12 +27,12 @@ Fill this in, in `levels/briefs/<levelId>.md`, before building.
 
 ## 3. Building workflow
 
-1. Write the brief.
+1. Run `dart run tool/new_level.dart <levelId>`: it writes a playable starter level and an empty brief, and adds the level to the manifest. For the first level of a **new world** add `--world-name=<name> --theme=<workshop|forest|factory>`; it then also adds the world and its asset folders. No Dart code changes: the world map, unlocking, backdrop, music and mechanic cards all follow from the manifest and the level. Fill in the brief.
 2. Block out the level in the debug editor on the 0.25 m grid.
 3. Play it 10 times. If the intended solution fails more than 1 time in 10 when done correctly, tune the layout.
-4. Record the solution (Debug → Record solution; not built yet: until then, write the commands by hand and check them with `replay()` and the fuzz). Save it as `assets/solutions/<worldId>/<levelId>.solution.json` (05-level-format-spec.md §6).
+4. Record the solution: run with `--dart-define=DEBUG_TOOLS=true` and win the level yourself. The commands are printed to the log and copied to the clipboard as a solution file. Check it with the replay tests and the fuzz. Save it as `assets/solutions/<worldId>/<levelId>.solution.json` (05-level-format-spec.md §6).
 5. Robustness check: run `dart run tool/fuzz_solution.dart <levelId> [--runs=200] [--seed=1]`. It replays the solution with **every command's tick** jittered by up to ±6 (`kFuzzTickJitter`; ticks never go below 0 or before the previous command) and every fire angle by up to ±0.03 rad (`kFuzzAngleSteps` × 0.001), and reports the success rate. The target is **≥ 80%** (`kFuzzTargetRate`). Aim for a band, not a maximum: early Teach levels may sit near 100 %, but later levels should land at **80–95 %** so the timing still matters (W1 6–10 land at 85–94 %, §9). Near 100 % on a level meant to be hard suggests it is too easy. The jitter uses a seeded `Random`, so the same seed gives the same report. The tool runs `test/replay/fuzz_test.dart` under `flutter test` (native Box2D); a plain `flutter test` also fuzzes every level with 20 runs.
-6. Commit the level JSON, the solution and the brief together, and add the level to `assets/levels/manifest.json`. CI replays every solution and runs `tool/validate_levels.dart --require-solutions`.
+6. Commit the level JSON, the solution and the brief together with the manifest. CI replays every solution and runs `tool/validate_levels.dart --require-solutions`.
 7. Playtest with someone who hasn't seen the level. Note their time to solve and the number of resets (see 12-analytics.md).
 
 ## 4. Difficulty knobs

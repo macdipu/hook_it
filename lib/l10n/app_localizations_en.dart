@@ -41,9 +41,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get homeSandbox => 'Physics sandbox';
 
   @override
-  String get shopComingSoon => 'The shop opens soon.';
-
-  @override
   String get worldMapTitle => 'Worlds';
 
   @override
@@ -232,5 +229,232 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String hudHintPrice(int price) {
     return 'Hint ($price coins)';
+  }
+
+  @override
+  String get homeTagline => 'Hook it. Swing it. Drop it.';
+
+  @override
+  String get goalTitle => 'GOAL';
+
+  @override
+  String goalLine(String payload, String target) {
+    String _temp0 = intl.Intl.selectLogic(payload, {
+      'rubberBall': 'rubber ball',
+      'ironBall': 'iron ball',
+      'woodBox': 'crate',
+      'balloon': 'balloon',
+      'boomBarrel': 'barrel',
+      'iceBlock': 'ice block',
+      'other': 'cargo',
+    });
+    String _temp1 = intl.Intl.selectLogic(target, {
+      'basket': 'into the basket',
+      'pad': 'onto the pad',
+      'pipe': 'into the pipe',
+      'other': 'to the goal',
+    });
+    return 'Get the $_temp0 $_temp1';
+  }
+
+  @override
+  String goalStarMoves(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'In $count moves',
+      one: 'In 1 move',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String goalStarGears(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Grab $count gears',
+      one: 'Grab the gear',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get goalStarDeliver => 'Deliver';
+
+  @override
+  String get goalStart => 'TAP TO START';
+
+  @override
+  String get tutAimBall => 'Drag to the ball';
+
+  @override
+  String get tutAimBox => 'Drag to the crate';
+
+  @override
+  String get tutLetGo => 'Let go to fire!';
+
+  @override
+  String get tutReel => 'Hold REEL to pull';
+
+  @override
+  String get tutAimRing => 'Now hook the ring';
+
+  @override
+  String get tutDrop => 'Tap to drop it';
+
+  @override
+  String get tutSwing => 'Tap mid-swing!';
+
+  @override
+  String get coachStuck => 'Stuck? Restart or get a hint';
+
+  @override
+  String levelNumber(int number) {
+    return 'Level $number';
+  }
+
+  @override
+  String worldStars(int stars, int total) {
+    return '$stars/$total';
+  }
+
+  @override
+  String get worldMore => 'More worlds are on the way!';
+
+  @override
+  String shopShelf(String id) {
+    String _temp0 = intl.Intl.selectLogic(id, {
+      'outfit': 'Hats',
+      'hook': 'Hooks',
+      'rope': 'Ropes',
+      'launcher': 'Launchers',
+      'deliveryEffect': 'Celebrations',
+      'other': '',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String get shopEquip => 'Use';
+
+  @override
+  String get shopEquipped => 'In use';
+
+  @override
+  String get shopBuy => 'Buy';
+
+  @override
+  String shopMissing(int coins) {
+    String _temp0 = intl.Intl.pluralLogic(
+      coins,
+      locale: localeName,
+      other: 'You need $coins more coins.',
+      one: 'You need 1 more coin.',
+    );
+    return '$_temp0 Finish levels and earn stars to get them.';
+  }
+
+  @override
+  String cosmeticName(String id) {
+    String _temp0 = intl.Intl.selectLogic(id, {
+      'classic': 'Classic',
+      'hook_copper': 'Copper',
+      'hook_mint': 'Mint',
+      'hook_ruby': 'Ruby',
+      'hook_ice': 'Frost',
+      'hook_gold': 'Gold',
+      'hook_plasma': 'Plasma',
+      'rope_candy': 'Candy cane',
+      'rope_vine': 'Jungle vine',
+      'rope_ocean': 'Ocean',
+      'rope_bee': 'Bumblebee',
+      'rope_neon': 'Neon',
+      'rope_rainbow': 'Rainbow',
+      'launcher_red': 'Fire engine',
+      'launcher_teal': 'Lagoon',
+      'launcher_violet': 'Violet',
+      'launcher_gold': 'Golden',
+      'hat_party': 'Party hat',
+      'hat_hard': 'Hard hat',
+      'hat_top': 'Top hat',
+      'hat_wizard': 'Wizard hat',
+      'hat_crown': 'Crown',
+      'effect_confetti': 'Confetti',
+      'effect_hearts': 'Hearts',
+      'effect_fireworks': 'Fireworks',
+      'other': '?',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String get mechanicNew => 'NEW!';
+
+  @override
+  String get mechanicOk => 'Got it';
+
+  @override
+  String mechanicName(String id) {
+    String _temp0 = intl.Intl.selectLogic(id, {
+      'lever': 'Lever',
+      'button': 'Button',
+      'gate': 'Gate',
+      'platform': 'Moving platform',
+      'seesaw': 'Seesaw',
+      'spring': 'Spring',
+      'fallingPlatform': 'Loose platform',
+      'branch': 'Branch',
+      'conveyor': 'Conveyor',
+      'pulley': 'Pulley',
+      'cog': 'Big cog',
+      'movingAnchor': 'Moving ring',
+      'spikes': 'Spikes',
+      'saw': 'Saw',
+      'fire': 'Fire',
+      'electric': 'Electric barrier',
+      'water': 'Water',
+      'wind': 'Wind',
+      'lowGravity': 'Low gravity',
+      'balloon': 'Balloon',
+      'boomBarrel': 'Boom barrel',
+      'iceBlock': 'Ice block',
+      'rubber': 'Rubber',
+      'ice': 'Ice',
+      'other': '',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String mechanicHint(String id) {
+    String _temp0 = intl.Intl.selectLogic(id, {
+      'lever': 'Hook the red knob and hold REEL to pull it.',
+      'button': 'Put enough weight on it to switch something.',
+      'gate': 'It blocks the way until something opens it.',
+      'platform': 'It carries whatever stands on it.',
+      'seesaw': 'Weight on one side lifts the other.',
+      'spring': 'Drop something on it and it flies off.',
+      'fallingPlatform': 'It falls soon after something lands on it.',
+      'branch': 'Hook its tip and swing. Too much weight snaps it!',
+      'conveyor': 'The belt moves things the way its arrows point.',
+      'pulley': 'When one tray goes down, the other goes up.',
+      'cog': 'Its teeth push along whatever they touch.',
+      'movingAnchor': 'Hook it like any ring, but time your shot.',
+      'spikes': 'They break anything you deliver. Keep off!',
+      'saw': 'It destroys cargo and cuts your rope.',
+      'fire': 'It burns wood and balloons, and sets off barrels.',
+      'electric': 'It cuts your rope. Wait until it is off.',
+      'water': 'Wood floats on it. Iron sinks.',
+      'wind': 'It pushes things the way it blows.',
+      'lowGravity': 'Things fall slowly in here.',
+      'balloon': 'It floats up. Sharp things pop it.',
+      'boomBarrel': 'A hard knock or fire makes it explode!',
+      'iceBlock': 'It slides on almost anything.',
+      'rubber': 'Things bounce off it. Use it to change direction.',
+      'ice': 'It is slippery: things keep sliding.',
+      'other': '',
+    });
+    return '$_temp0';
   }
 }

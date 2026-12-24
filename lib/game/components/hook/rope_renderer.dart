@@ -2,6 +2,7 @@ import 'package:flame/components.dart';
 import 'package:hook_it/core/constants/gameplay_constants.dart';
 import 'package:hook_it/core/constants/physics_constants.dart';
 import 'package:hook_it/game/components/hook/rope_controller.dart';
+import 'package:hook_it/game/render/scene3d_host.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// The visual rope: a Verlet chain pinned to the two rope ends (ADR-0008,
@@ -13,7 +14,7 @@ import 'package:material_ui/material_ui.dart';
 /// straight when taut.
 class RopeRenderer extends Component {
   /// Creates a renderer that follows [ends].
-  RopeRenderer(this.ends, {Paint? paint})
+  RopeRenderer(this.ends, {Paint? paint, this.colors = const []})
     : _paint =
           paint ??
           (Paint()
@@ -21,6 +22,9 @@ class RopeRenderer extends Component {
             ..style = PaintingStyle.stroke
             ..strokeWidth = 0.05
             ..strokeCap = StrokeCap.round);
+
+  /// The colours the rope is twisted from; empty keeps the plain paint.
+  final List<Color> colors;
 
   /// The rope to draw.
   final RopeEnds ends;
@@ -101,7 +105,18 @@ class RopeRenderer extends Component {
 
   @override
   void render(Canvas canvas) {
-    if (_points.length < 2) return;
+    if (_points.length < 2 || Scene3dHost.isOn(this)) return;
+    if (colors.isNotEmpty) {
+      for (var i = 0; i + 1 < _points.length; i++) {
+        _paint.color = colors[i % colors.length];
+        canvas.drawLine(
+          _points[i].toOffset(),
+          _points[i + 1].toOffset(),
+          _paint,
+        );
+      }
+      return;
+    }
     final path = Path()..moveTo(_points.first.x, _points.first.y);
     for (final p in _points.skip(1)) {
       path.lineTo(p.x, p.y);

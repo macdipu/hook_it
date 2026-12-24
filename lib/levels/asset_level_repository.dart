@@ -40,6 +40,9 @@ final class AssetLevelRepository implements LevelRepository {
   final LevelValidator _validator;
   LevelManifest? _manifest;
 
+  /// The manifest, once something has loaded it (loading a level does).
+  LevelManifest? get loadedManifest => _manifest;
+
   /// Loads the manifest once; later calls return the cached result.
   ///
   /// Throws a [LevelLoadException] when the manifest is missing or

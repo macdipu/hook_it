@@ -1,19 +1,17 @@
 import 'package:bloc/bloc.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:hook_it/app_state/wallet_cubit.dart';
+import 'package:hook_it/core/cosmetics/cosmetic_catalogue.dart';
 import 'package:hook_it/data/models/player_progress.dart';
 import 'package:hook_it/data/repositories/progress_repository.dart';
 
-part 'cosmetics_cubit.freezed.dart';
+export 'package:hook_it/core/cosmetics/cosmetic_catalogue.dart'
+    show CosmeticSlot, kDefaultCosmeticId;
 
-/// A loadout slot.
-enum CosmeticSlot { hook, rope, launcher, outfit, deliveryEffect }
+part 'cosmetics_cubit.freezed.dart';
 
 /// Whether cosmetics were loaded.
 enum CosmeticsStatus { initial, ready }
-
-/// The id of the free item every slot starts with.
-const String kDefaultCosmeticId = 'default';
 
 /// Owned cosmetics and the equipped loadout (ADR-0014). Read by visual-only
 /// Flame components through `flame_bloc`.

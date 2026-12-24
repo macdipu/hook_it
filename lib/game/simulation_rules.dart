@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flame_forge2d/flame_forge2d.dart';
 import 'package:hook_it/game/components/hook/hook_projectile.dart';
 import 'package:hook_it/game/components/hook/hook_sweep.dart';
@@ -14,6 +16,7 @@ import 'package:hook_it/levels/model/entity_defs.dart';
 import 'package:hook_it/simulation/command_log.dart';
 import 'package:hook_it/simulation/command_queue.dart';
 import 'package:hook_it/simulation/commands.dart';
+import 'package:hook_it/simulation/contact_log.dart';
 import 'package:hook_it/simulation/entity_ref.dart';
 import 'package:hook_it/simulation/game_events.dart';
 import 'package:hook_it/simulation/rope_state.dart';
@@ -128,6 +131,9 @@ class SimulationRules implements TickRules {
   /// Moves made so far (one per accepted fire, hit or miss; ADR-0011).
   int get moves => _moves;
 
+  /// The tick last begun.
+  int get tick => _tick;
+
   /// Gears collected so far.
   int get gears => _gears;
 
@@ -184,6 +190,7 @@ class SimulationRules implements TickRules {
     worldRules.postStep(tick);
     final report = worldRules.lastReport;
 
+    if (visualEvents.hasListeners) _recordWorldEvents(tick, report);
     for (final id in report.gearsCollected) {
       visualEvents.record(GearPickedUp(tick, id));
       _gears++;
@@ -209,12 +216,56 @@ class SimulationRules implements TickRules {
     switch (result) {
       case Won(:final tick):
         _endTick = tick;
+        visualEvents.record(AttemptEnded(tick, won: true));
         _emit(LevelWon(moves: _moves, gears: _gears, tick: tick));
       case Failed(:final reason, :final payloadId):
         _endTick = tick;
+        visualEvents.record(AttemptEnded(tick, won: false));
         _emit(LevelFailed(reason, payloadId));
       case InProgress():
         break;
+    }
+  }
+
+  /// Tells the effects what the world did this tick.
+  void _recordWorldEvents(int tick, WorldTickReport report) {
+    for (final hit in report.events.whereType<ContactHit>()) {
+      final angle = math.atan2(hit.normalY, hit.normalX);
+      for (final (self, other, into) in [
+        (hit.a, hit.b, angle),
+        (hit.b, hit.a, angle + math.pi),
+      ]) {
+        if (self.kind != EntityKind.payload) continue;
+        visualEvents.record(
+          PayloadHit(
+            tick,
+            self.id,
+            other,
+            speed: hit.approachSpeed,
+            x: hit.pointX,
+            y: hit.pointY,
+            angleRad: into,
+          ),
+        );
+      }
+    }
+    for (final (id, act) in report.acts) {
+      visualEvents.record(MechanismActed(tick, id, act));
+    }
+    for (final MapEntry(key: id, value: at) in report.removedAt.entries) {
+      visualEvents.record(
+        PayloadRemoved(
+          tick,
+          id,
+          report.exploded.contains(id)
+              ? PayloadEnd.exploded
+              : report.outOfBounds.contains(id)
+              ? PayloadEnd.outOfBounds
+              : PayloadEnd.destroyed,
+          x: at.x,
+          y: at.y,
+        ),
+      );
     }
   }
 
@@ -277,7 +328,7 @@ class SimulationRules implements TickRules {
       _moves++;
       _emit(MoveMade(_moves));
     }
-    // PlaySfx: audio arrives with the art and audio work (docs/08).
+    // PlaySfx: sounds come from the visual events (ADR-0023).
   }
 
   void _emit(GameEvent event) => onEvent?.call(event);

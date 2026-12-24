@@ -15,7 +15,7 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$ProgressState {
 
- ProgressStatus get status; Map<String, LevelResult> get results; LevelManifest? get manifest;
+ ProgressStatus get status; Map<String, LevelResult> get results; Set<String> get seenMechanics; LevelManifest? get manifest;
 /// Create a copy of ProgressState
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -27,20 +27,20 @@ $ProgressStateCopyWith<ProgressState> get copyWith => _$ProgressStateCopyWithImp
 @override
 bool operator ==(Object other) {
   final _this = this as ProgressState;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is ProgressState&&(identical(other.status, _this.status) || other.status == _this.status)&&const DeepCollectionEquality().equals(other.results, _this.results)&&(identical(other.manifest, _this.manifest) || other.manifest == _this.manifest));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is ProgressState&&(identical(other.status, _this.status) || other.status == _this.status)&&const DeepCollectionEquality().equals(other.results, _this.results)&&const DeepCollectionEquality().equals(other.seenMechanics, _this.seenMechanics)&&(identical(other.manifest, _this.manifest) || other.manifest == _this.manifest));
 }
 
 
 @override
 int get hashCode {
   final _this = this as ProgressState;
-  return Object.hash(runtimeType,_this.status,const DeepCollectionEquality().hash(_this.results),_this.manifest);
+  return Object.hash(runtimeType,_this.status,const DeepCollectionEquality().hash(_this.results),const DeepCollectionEquality().hash(_this.seenMechanics),_this.manifest);
 }
 
 @override
 String toString() {
   final _this = this as ProgressState;
-  return 'ProgressState(status: ${_this.status}, results: ${_this.results}, manifest: ${_this.manifest})';
+  return 'ProgressState(status: ${_this.status}, results: ${_this.results}, seenMechanics: ${_this.seenMechanics}, manifest: ${_this.manifest})';
 }
 
 
@@ -51,7 +51,7 @@ abstract mixin class $ProgressStateCopyWith<$Res>  {
   factory $ProgressStateCopyWith(ProgressState value, $Res Function(ProgressState) _then) = _$ProgressStateCopyWithImpl;
 @useResult
 $Res call({
- ProgressStatus status, Map<String, LevelResult> results, LevelManifest? manifest
+ ProgressStatus status, Map<String, LevelResult> results, Set<String> seenMechanics, LevelManifest? manifest
 });
 
 
@@ -68,11 +68,12 @@ class _$ProgressStateCopyWithImpl<$Res>
 
 /// Create a copy of ProgressState
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? status = null,Object? results = null,Object? manifest = freezed,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? status = null,Object? results = null,Object? seenMechanics = null,Object? manifest = freezed,}) {
   return _then(ProgressState(
 status: null == status ? _self.status : status // ignore: cast_nullable_to_non_nullable
 as ProgressStatus,results: null == results ? _self.results : results // ignore: cast_nullable_to_non_nullable
-as Map<String, LevelResult>,manifest: freezed == manifest ? _self.manifest : manifest // ignore: cast_nullable_to_non_nullable
+as Map<String, LevelResult>,seenMechanics: null == seenMechanics ? _self.seenMechanics : seenMechanics // ignore: cast_nullable_to_non_nullable
+as Set<String>,manifest: freezed == manifest ? _self.manifest : manifest // ignore: cast_nullable_to_non_nullable
 as LevelManifest?,
   ));
 }
@@ -170,10 +171,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( ProgressStatus status,  Map<String, LevelResult> results,  LevelManifest? manifest)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( ProgressStatus status,  Map<String, LevelResult> results,  Set<String> seenMechanics,  LevelManifest? manifest)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _ProgressState() when $default != null:
-return $default(_that.status,_that.results,_that.manifest);case _:
+return $default(_that.status,_that.results,_that.seenMechanics,_that.manifest);case _:
   return orElse();
 
 }
@@ -191,10 +192,10 @@ return $default(_that.status,_that.results,_that.manifest);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( ProgressStatus status,  Map<String, LevelResult> results,  LevelManifest? manifest)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( ProgressStatus status,  Map<String, LevelResult> results,  Set<String> seenMechanics,  LevelManifest? manifest)  $default,) {final _that = this;
 switch (_that) {
 case _ProgressState():
-return $default(_that.status,_that.results,_that.manifest);case _:
+return $default(_that.status,_that.results,_that.seenMechanics,_that.manifest);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -211,10 +212,10 @@ return $default(_that.status,_that.results,_that.manifest);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( ProgressStatus status,  Map<String, LevelResult> results,  LevelManifest? manifest)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( ProgressStatus status,  Map<String, LevelResult> results,  Set<String> seenMechanics,  LevelManifest? manifest)?  $default,) {final _that = this;
 switch (_that) {
 case _ProgressState() when $default != null:
-return $default(_that.status,_that.results,_that.manifest);case _:
+return $default(_that.status,_that.results,_that.seenMechanics,_that.manifest);case _:
   return null;
 
 }
@@ -226,7 +227,7 @@ return $default(_that.status,_that.results,_that.manifest);case _:
 
 
 class _ProgressState extends ProgressState {
-  const _ProgressState({this.status = ProgressStatus.initial,  Map<String, LevelResult> results = const <String, LevelResult>{}, this.manifest}): _results = results,super._();
+  const _ProgressState({this.status = ProgressStatus.initial,  Map<String, LevelResult> results = const <String, LevelResult>{},  Set<String> seenMechanics = const <String>{}, this.manifest}): _results = results,_seenMechanics = seenMechanics,super._();
   
 
 @override@JsonKey() final  ProgressStatus status;
@@ -235,6 +236,13 @@ class _ProgressState extends ProgressState {
   if (_results is EqualUnmodifiableMapView) return _results;
   // ignore: implicit_dynamic_type
   return EqualUnmodifiableMapView(_results);
+}
+
+ final  Set<String> _seenMechanics;
+@override@JsonKey() Set<String> get seenMechanics {
+  if (_seenMechanics is EqualUnmodifiableSetView) return _seenMechanics;
+  // ignore: implicit_dynamic_type
+  return EqualUnmodifiableSetView(_seenMechanics);
 }
 
 @override final  LevelManifest? manifest;
@@ -249,18 +257,18 @@ _$ProgressStateCopyWith<_ProgressState> get copyWith => __$ProgressStateCopyWith
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _ProgressState&&(identical(other.status, status) || other.status == status)&&const DeepCollectionEquality().equals(other.results, _results)&&(identical(other.manifest, manifest) || other.manifest == manifest));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _ProgressState&&(identical(other.status, status) || other.status == status)&&const DeepCollectionEquality().equals(other.results, _results)&&const DeepCollectionEquality().equals(other.seenMechanics, _seenMechanics)&&(identical(other.manifest, manifest) || other.manifest == manifest));
 }
 
 
 @override
 int get hashCode {
-    return Object.hash(runtimeType,status,const DeepCollectionEquality().hash(_results),manifest);
+    return Object.hash(runtimeType,status,const DeepCollectionEquality().hash(_results),const DeepCollectionEquality().hash(_seenMechanics),manifest);
 }
 
 @override
 String toString() {
-    return 'ProgressState(status: $status, results: $results, manifest: $manifest)';
+    return 'ProgressState(status: $status, results: $results, seenMechanics: $seenMechanics, manifest: $manifest)';
 }
 
 
@@ -271,7 +279,7 @@ abstract mixin class _$ProgressStateCopyWith<$Res> implements $ProgressStateCopy
   factory _$ProgressStateCopyWith(_ProgressState value, $Res Function(_ProgressState) _then) = __$ProgressStateCopyWithImpl;
 @override @useResult
 $Res call({
- ProgressStatus status, Map<String, LevelResult> results, LevelManifest? manifest
+ ProgressStatus status, Map<String, LevelResult> results, Set<String> seenMechanics, LevelManifest? manifest
 });
 
 
@@ -288,11 +296,12 @@ class __$ProgressStateCopyWithImpl<$Res>
 
 /// Create a copy of ProgressState
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? status = null,Object? results = null,Object? manifest = freezed,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? status = null,Object? results = null,Object? seenMechanics = null,Object? manifest = freezed,}) {
   return _then(_ProgressState(
 status: null == status ? _self.status : status // ignore: cast_nullable_to_non_nullable
 as ProgressStatus,results: null == results ? _self._results : results // ignore: cast_nullable_to_non_nullable
-as Map<String, LevelResult>,manifest: freezed == manifest ? _self.manifest : manifest // ignore: cast_nullable_to_non_nullable
+as Map<String, LevelResult>,seenMechanics: null == seenMechanics ? _self._seenMechanics : seenMechanics // ignore: cast_nullable_to_non_nullable
+as Set<String>,manifest: freezed == manifest ? _self.manifest : manifest // ignore: cast_nullable_to_non_nullable
 as LevelManifest?,
   ));
 }

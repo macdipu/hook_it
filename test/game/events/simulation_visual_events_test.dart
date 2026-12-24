@@ -102,7 +102,64 @@ void main() {
     addTearDown(sim.dispose);
     sim.rules.enqueue(FireCommand(1, quantiseAngle(_up)));
     sim.run(120);
-    expect(sim.events.last, isA<RopeCut>());
+    expect(sim.events.whereType<RopeCut>(), hasLength(1));
+  });
+
+  test('a landing gives PayloadHit, pointing into the floor', () {
+    final sim = _Sim(
+      testLevel(
+        payloads: [_payload('p1', 5, 12)],
+        solids: [
+          {
+            'id': 'floor',
+            'type': 'box',
+            'position': [5, 17],
+            'size': [8, 1],
+          },
+        ],
+      ),
+    );
+    addTearDown(sim.dispose);
+    sim.run(90);
+    final hit = sim.events.whereType<PayloadHit>().first;
+    expect(hit.payloadId, 'p1');
+    expect(hit.other, const EntityRef(EntityKind.solid, 'floor'));
+    expect(hit.speed, greaterThan(5));
+    expect(hit.x, closeTo(5, 0.1));
+    expect(hit.y, closeTo(16.5, 0.1));
+    expect(hit.angleRad, closeTo(math.pi / 2, 0.01));
+  });
+
+  test('a payload lost to spikes gives PayloadRemoved, then AttemptEnded', () {
+    final sim = _Sim(
+      testLevel(
+        payloads: [_payload('p1', 5, 14)],
+        targets: [
+          {
+            'id': 't1',
+            'kind': 'pad',
+            'position': [8, 5],
+            'size': [2, 1],
+            'accepts': ['p1'],
+          },
+        ],
+        hazards: [
+          {
+            'id': 'h1',
+            'kind': 'spikes',
+            'position': [5, 17],
+            'size': [3, 0.4],
+          },
+        ],
+      ),
+    );
+    addTearDown(sim.dispose);
+    sim.run(120);
+    final lost = sim.events.whereType<PayloadRemoved>().single;
+    expect(lost.how, PayloadEnd.destroyed);
+    expect(lost.x, closeTo(5, 0.1));
+    expect(lost.y, inExclusiveRange(16, 17));
+    expect(sim.events.whereType<AttemptEnded>().single.won, isFalse);
   });
 
   test('a collected gear gives GearPickedUp', () {

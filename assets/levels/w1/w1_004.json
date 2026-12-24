@@ -41,5 +41,12 @@
 
   "stars": { "maxMoves": 2 },
 
-  "tutorial": null
+  "tutorial": {
+    "steps": [
+      { "id": "hook", "text": "tutAimBox", "highlight": "p1", "until": "ropeAttached" },
+      { "id": "reel", "text": "tutReel", "until": "reelStarted" },
+      { "id": "ring", "text": "tutAimRing", "highlight": "a1", "until": "ropeAnchored" },
+      { "id": "swing", "text": "tutSwing", "until": "ropeReleased" }
+    ]
+  }
 }

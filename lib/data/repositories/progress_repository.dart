@@ -35,6 +35,9 @@ abstract interface class ProgressRepository {
   /// is already owned.
   Future<PlayerProgress?> purchase(String itemId, int price);
 
+  /// Remembers that the player was told about [mechanics].
+  Future<PlayerProgress> markMechanicsSeen(Set<String> mechanics);
+
   /// Equips [loadout].
   Future<PlayerProgress> saveLoadout(CosmeticLoadout loadout);
 }

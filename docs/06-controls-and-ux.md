@@ -53,10 +53,9 @@ A rope is a few pixels wide and moving. Releasing by tapping anywhere is reliabl
 │                                   │
 │                                   │
 │                                   │
-│ 💡                          ⟲     │  ← hint · reset
 │                         ┌──────┐  │
-│                         │ REEL │  │  ← right side by default; left-hand mode swaps it
-│                         └──────┘  │
+│ 💡 ⟲                    │ REEL │  │  ← hint · reset below the field; REEL on the right,
+│                         └──────┘  │     left-hand mode swaps them
 └───────────────────────────────────┘
 ```
 
@@ -79,11 +78,13 @@ A rope is a few pixels wide and moving. Releasing by tapping anywhere is reliabl
 | Delivery settling | Target ring fills over 0.5 s | rising tone | — |
 | Win | Confetti, Hookie cheers | jingle | success pattern |
 
+**As built:** all of the table except the gear spin on the launcher, the hook trail and the rising settle tone (ADR-0023). Hits also sound by material and vibrate when they are heavy. Buttons tick. Music follows the screen and pauses in the background. After a win the level stays on screen for 1.1 s before Level Complete.
+
 Settings: SFX volume, music volume, haptics on/off, reduce motion (turns off camera shake and confetti bursts), left-hand mode, and graphics quality.
 
 **Graphics quality as built:** a "Graphics quality" heading with the hint "Applies from the next level", then one radio row per tier: Auto (the default; picked from the device), Low, Standard, High (`GraphicsQualitySelector`, `lib/features/settings/widgets/graphics_quality_selector.dart`). Rows are at least 48 dp tall and wrap at large text scales. The choice is stored in `Settings.graphicsQuality`; a level already loaded keeps its atlas (14-art-pipeline.md §5).
 
-**Reduce motion as built:** the Level Complete stars appear without animation. In the game (`GamePresentation.reduceMotion`, 03-low-level-design.md §4.1) it turns off the launcher recoil, steadies the anchor glow and reduces the gear pop to a fade (08-art-and-audio.md §6). There is no camera shake, hit-stop or flash yet. Every new in-game effect must check `game.presentation.reduceMotion`.
+**Reduce motion as built:** the Level Complete stars appear without animation. In the game (`GamePresentation.reduceMotion`, 03-low-level-design.md §4.1) it turns off the launcher recoil, steadies the anchor glow and reduces the gear pop to a fade (08-art-and-audio.md §6). It also turns off camera shake, hit-stop, squash and particle bursts; a short glow replaces explosions and the delivery effect. Every new in-game effect must check `game.presentation.reduceMotion`.
 
 ## 4. Screen flow
 
@@ -108,10 +109,12 @@ Splash → Home ─┬─► World Map ─► Level Select ─► Gameplay ─�
 
 ## 5. Tutorial approach
 
+- **Goal card:** a level opens with what goes where, how to earn its stars, and "Tap to start". The clock waits for the first touch; a drag starts and aims at once. Restarts don't wait. Arrows mark the targets until the first shot.
 - Levels 1–4 each teach one thing with tutorial steps (05-level-format-spec.md §3.13).
 - Prompts show a hand animation plus at most 4 words of text.
-- Prompts wait for the action. They never pause physics, except in Level 1 where the payload starts asleep.
-- The first time a new mechanic appears in later worlds, show a one-time card (image + one line). It can be dismissed.
+- Prompts wait for the action. They never pause physics, except in Level 1, where the clock waits with the ball over the pad until the player hooks it (`showWhen.hold`).
+- **Nudge:** after a shot and 7 s without input (14 s before the first shot), Hookie suggests Restart or a hint.
+- **Mechanic cards:** the first time a level contains something new (lever, pulley, wind, …), a card names it, says in one line what it does and circles it in the level, before the goal card. At most three per level, each shown once (`PlayerProgress.seenMechanics`). They are read off the level's entities (`lib/levels/mechanic.dart`), so new levels need no extra work; a new *kind* of entity needs a `Mechanic` value and two texts in `lib/l10n/app_en.arb`.
 
 ## 6. Accessibility
 

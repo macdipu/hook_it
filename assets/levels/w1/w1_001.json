@@ -36,5 +36,10 @@
 
   "stars": { "maxMoves": 1 },
 
-  "tutorial": null
+  "tutorial": {
+    "steps": [
+      { "id": "aim", "text": "tutAimBall", "highlight": "p1", "until": "aimStarted", "showWhen": {"hold": 134} },
+      { "id": "fire", "text": "tutLetGo", "highlight": "p1", "until": "ropeAttached", "showWhen": {"hold": 134} }
+    ]
+  }
 }

@@ -144,12 +144,6 @@ abstract class AppLocalizations {
   /// **'Physics sandbox'**
   String get homeSandbox;
 
-  /// Shown while the shop is not built yet.
-  ///
-  /// In en, this message translates to:
-  /// **'The shop opens soon.'**
-  String get shopComingSoon;
-
   /// World map title.
   ///
   /// In en, this message translates to:
@@ -467,6 +461,174 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Hint ({price} coins)'**
   String hudHintPrice(int price);
+
+  /// Home: the game in one line, under the title.
+  ///
+  /// In en, this message translates to:
+  /// **'Hook it. Swing it. Drop it.'**
+  String get homeTagline;
+
+  /// Heading of the card shown before a level starts.
+  ///
+  /// In en, this message translates to:
+  /// **'GOAL'**
+  String get goalTitle;
+
+  /// What to do in a level with one kind of delivery.
+  ///
+  /// In en, this message translates to:
+  /// **'Get the {payload, select, rubberBall{rubber ball} ironBall{iron ball} woodBox{crate} balloon{balloon} boomBarrel{barrel} iceBlock{ice block} other{cargo}} {target, select, basket{into the basket} pad{onto the pad} pipe{into the pipe} other{to the goal}}'**
+  String goalLine(String payload, String target);
+
+  /// How to earn the moves star.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{In 1 move} other{In {count} moves}}'**
+  String goalStarMoves(int count);
+
+  /// How to earn the gears star.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Grab the gear} other{Grab {count} gears}}'**
+  String goalStarGears(int count);
+
+  /// How to earn the first star.
+  ///
+  /// In en, this message translates to:
+  /// **'Deliver'**
+  String get goalStarDeliver;
+
+  /// Prompt under the goal card.
+  ///
+  /// In en, this message translates to:
+  /// **'TAP TO START'**
+  String get goalStart;
+
+  /// Tutorial: at most 4 words.
+  ///
+  /// In en, this message translates to:
+  /// **'Drag to the ball'**
+  String get tutAimBall;
+
+  /// Tutorial: at most 4 words.
+  ///
+  /// In en, this message translates to:
+  /// **'Drag to the crate'**
+  String get tutAimBox;
+
+  /// Tutorial: at most 4 words.
+  ///
+  /// In en, this message translates to:
+  /// **'Let go to fire!'**
+  String get tutLetGo;
+
+  /// Tutorial: at most 4 words.
+  ///
+  /// In en, this message translates to:
+  /// **'Hold REEL to pull'**
+  String get tutReel;
+
+  /// Tutorial: at most 4 words.
+  ///
+  /// In en, this message translates to:
+  /// **'Now hook the ring'**
+  String get tutAimRing;
+
+  /// Tutorial: at most 4 words.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap to drop it'**
+  String get tutDrop;
+
+  /// Tutorial: at most 4 words.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap mid-swing!'**
+  String get tutSwing;
+
+  /// Nudge for a player who has done nothing for a while.
+  ///
+  /// In en, this message translates to:
+  /// **'Stuck? Restart or get a hint'**
+  String get coachStuck;
+
+  /// Level number above its name.
+  ///
+  /// In en, this message translates to:
+  /// **'Level {number}'**
+  String levelNumber(int number);
+
+  /// Stars earned out of all stars in a world.
+  ///
+  /// In en, this message translates to:
+  /// **'{stars}/{total}'**
+  String worldStars(int stars, int total);
+
+  /// No description provided for @worldMore.
+  ///
+  /// In en, this message translates to:
+  /// **'More worlds are on the way!'**
+  String get worldMore;
+
+  /// No description provided for @shopShelf.
+  ///
+  /// In en, this message translates to:
+  /// **'{id, select, outfit{Hats} hook{Hooks} rope{Ropes} launcher{Launchers} deliveryEffect{Celebrations} other{}}'**
+  String shopShelf(String id);
+
+  /// No description provided for @shopEquip.
+  ///
+  /// In en, this message translates to:
+  /// **'Use'**
+  String get shopEquip;
+
+  /// No description provided for @shopEquipped.
+  ///
+  /// In en, this message translates to:
+  /// **'In use'**
+  String get shopEquipped;
+
+  /// No description provided for @shopBuy.
+  ///
+  /// In en, this message translates to:
+  /// **'Buy'**
+  String get shopBuy;
+
+  /// No description provided for @shopMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'{coins, plural, =1{You need 1 more coin.} other{You need {coins} more coins.}} Finish levels and earn stars to get them.'**
+  String shopMissing(int coins);
+
+  /// No description provided for @cosmeticName.
+  ///
+  /// In en, this message translates to:
+  /// **'{id, select, classic{Classic} hook_copper{Copper} hook_mint{Mint} hook_ruby{Ruby} hook_ice{Frost} hook_gold{Gold} hook_plasma{Plasma} rope_candy{Candy cane} rope_vine{Jungle vine} rope_ocean{Ocean} rope_bee{Bumblebee} rope_neon{Neon} rope_rainbow{Rainbow} launcher_red{Fire engine} launcher_teal{Lagoon} launcher_violet{Violet} launcher_gold{Golden} hat_party{Party hat} hat_hard{Hard hat} hat_top{Top hat} hat_wizard{Wizard hat} hat_crown{Crown} effect_confetti{Confetti} effect_hearts{Hearts} effect_fireworks{Fireworks} other{?}}'**
+  String cosmeticName(String id);
+
+  /// No description provided for @mechanicNew.
+  ///
+  /// In en, this message translates to:
+  /// **'NEW!'**
+  String get mechanicNew;
+
+  /// No description provided for @mechanicOk.
+  ///
+  /// In en, this message translates to:
+  /// **'Got it'**
+  String get mechanicOk;
+
+  /// No description provided for @mechanicName.
+  ///
+  /// In en, this message translates to:
+  /// **'{id, select, lever{Lever} button{Button} gate{Gate} platform{Moving platform} seesaw{Seesaw} spring{Spring} fallingPlatform{Loose platform} branch{Branch} conveyor{Conveyor} pulley{Pulley} cog{Big cog} movingAnchor{Moving ring} spikes{Spikes} saw{Saw} fire{Fire} electric{Electric barrier} water{Water} wind{Wind} lowGravity{Low gravity} balloon{Balloon} boomBarrel{Boom barrel} iceBlock{Ice block} rubber{Rubber} ice{Ice} other{}}'**
+  String mechanicName(String id);
+
+  /// No description provided for @mechanicHint.
+  ///
+  /// In en, this message translates to:
+  /// **'{id, select, lever{Hook the red knob and hold REEL to pull it.} button{Put enough weight on it to switch something.} gate{It blocks the way until something opens it.} platform{It carries whatever stands on it.} seesaw{Weight on one side lifts the other.} spring{Drop something on it and it flies off.} fallingPlatform{It falls soon after something lands on it.} branch{Hook its tip and swing. Too much weight snaps it!} conveyor{The belt moves things the way its arrows point.} pulley{When one tray goes down, the other goes up.} cog{Its teeth push along whatever they touch.} movingAnchor{Hook it like any ring, but time your shot.} spikes{They break anything you deliver. Keep off!} saw{It destroys cargo and cuts your rope.} fire{It burns wood and balloons, and sets off barrels.} electric{It cuts your rope. Wait until it is off.} water{Wood floats on it. Iron sinks.} wind{It pushes things the way it blows.} lowGravity{Things fall slowly in here.} balloon{It floats up. Sharp things pop it.} boomBarrel{A hard knock or fire makes it explode!} iceBlock{It slides on almost anything.} rubber{Things bounce off it. Use it to change direction.} ice{It is slippery: things keep sliding.} other{}}'**
+  String mechanicHint(String id);
 }
 
 class _AppLocalizationsDelegate

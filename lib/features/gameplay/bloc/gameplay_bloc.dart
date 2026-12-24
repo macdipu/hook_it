@@ -164,10 +164,15 @@ class GameplayBloc extends Bloc<GameplayEvent, GameplayState> {
             moves: 0,
             gears: 0,
             rope: RopePhase.idle,
+            coach: null,
             result: null,
             reward: CoinReward.none,
           ),
         );
+      case LevelStarted():
+        emit(state.copyWith(started: true));
+      case CoachChanged(:final tip):
+        emit(state.copyWith(coach: tip));
       case AimChanged() || PayloadLost():
         break;
     }
