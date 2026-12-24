@@ -351,7 +351,7 @@ Goal: W3 cycle A, `w3_001`–`w3_010`, unlock 45★ (manifest). Mechanics per do
 | 10 Mini-boss | 13–18 | 40–55 % |
 
 ## AN: Pulley, conveyor links, cog
-**IN PROGRESS (claude agent, chowdhury, 2026-12-24)**
+**REVIEW (wp/an-w3-mechanisms)**
 Owns: `lib/game/components/mechanisms/{pulley,conveyor,cog}_component.dart`, parser/model/validator additions in `lib/levels/**`, `lib/core/constants/` (new section), mechanism wiring in `lib/game/level_factory.dart` and world rules as needed, docs/03 + docs/04 + docs/05 sections, new ADR + index, sandbox additions, tests
 - [ ] Contract above implemented, deterministic, all existing replays unchanged; placeholder rendering
 

@@ -273,7 +273,7 @@ abstract interface class TickRules {
 
 On the pinned `flame_forge2d` 0.20.0, `Forge2DWorld.update` only steps physics with the frame `dt` and dispatches contact callbacks; child components are updated separately by Flame's `updateTree`. So `LevelWorld.update` replaces it completely and never calls `super.update`. Contact events are read from `physicsWorld.contactEvents` in `postStep` instead (ADR-0017).
 
-**Scripted movers** (saws, moving walls, platforms) are kinematic bodies. Their position is a function of `tick` (`pos = path.at(tick * kFixedDt)`), and velocity is set so contacts are correct. They never use `dt` directly.
+**Scripted movers** (saws, moving walls, platforms) are kinematic bodies. Their position is a function of `tick` (`pos = path.at(tick * kFixedDt)`), and velocity is set so contacts are correct. They never use `dt` directly. A cog is the same idea for rotation: its angle is a function of its running ticks. Pulley platforms are dynamic, coupled by joints (ADR-0021); a conveyor whose `running` changed rebuilds its shape in `MechanismComponent.preStep`.
 
 ### 2.3 Component catalogue
 
@@ -286,7 +286,7 @@ On the pinned `flame_forge2d` 0.20.0, `Forge2DWorld.update` only steps physics w
 | `AnchorComponent` | static (kinematic with `movement`) | small circle sensor, cat=ANCHOR, mask=QUERY_ONLY | `EntityRef(anchor, id)` |
 | `TargetComponent` | static | sensor rectangle, cat=TARGET | `EntityRef(target, id)` |
 | `HazardComponent` | static/kinematic | sensor (spikes, saw body) cat=HAZARD; fire cat=ZONE; saw/electric cutter cat=HAZARD_CUTTER | `EntityRef(hazard, id)` |
-| `MechanismComponent` subclasses (lever, gate, platform, pulley, seesaw, spring, button, conveyor) | per kind | parts cat=MECHANISM; lever handle cat=HANDLE | `EntityRef(mechanism, id)`; lever arm/handle `EntityRef(handle, id)` |
+| `MechanismComponent` subclasses (lever, gate, platform, pulley, seesaw, spring, button, conveyor, fallingPlatform, branch, cog) | per kind (04-physics-spec.md §8.1–8.3) | parts cat=MECHANISM (branch limb cat=BRANCH); lever handle cat=HANDLE | `EntityRef(mechanism, id)`; lever arm/handle `EntityRef(handle, id)` |
 | `GearComponent` | static | sensor circle cat=COLLECTIBLE | `EntityRef(gear, id)` |
 | `ZoneComponent` | static | sensor rectangle cat=ZONE | `EntityRef(zone, id)` |
 | `SolidComponent` | static | box / circle / poly / chain (two-sided segments), cat=SOLID | `EntityRef(solid, id)` |
@@ -681,4 +681,4 @@ Player      InputRouter     CommandQueue   LevelWorld(tick)   RopeSM      RopeCo
 - **Record solution:** saves the current `CommandLog` as `<levelId>.solution.json` to app documents. Share it with adb pull.
 - **Level editor:** drag entities, edit properties, snap to a 0.25 m grid, export JSON to the clipboard or a file.
 - Slow motion (0.25×) and single-tick step buttons. These change only how many ticks run per frame, never `kFixedDt`.
-- **Sandbox** (`/debug/sandbox`, `assets/levels/sandbox.json`, 10 × 17.78 m): every payload kind (p1–p6), three anchors, a lever and gate, a basket and a gear. The launcher sits mid-left at (1.2, 9.4) and aims −150..100° (up at the anchors, down at the shelf), so it has clear shots at p1–p5, a1–a3 and the lever handle.
+- **Sandbox** (`/debug/sandbox`, `assets/levels/sandbox.json`, 10 × 17.78 m): every payload kind (p1–p6), three anchors, a lever and gate, a basket, a gear, and a pulley, a cog and a conveyor (started by the lever). The launcher sits mid-left at (1.2, 9.4) and aims −150..100° (up at the anchors, down at the shelf), so it has clear shots at p1–p5, a1–a3 and the lever handle.

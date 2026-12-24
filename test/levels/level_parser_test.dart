@@ -71,6 +71,57 @@ void main() {
     expect(b2.stiffness, 3);
   });
 
+  test('reads pulleys, conveyors and cogs with contract defaults', () {
+    const platform = {
+      'position': [3, 6],
+      'size': [1, 0.2],
+    };
+    final json = validLevelJson()
+      ..['mechanisms'] = [
+        {
+          'id': 'pu1',
+          'kind': 'pulley',
+          'platformA': platform,
+          'platformB': platform,
+        },
+        {
+          'id': 'cv1',
+          'kind': 'conveyor',
+          'position': [5, 9],
+          'size': [2, 0.3],
+          'speed': -1.5,
+        },
+        {
+          'id': 'cog1',
+          'kind': 'cog',
+          'position': [5, 9],
+          'radius': 0.8,
+          'speed': 90,
+        },
+        {
+          'id': 'cog2',
+          'kind': 'cog',
+          'position': [5, 9],
+          'radius': 1,
+          'speed': -45,
+          'teeth': 12,
+          'running': false,
+        },
+      ];
+    final [pulley, belt, cog1, cog2] = parser.parseJson(json).mechanisms;
+    expect((pulley as PulleyDef).ratio, 1);
+    expect(pulley.travel, 2);
+    expect((belt as ConveyorDef).running, isTrue);
+    expect(
+      cog1,
+      const CogDef(id: 'cog1', position: Vec2(5, 9), radius: 0.8, speed: 90),
+    );
+    expect((cog1 as CogDef).teeth, 8);
+    expect(cog1.running, isTrue);
+    expect((cog2 as CogDef).teeth, 12);
+    expect(cog2.running, isFalse);
+  });
+
   test('a branch without angle or with an unknown key is L000', () {
     final cases = <Map<String, dynamic>>[
       {

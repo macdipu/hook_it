@@ -417,7 +417,14 @@ Map<String, dynamic> _$PlatformDefToJson(PlatformDef instance) =>
 PulleyDef _$PulleyDefFromJson(Map<String, dynamic> json) {
   $checkKeys(
     json,
-    allowedKeys: const ['id', 'platformA', 'platformB', 'ratio', 'kind'],
+    allowedKeys: const [
+      'id',
+      'platformA',
+      'platformB',
+      'ratio',
+      'travel',
+      'kind',
+    ],
   );
   return PulleyDef(
     id: json['id'] as String,
@@ -428,6 +435,7 @@ PulleyDef _$PulleyDefFromJson(Map<String, dynamic> json) {
       json['platformB'] as Map<String, dynamic>,
     ),
     ratio: (json['ratio'] as num?)?.toDouble() ?? 1,
+    travel: (json['travel'] as num?)?.toDouble() ?? 2.0,
     $type: json['kind'] as String?,
   );
 }
@@ -437,6 +445,7 @@ Map<String, dynamic> _$PulleyDefToJson(PulleyDef instance) => <String, dynamic>{
   'platformA': instance.platformA.toJson(),
   'platformB': instance.platformB.toJson(),
   'ratio': instance.ratio,
+  'travel': instance.travel,
   'kind': instance.$type,
 };
 
@@ -522,13 +531,14 @@ Map<String, dynamic> _$ButtonDefToJson(ButtonDef instance) => <String, dynamic>{
 ConveyorDef _$ConveyorDefFromJson(Map<String, dynamic> json) {
   $checkKeys(
     json,
-    allowedKeys: const ['id', 'position', 'size', 'speed', 'kind'],
+    allowedKeys: const ['id', 'position', 'size', 'speed', 'running', 'kind'],
   );
   return ConveyorDef(
     id: json['id'] as String,
     position: Vec2.fromJson(json['position'] as List<dynamic>),
     size: Vec2.fromJson(json['size'] as List<dynamic>),
     speed: (json['speed'] as num).toDouble(),
+    running: json['running'] as bool? ?? true,
     $type: json['kind'] as String?,
   );
 }
@@ -539,8 +549,43 @@ Map<String, dynamic> _$ConveyorDefToJson(ConveyorDef instance) =>
       'position': instance.position.toJson(),
       'size': instance.size.toJson(),
       'speed': instance.speed,
+      'running': instance.running,
       'kind': instance.$type,
     };
+
+CogDef _$CogDefFromJson(Map<String, dynamic> json) {
+  $checkKeys(
+    json,
+    allowedKeys: const [
+      'id',
+      'position',
+      'radius',
+      'speed',
+      'teeth',
+      'running',
+      'kind',
+    ],
+  );
+  return CogDef(
+    id: json['id'] as String,
+    position: Vec2.fromJson(json['position'] as List<dynamic>),
+    radius: (json['radius'] as num).toDouble(),
+    speed: (json['speed'] as num).toDouble(),
+    teeth: (json['teeth'] as num?)?.toInt() ?? 8,
+    running: json['running'] as bool? ?? true,
+    $type: json['kind'] as String?,
+  );
+}
+
+Map<String, dynamic> _$CogDefToJson(CogDef instance) => <String, dynamic>{
+  'id': instance.id,
+  'position': instance.position.toJson(),
+  'radius': instance.radius,
+  'speed': instance.speed,
+  'teeth': instance.teeth,
+  'running': instance.running,
+  'kind': instance.$type,
+};
 
 FallingPlatformDef _$FallingPlatformDefFromJson(Map<String, dynamic> json) {
   $checkKeys(

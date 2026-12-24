@@ -34,13 +34,22 @@ void main() {
       expect(e.anchors.keys, ['a1', 'a2', 'a3']);
       expect(e.targetIds, ['t1']);
       expect(e.solids.keys, ['floor', 'wallL', 'wallR', 'shelf', 'ramp']);
-      expect(e.mechanisms.keys, ['lever1', 'gate1', 'fall1', 'branch1']);
+      expect(e.mechanisms.keys, [
+        'lever1',
+        'gate1',
+        'fall1',
+        'branch1',
+        'pulley1',
+        'belt1',
+        'cog1',
+      ]);
       expect(e.zones.keys, ['water1', 'wind1']);
       expect(e.gearIds, ['g1']);
       // launcher + 6 payloads + 3 anchors + 1 target + 5 solids
       // + lever (pivot + arm) + gate + falling platform + branch (root +
-      // limb) + 2 zones + 1 gear.
-      expect(level.world.bodies, hasLength(25));
+      // limb) + pulley (2 platforms, rail root, rocker) + belt + cog
+      // + 2 zones + 1 gear.
+      expect(level.world.bodies, hasLength(31));
     });
 
     test('payloads draw above targets, solids and the launcher', () {
@@ -165,9 +174,9 @@ void main() {
       loadLevelFile('assets/levels/sandbox.json'),
       world,
     );
-    // One component per entity; lever pivots and branch roots are extra
-    // bodies.
-    expect(e.components, hasLength(23));
+    // One component per entity; lever pivots, branch roots and pulley parts
+    // are extra bodies.
+    expect(e.components, hasLength(26));
     expect(world.children.toSet(), containsAll(e.components));
     world.destroyPhysics();
   });

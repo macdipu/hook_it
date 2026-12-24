@@ -50,14 +50,14 @@ All constants live in `lib/core/constants/physics_constants.dart` and `gameplay_
 | HAZARD (spikes, saw body) | 0x0020 | PAYLOAD (sensor) |
 | HAZARD_CUTTER (saw, electric) | 0x0040 | — (rope raycast only; mask = QUERY_ONLY) |
 | COLLECTIBLE | 0x0080 | PAYLOAD (sensor) |
-| MECHANISM | 0x0100 | SOLID, PAYLOAD, MECHANISM (button plates: PAYLOAD, sensor); a falling platform once it falls: PAYLOAD only (`kMaskFallingPlatform`) |
+| MECHANISM | 0x0100 | SOLID, PAYLOAD, MECHANISM (button plates: PAYLOAD, sensor); a falling platform once it falls: PAYLOAD only (`kMaskFallingPlatform`); pulley platforms: PAYLOAD only (`kMaskPulleyPlatform`) |
 | ZONE (water, wind, low gravity, fire) | 0x0200 | PAYLOAD (sensor) |
 | BRANCH (branch limbs) | 0x0400 | PAYLOAD only (`kMaskBranch`); not in any ray mask, so the hook passes through the limb |
 | QUERY_ONLY | 0x8000 | no shape carries it; used only as a mask |
 
 Values live in `lib/core/constants/collision_categories.dart`.
 
-Hook raycast mask (`kHookRayMask`): `PAYLOAD | ANCHOR | HANDLE | SOLID | MECHANISM`. Solids and solid mechanism parts (closed gates, platforms, seesaw planks, springs, conveyors) block the shot; a gate that has slid open is out of the ray and no longer blocks. `HookSweep` skips two kinds of MECHANISM shape: sensors (button plates) and lever arms (shapes on a body whose `userData` is a HANDLE ref), so only a lever's handle is hookable. Branch limbs are in BRANCH, outside the ray mask; a branch's hookable tip is an ANCHOR shape (§8.2, ADR-0020). A falling platform is MECHANISM, so it blocks like a solid, static or falling. The held payload is hookable too, so it blocks retargeting shots (03-low-level-design.md §1.4). `AimPreview` uses the same sweep, so it shows the same blocking.
+Hook raycast mask (`kHookRayMask`): `PAYLOAD | ANCHOR | HANDLE | SOLID | MECHANISM`. Solids and solid mechanism parts (closed gates, platforms, seesaw planks, springs, conveyors, pulley platforms, cogs) block the shot; a gate that has slid open is out of the ray and no longer blocks. `HookSweep` skips two kinds of MECHANISM shape: sensors (button plates) and lever arms (shapes on a body whose `userData` is a HANDLE ref), so only a lever's handle is hookable. Branch limbs are in BRANCH, outside the ray mask; a branch's hookable tip is an ANCHOR shape (§8.2, ADR-0020). A falling platform is MECHANISM, so it blocks like a solid, static or falling. The held payload is hookable too, so it blocks retargeting shots (03-low-level-design.md §1.4). `AimPreview` uses the same sweep, so it shows the same blocking.
 Rope-cut raycast mask (`kRopeCutRayMask`): `HAZARD_CUTTER`.
 
 **Query filter rule (Box2D v3).** A query finds a shape only when `shape.categoryBits & query.maskBits` **and** `shape.maskBits & query.categoryBits` are both non-zero. So:
@@ -147,8 +147,7 @@ All mechanism behaviour runs inside fixed ticks (`preStep` and `postStep` of `Wo
 | Seesaw | Dynamic plank on a revolute joint at the world point `pivot` | — |
 | Spring | Static pad `kSpringPadWidth × kSpringPadHeight`, rotated by `angle` | Impulse along the pad normal (up at angle 0), then cooldown |
 | Button | Static sensor rectangle (MECHANISM) | Pressed while the total mass of payloads on it is ≥ `massThreshold`. Pressing fires its links; **releasing fires the opposite actions** (`open` ↔ `close`, `start` ↔ `stop`, `toggle` again), so a gate stays open only while the plate is held down |
-| Conveyor | Static box with surface tangent speed `speed` m/s | `start` / `stop` links are **not supported yet**: the binding has no setter for a shape's tangent speed (fix: a forge2d setter, or rebuild the shape) |
-| Pulley | **Stub:** both platforms are static boxes | Box2D v3 has no pulley joint. Planned for World 3: two vertical prismatic joints coupled each tick by `ratio` |
+| Conveyor, pulley, cog | — | World 3: see §8.3 |
 
 Hazards and targets:
 - **Electric barrier:** a segment in HAZARD_CUTTER. Without `period` it is always live. With `period` (s) it is live for the first `onTicks` ticks of every period; `onTicks` defaults to **half the period** in ticks.
@@ -164,6 +163,27 @@ Hazards and targets:
 
 `postStep` order (WorldRules): … springs, buttons and falling-platform touches → blasts → destruction → levers and buttons → **falling platforms fall, branches break** → out of bounds (payloads, then falling platforms and broken limbs) → targets. `WorldTickReport.fallingPlatforms` and `.brokenBranches` list the ids of the tick, in file order; `SimulationRules` (and the sandbox rules) cut a rope hanging from a broken branch right after `WorldRules.postStep`, before the hazard rope-cut check.
 
+### 8.3 World 3 mechanisms (as built, ADR-0021)
+
+| Mechanism | Physics | Behaviour |
+|---|---|---|
+| Pulley | Two dynamic boxes (`kPulleyPlatformDensity`, `gravityScale` 0, fixed rotation) on vertical prismatic joints, coupled by a hidden shapeless rocker (`kPulleyRockerMass`) | B's displacement = −`ratio` × A's; A stops at ±`travel` from its start (B at ±`ratio` × `travel`). The side with the larger weight (× `ratio` for B) sinks. Differences below `kPulleyHoldForce` (0.5 N) don't move it. The faster platform is braked to `kPulleyMaxSpeed` (1.5 m/s). Platforms touch **payloads only**: they pass through solids, so keep the travel clear. No links |
+| Conveyor | Static box; its surface carries payloads at `speed` m/s, positive toward **+x** on the top face (Box2D `tangentSpeed` = −`speed`, because y is down) | `running` (default `true`) is the start state; `start` / `stop` / `toggle` change it (`open` / `close` are ignored). A change rebuilds the shape in the next `preStep` and wakes payloads on it. A stopped belt is a plain box |
+| Cog | Kinematic: hub circle (75 % of `radius`) + one trapezoid per tooth, tips at `radius`; tooth 0 starts at +x | Angle = `speed` × running ticks / 60, positive = clockwise; loads never slow it. `start` / `stop` / `toggle` as for the conveyor; a stopped cog holds its angle and later carries on. Pushes payloads with unlimited force; harmless; blocks the hook |
+
+Measured (1.6 × 0.25 m platforms, `ratio` 1, `travel` 2, payloads placed at rest):
+
+| A / B | Ticks to sink 0.5 / 1 / 1.5 / 2 m |
+|---|---|
+| Iron ball / wooden box | 30 / 50 / 70 / 90 (1.5 m/s from about tick 15) |
+| Iron ball / barrel | 32 / 52 / 72 / 92 |
+| Wooden box / empty | 63 / 89 / 109 / 129 |
+| Barrel / wooden box | 70 / 99 / 122 / 142 |
+| Ice block / wooden box | 103 / 146 / 180 / 208 |
+| Rubber ball / wooden box, balloon / empty | never moves (balanced) |
+
+A payload riding up hops about 0.1 m when the pulley reaches its end. On a belt, **boxes, barrels and ice reach the belt speed** (a box after about 0.3 s at 2 m/s; ice after 1.8 s), but **balls started from rest roll at one third of it** (0.66 m/s on a 2 m/s belt). An 8-tooth, 1 m cog carries a payload dropped on its top over the side in about 1.6–2.4 s at 45°/s; from 180°/s it throws them, with landing points that vary a lot. Gaps of a 4-tooth cog can catch a payload and send it the other way.
+
 ## 9. Sandbox scene (milestone M1 deliverable)
 
-A debug level `sandbox.json` with one payload of each kind, three anchors, a lever, a water zone, a wind zone, a barrel, a falling platform above the basket and a branch on the right wall (`breakForce` 50 N, so a heavy payload swinging from it can snap it). Sliders in the debug overlay change constants live. Tuned values get copied back into this document and into the constants files.
+A debug level `sandbox.json` with one payload of each kind, three anchors, a lever, a water zone, a wind zone, a barrel, a falling platform above the basket and a branch on the right wall (`breakForce` 50 N, so a heavy payload swinging from it can snap it), a pulley, a cog and a conveyor that the lever starts. Sliders in the debug overlay change constants live. Tuned values get copied back into this document and into the constants files.

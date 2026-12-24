@@ -223,12 +223,15 @@ sealed class MechanismDef with _$MechanismDef {
     @Default(false) bool triggered,
   }) = PlatformDef;
 
-  /// Two dynamic platforms joined by a pulley.
+  /// Two platforms joined by a pulley (World 3). They only move vertically:
+  /// B moves by −[ratio] times A's displacement, and A moves at most
+  /// [travel] metres either way from its start.
   const factory MechanismDef.pulley({
     required String id,
     required PulleyPlatformDef platformA,
     required PulleyPlatformDef platformB,
     @Default(1) double ratio,
+    @Default(2.0) double travel,
   }) = PulleyDef;
 
   /// A plank on a pivot.
@@ -256,13 +259,28 @@ sealed class MechanismDef with _$MechanismDef {
     @Default(<LinkDef>[]) List<LinkDef> links,
   }) = ButtonDef;
 
-  /// A belt that sets the tangent speed of contacts.
+  /// A belt that sets the tangent speed of contacts. `start`, `stop` and
+  /// `toggle` links change whether it runs; [running] is how it starts.
   const factory MechanismDef.conveyor({
     required String id,
     required Vec2 position,
     required Vec2 size,
     required double speed,
+    @Default(true) bool running,
   }) = ConveyorDef;
+
+  /// A kinematic toothed wheel turning at [speed] degrees per second
+  /// (positive = clockwise) that pushes payloads. [radius] reaches to the
+  /// tooth tips. `start`, `stop` and `toggle` links change whether it turns;
+  /// [running] is how it starts (World 3).
+  const factory MechanismDef.cog({
+    required String id,
+    required Vec2 position,
+    required double radius,
+    required double speed,
+    @Default(8) int teeth,
+    @Default(true) bool running,
+  }) = CogDef;
 
   /// A static platform that turns dynamic [fallDelay] seconds after a
   /// payload first touches it, then falls out of the level (World 2).

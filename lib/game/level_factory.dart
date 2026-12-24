@@ -9,6 +9,7 @@ import 'package:hook_it/game/components/hazards/hazard_component.dart';
 import 'package:hook_it/game/components/launcher/launcher_component.dart';
 import 'package:hook_it/game/components/mechanisms/branch_component.dart';
 import 'package:hook_it/game/components/mechanisms/button_component.dart';
+import 'package:hook_it/game/components/mechanisms/cog_component.dart';
 import 'package:hook_it/game/components/mechanisms/conveyor_component.dart';
 import 'package:hook_it/game/components/mechanisms/falling_platform_component.dart';
 import 'package:hook_it/game/components/mechanisms/gate_component.dart';
@@ -169,6 +170,7 @@ class LevelFactory {
     final SpringDef d => SpringComponent(d),
     final ButtonDef d => ButtonComponent(d),
     final ConveyorDef d => ConveyorComponent(d),
+    final CogDef d => CogComponent(d),
     final FallingPlatformDef d => FallingPlatformComponent(d),
     final BranchDef d => BranchComponent(d),
   };
