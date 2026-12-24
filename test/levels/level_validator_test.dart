@@ -268,8 +268,8 @@ void main() {
 
   test('L012 too many dynamic bodies is a warning', () {
     final json = validLevelJson();
-    // The fixture has 2 payloads + lever + seesaw + 2 pulley platforms = 6.
-    const extra = kMaxDynamicBodies - 6 + 1;
+    // The fixture has 2 payloads + lever + seesaw + 3 pulley bodies = 7.
+    const extra = kMaxDynamicBodies - 7 + 1;
     listOf(json, 'payloads').addAll([
       for (var i = 0; i < extra; i++)
         {
@@ -370,6 +370,104 @@ void main() {
       final issue = _validate(withW2(branch: {'length': 0.05})).single;
       expect(issue.code, LevelIssueCode.tooSmall);
       expect(issue.isError, isFalse);
+    });
+  });
+
+  group('World 3 mechanisms', () {
+    Map<String, dynamic> withW3({
+      Map<String, dynamic> pulley = const {},
+      Map<String, dynamic> cog = const {},
+    }) => validLevelJson()
+      ..['mechanisms'] = [
+        ...listOf(validLevelJson(), 'mechanisms'),
+        {
+          'id': 'pu2',
+          'kind': 'pulley',
+          'platformA': {
+            'position': [3, 6],
+            'size': [1, 0.2],
+          },
+          'platformB': {
+            'position': [6, 6],
+            'size': [1, 0.2],
+          },
+          ...pulley,
+        },
+        {
+          'id': 'cog1',
+          'kind': 'cog',
+          'position': [5, 9],
+          'radius': 0.8,
+          'speed': 90,
+          ...cog,
+        },
+      ];
+
+    test('a valid pulley and cog have no issues', () {
+      expect(_validate(withW3()), isEmpty);
+    });
+
+    test('L013 bad pulley ratio, travel and platform size', () {
+      for (final field in <Map<String, dynamic>>[
+        {'ratio': 0},
+        {'ratio': -1},
+        {'travel': 0},
+        {
+          'platformB': {
+            'position': [6, 6],
+            'size': [1, 0],
+          },
+        },
+      ]) {
+        final found = _validate(withW3(pulley: field))
+            .where((i) => i.code == LevelIssueCode.badValue)
+            .toList();
+        expect(found.single.entityId, 'pu2', reason: '$field');
+        expect(found.single.isError, isTrue);
+      }
+    });
+
+    test('L013 bad cog radius and tooth count', () {
+      for (final field in <Map<String, dynamic>>[
+        {'radius': 0},
+        {'teeth': 0},
+        {'teeth': kMinCogTeeth - 1},
+        {'teeth': kMaxCogTeeth + 1},
+      ]) {
+        final found = _validate(withW3(cog: field))
+            .where((i) => i.code == LevelIssueCode.badValue)
+            .toList();
+        expect(found.single.entityId, 'cog1', reason: '$field');
+        expect(found.single.isError, isTrue);
+      }
+    });
+
+    test('L014 fast tooth tips are a warning, either way round', () {
+      // 0.8 m at 450°/s = 6.3 m/s.
+      for (final speed in [450, -450]) {
+        final issue = _validate(withW3(cog: {'speed': speed})).single;
+        expect(issue.code, LevelIssueCode.tooFast);
+        expect(issue.entityId, 'cog1');
+        expect(issue.isError, isFalse);
+      }
+    });
+
+    test('L011 thin cog teeth are a warning', () {
+      final issue = _validate(withW3(cog: {'radius': 0.3})).single;
+      expect(issue.code, LevelIssueCode.tooSmall);
+      expect(issue.message, contains('tooth width'));
+    });
+
+    test('L004 checks the cog centre', () {
+      final issue = _validate(
+        withW3(
+          cog: {
+            'position': [5, 99],
+          },
+        ),
+      ).single;
+      expect(issue.code, LevelIssueCode.outOfBounds);
+      expect(issue.entityId, 'cog1');
     });
   });
 

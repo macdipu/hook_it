@@ -101,3 +101,40 @@ const double kBranchTipRadius = 0.2;
 
 /// Friction of a branch limb.
 const double kBranchFriction = 0.7;
+
+// World 3 mechanisms (docs/04 §8.3, ADR-0021).
+
+/// Density of a pulley platform (kg/m²): a 1.6 × 0.25 m platform weighs
+/// 0.6 kg. Platforms ignore gravity, so this is inertia, not load.
+const double kPulleyPlatformDensity = 1.5;
+
+/// Friction force on a pulley's rails (N, measured at platform A). It keeps
+/// an unloaded or balanced pulley still; any larger difference between the
+/// two sides moves it.
+const double kPulleyHoldForce = 0.5;
+
+/// Speed limit of the faster pulley platform (m/s).
+const double kPulleyMaxSpeed = 1.5;
+
+/// Force of the brake that holds a pulley at [kPulleyMaxSpeed] (N).
+const double kPulleyBrakeForce = 500;
+
+/// Length of the hidden rocker arm of platform A, as a multiple of the
+/// pulley's travel. 2 keeps the rocker within ±30° over the whole travel.
+const double kPulleyArmPerTravel = 2;
+
+/// Inertia of the hidden rocker, as the mass (kg) it adds at platform A.
+const double kPulleyRockerMass = 2;
+
+/// Depth of a cog's teeth, as a fraction of its radius.
+const double kCogToothDepth = 0.25;
+
+/// Half the angle a cog tooth spans at its tip, as a fraction of the pitch.
+const double kCogToothTipHalfAngle = 0.15;
+
+/// Half the angle a cog tooth spans at its root, as a fraction of the pitch.
+const double kCogToothRootHalfAngle = 0.28;
+
+/// How far above its highest platform position a pulley's placeholder rope
+/// turns over (m); drawing only.
+const double kPulleyPlaceholderRopeGap = 0.6;

@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:hook_it/core/constants/level_constants.dart';
 import 'package:hook_it/core/constants/payload_specs.dart';
 import 'package:hook_it/core/constants/physics_constants.dart';
+import 'package:hook_it/core/constants/world_constants.dart';
 import 'package:hook_it/levels/model/entity_defs.dart';
 import 'package:hook_it/levels/model/level_definition.dart';
 import 'package:hook_it/levels/model/vec2.dart';
@@ -52,13 +53,16 @@ const double _angleEpsilon = 1e-6;
 /// * **L008** lever and button links target existing mechanisms.
 /// * **L011** (warning) body dimensions below [kMinBodySize]: payload specs,
 ///   box and target sizes, circle and saw diameters, mechanism sizes and
-///   lever handles and branch lengths.
+///   lever handles, branch lengths, cog diameters and tooth widths.
 /// * **L012** (warning) more than [kMaxDynamicBodies] dynamic bodies:
-///   payloads, levers, seesaws, falling platforms, branches and both
-///   platforms of each pulley.
-/// * **L013** World 2 mechanism fields in range: falling platform size > 0
+///   payloads, levers, seesaws, falling platforms, branches and three
+///   for each pulley (both platforms and the hidden rocker).
+/// * **L013** mechanism fields in range: falling platform size > 0
 ///   and `fallDelay` ≥ 0; branch `length` > 0, `stiffness` > 0,
-///   `damping` ≥ 0 and `breakForce` > 0 when present.
+///   `damping` ≥ 0 and `breakForce` > 0 when present. World 3: pulley
+///   platform sizes, `ratio` and `travel` > 0; cog `radius` > 0 and
+///   [kMinCogTeeth]..[kMaxCogTeeth] teeth.
+/// * **L014** (warning) cog tooth tips faster than [kMaxCogTipSpeed].
 ///
 /// L009 and L010 need solution files and the simulation; pass them as
 /// [extraChecks].
@@ -242,6 +246,7 @@ final class LevelValidator {
             ButtonDef(:final id, :final position) ||
             ConveyorDef(:final id, :final position) ||
             FallingPlatformDef(:final id, :final position) ||
+            CogDef(:final id, :final position) ||
             BranchDef(:final id, :final position):
           yield (id, 'position', position);
         case PlatformDef(:final id, :final position, :final movement):
@@ -473,6 +478,11 @@ final class LevelValidator {
             ConveyorDef(:final id, :final size) ||
             FallingPlatformDef(:final id, :final size):
           yield* box(id, 'mechanism', size);
+        case CogDef(:final id, :final radius, :final teeth):
+          yield (id, 'diameter', radius * 2);
+          if (teeth > 0) {
+            yield (id, 'tooth width', _cogToothWidth(radius, teeth));
+          }
         case BranchDef(:final id, :final length):
           yield (id, 'length', length);
         case PulleyDef(:final id, :final platformA, :final platformB):
@@ -525,17 +535,56 @@ final class LevelValidator {
           if (breakForce != null && breakForce <= 0) {
             yield bad(id, 'breakForce $breakForce N must be positive');
           }
+        case PulleyDef(
+          :final id,
+          :final platformA,
+          :final platformB,
+          :final ratio,
+          :final travel,
+        ):
+          for (final (name, size) in [
+            ('platformA', platformA.size),
+            ('platformB', platformB.size),
+          ]) {
+            if (size.x <= 0 || size.y <= 0) {
+              yield bad(
+                id,
+                '$name size [${size.x}, ${size.y}] must be positive',
+              );
+            }
+          }
+          if (ratio <= 0) yield bad(id, 'ratio $ratio must be positive');
+          if (travel <= 0) yield bad(id, 'travel $travel m must be positive');
+        case CogDef(:final id, :final radius, :final teeth, :final speed):
+          if (radius <= 0) yield bad(id, 'radius $radius m must be positive');
+          if (teeth < kMinCogTeeth || teeth > kMaxCogTeeth) {
+            yield bad(id, 'teeth $teeth must be $kMinCogTeeth..$kMaxCogTeeth');
+          }
+          final tipSpeed = speed.abs() * _degToRad * radius;
+          if (tipSpeed > kMaxCogTipSpeed) {
+            yield ValidationIssue.warning(
+              LevelIssueCode.tooFast,
+              'Tooth tips move at ${tipSpeed.toStringAsFixed(1)} m/s; above '
+              '$kMaxCogTipSpeed m/s they can knock payloads through walls',
+              entityId: id,
+            );
+          }
         case _:
           break;
       }
     }
   }
 
+  /// The width of a cog tooth at its tip, in metres.
+  double _cogToothWidth(double radius, int teeth) =>
+      2 * radius * math.sin(2 * math.pi / teeth * kCogToothTipHalfAngle);
+
   Iterable<ValidationIssue> _bodyCount(LevelDefinition level) sync* {
     var count = level.payloads.length;
     for (final mechanism in level.mechanisms) {
       count += switch (mechanism) {
-        PulleyDef() => 2,
+        // Both platforms and the hidden rocker (ADR-0021).
+        PulleyDef() => 3,
         LeverDef() || SeesawDef() || FallingPlatformDef() || BranchDef() => 1,
         _ => 0,
       };

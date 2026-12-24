@@ -97,6 +97,10 @@ const int kMaskBranch = kCategoryPayload;
 /// it drops through the level and leaves it (docs/04 §8.2).
 const int kMaskFallingPlatform = kCategoryPayload;
 
+/// What pulley platforms collide with: payloads only. Their joints guide
+/// them, so a wall or floor next to a rail never jams them (docs/04 §8.3).
+const int kMaskPulleyPlatform = kCategoryPayload;
+
 /// What zone sensors detect.
 const int kMaskZone = kCategoryPayload;
 

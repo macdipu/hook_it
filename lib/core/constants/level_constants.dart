@@ -10,3 +10,13 @@ const int kMaxPolyVertices = 8;
 
 /// Above this many dynamic bodies a level gets a performance warning (L012).
 const int kMaxDynamicBodies = 60;
+
+/// Fewest teeth of a cog (L013).
+const int kMinCogTeeth = 3;
+
+/// Most teeth of a cog (L013); each tooth is one physics shape.
+const int kMaxCogTeeth = 24;
+
+/// Above this tooth-tip speed (m/s) a cog gets a warning (L014): the tips
+/// then move more than 0.1 m per tick and knock payloads through walls.
+const double kMaxCogTipSpeed = 6;

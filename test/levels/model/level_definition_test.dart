@@ -88,6 +88,12 @@ void main() {
         size: Vec2(4, 0.3),
         speed: 2,
       ),
+      const MechanismDef.cog(
+        id: 'cog',
+        position: Vec2(5, 12),
+        radius: 1,
+        speed: 90,
+      ),
       const HazardDef.saw(id: 'saw', position: Vec2(5, 5), radius: 0.6),
       const HazardDef.fire(id: 'f', position: Vec2(5, 5), size: Vec2(1, 1)),
       const HazardDef.electric(
