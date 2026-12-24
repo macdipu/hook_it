@@ -391,7 +391,7 @@ Slots: 11 Practice pulley with `ratio` ≠ 1 · 12 Practice cog that a lever or 
 - [x] Briefs, levels, solutions; fuzz ≥ 180/200; difficulty report in the bands; notes file
 
 ## AS: Levels w3_016–w3_020 (world boss)
-**IN PROGRESS (claude agent, chowdhury, 2026-12-24)**
+**REVIEW (wp/as-w3-016-020)**
 Owns: `levels/briefs/w3_01{6..9}.md` + `w3_020.md`, `assets/levels/w3/w3_01{6..9}.json` + `w3_020.json`, their solutions, `progress/notes/AS.md`, own manifest ids
 Slots: 16 Challenge pulley as a lift or counterweight past a hazard · 17 Challenge moving wall (`platform`) + barrier · 18 Expert chain reaction (barrel, seesaw or spring with a World 3 mechanism) · 19 Expert 3–4 moves, order matters · 20 **World boss**: one large factory machine with all four World 3 mechanics and a World 1 lever or button, 4–5 moves
 - [ ] Briefs, levels, solutions; fuzz ≥ 180/200; difficulty report in the bands; notes file

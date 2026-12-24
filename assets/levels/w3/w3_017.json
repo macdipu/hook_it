@@ -1,0 +1,45 @@
+{
+  "schemaVersion": 1,
+  "id": "w3_017",
+  "worldId": "w3",
+  "index": 17,
+  "name": "Buffer Stop",
+  "world": { "width": 10, "height": 17.78, "gravity": [0, 10] },
+  "launcher": { "position": [1.5, 2], "minAngle": -30, "maxAngle": 120 },
+  "payloads": [
+    { "id": "p1", "kind": "woodBox", "position": [1.5, 6] }
+  ],
+  "anchors": [
+    { "id": "a1", "position": [4.4, 2.2] }
+  ],
+  "targets": [
+    { "id": "t1", "kind": "basket", "position": [7.4, 9.2], "size": [1.4, 1.4], "accepts": ["p1"] }
+  ],
+  "solids": [
+    { "id": "floor", "type": "box", "position": [5, 17.5], "size": [10, 0.6], "material": "metal" },
+    { "id": "wallL", "type": "box", "position": [0.15, 8.89], "size": [0.3, 17.78], "material": "metal" },
+    { "id": "wallR", "type": "box", "position": [9.85, 8.89], "size": [0.3, 17.78], "material": "metal" },
+    { "id": "pedestal", "type": "box", "position": [1.5, 6.6], "size": [1.2, 0.4], "material": "metal" },
+    { "id": "ledge", "type": "box", "position": [7.4, 10.1], "size": [2.1, 0.4], "material": "metal" },
+    { "id": "post", "type": "box", "position": [6.5, 8.6], "size": [0.3, 2.6], "material": "metal" },
+    { "id": "rim", "type": "box", "position": [8.35, 9.1], "size": [0.2, 1.6], "material": "metal" }
+  ],
+  "mechanisms": [
+    { "id": "ram", "kind": "platform", "position": [8.4, 7.3], "size": [0.3, 0.9], "movement": { "path": [[8.4, 7.3], [8.4, 1.7]], "period": 2.2, "mode": "pingpong" } }
+  ],
+  "hazards": [
+    { "id": "beam", "kind": "electric", "from": [5.2, 0.6], "to": [5.2, 8] },
+    { "id": "h1", "kind": "spikes", "position": [5, 17], "size": [9.4, 0.4] },
+    { "id": "h2", "kind": "spikes", "position": [9.6, 8], "size": [0.2, 14] },
+    { "id": "h3", "kind": "spikes", "position": [6.5, 7.2], "size": [0.4, 0.2] }
+  ],
+  "zones": [],
+  "gears": [
+    { "id": "g1", "position": [6.6, 4.5] }
+  ],
+  "deliveries": [
+    { "payloadId": "p1", "targetId": "t1" }
+  ],
+  "stars": { "maxMoves": 2 },
+  "tutorial": null
+}
