@@ -409,6 +409,11 @@ Status: REVIEW (`wp/at-3d-ui`) · Owns: `lib/game3d/`, `lib/features/**`, `lib/a
 
 ---
 
+## AU: Sound, haptics, impact effects, shop, mechanic cards, level scaffolding (requested by the user, 2026-12-24)
+Status: IN PROGRESS (Claude Code, macOS, 2026-12-24) · Branch `wp/au-feel-and-shop`, on top of `wp/at-3d-ui` · Owns: `lib/core/feedback/`, `lib/core/cosmetics/`, `lib/game/feedback/`, `lib/features/shop/`, `lib/data/services/`, `tool/audio/`, `assets/audio/`, `tool/new_level.dart`, ADR-0023
+
+---
+
 ## Requests (cross-lane changes for the integrator)
 Format: `- [ ] <WP>: <what> — <why>`
 - [x] B: add `assets/levels/`, `assets/levels/w1/`, `assets/solutions/w1/` to pubspec assets — level loading
