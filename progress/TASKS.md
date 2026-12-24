@@ -398,6 +398,11 @@ Slots: 16 Challenge pulley as a lift or counterweight past a hazard · 17 Challe
 
 ---
 
+## AT: Real-time 3D (flame_3d), onboarding and game UI (requested by the user, 2026-12-24)
+Status: IN PROGRESS (Claude Code, macOS, 2026-12-24) · Owns: `lib/game3d/`, `lib/features/**`, `lib/app/theme.dart`, `lib/l10n/`, `tool/art/export_glb.py`, `assets/models/`, tutorial data in `w1_001`–`w1_004`, `pubspec.yaml` (flame_3d), ADR-0022
+
+---
+
 ## Requests (cross-lane changes for the integrator)
 Format: `- [ ] <WP>: <what> — <why>`
 - [x] B: add `assets/levels/`, `assets/levels/w1/`, `assets/solutions/w1/` to pubspec assets — level loading
