@@ -1,0 +1,49 @@
+{
+  "schemaVersion": 1,
+  "id": "w3_001",
+  "worldId": "w3",
+  "index": 1,
+  "name": "Assembly Line",
+  "world": { "width": 10, "height": 17.78, "gravity": [0, 10] },
+
+  "launcher": { "position": [3.4, 2.0], "minAngle": -10, "maxAngle": 190 },
+
+  "payloads": [
+    { "id": "p1", "kind": "woodBox", "position": [1.4, 6.5] }
+  ],
+
+  "anchors": [],
+
+  "targets": [
+    { "id": "t1", "kind": "basket", "position": [9.0, 16.4], "size": [1.4, 1.6], "accepts": ["p1"] }
+  ],
+
+  "solids": [
+    { "id": "floor", "type": "box", "position": [5, 17.5], "size": [10, 0.6], "material": "metal" },
+    { "id": "wallL", "type": "box", "position": [0.15, 8.89], "size": [0.3, 17.78], "material": "metal" },
+    { "id": "wallR", "type": "box", "position": [9.85, 8.89], "size": [0.3, 17.78], "material": "metal" },
+    { "id": "shelf", "type": "box", "position": [1.1, 7.1], "size": [1.6, 0.4], "material": "wood" },
+    { "id": "roof", "type": "box", "position": [8.4, 11.9], "size": [2.6, 0.4], "material": "metal" },
+    { "id": "leg", "type": "box", "position": [8.15, 15.8], "size": [0.3, 2.8], "material": "metal" }
+  ],
+
+  "mechanisms": [
+    { "id": "belt", "kind": "conveyor", "position": [5.8, 14.2], "size": [5.0, 0.4], "speed": -2.0 }
+  ],
+  "hazards": [
+    { "id": "h1", "kind": "spikes", "position": [4.15, 17.0], "size": [7.7, 0.4] },
+    { "id": "h2", "kind": "spikes", "position": [8.4, 11.6], "size": [2.6, 0.2] }
+  ],
+  "zones": [],
+  "gears": [
+    { "id": "g1", "position": [7.6, 13.4] }
+  ],
+
+  "deliveries": [
+    { "payloadId": "p1", "targetId": "t1" }
+  ],
+
+  "stars": { "maxMoves": 1 },
+
+  "tutorial": null
+}

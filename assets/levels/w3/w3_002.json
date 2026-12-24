@@ -1,0 +1,45 @@
+{
+  "schemaVersion": 1,
+  "id": "w3_002",
+  "worldId": "w3",
+  "index": 2,
+  "name": "Clean Cut",
+  "world": { "width": 10, "height": 17.78, "gravity": [0, 10] },
+
+  "launcher": { "position": [3.4, 2.0], "minAngle": -10, "maxAngle": 190 },
+
+  "payloads": [
+    { "id": "p1", "kind": "woodBox", "position": [1.2, 9.0] }
+  ],
+
+  "anchors": [],
+
+  "targets": [
+    { "id": "t1", "kind": "basket", "position": [8.6, 16.4], "size": [2.2, 1.6], "accepts": ["p1"] }
+  ],
+
+  "solids": [
+    { "id": "floor", "type": "box", "position": [5, 17.5], "size": [10, 0.6], "material": "metal" },
+    { "id": "wallL", "type": "box", "position": [0.15, 8.89], "size": [0.3, 17.78], "material": "metal" },
+    { "id": "wallR", "type": "box", "position": [9.85, 8.89], "size": [0.3, 17.78], "material": "metal" },
+    { "id": "shelf", "type": "box", "position": [0.95, 9.6], "size": [1.3, 0.4], "material": "wood" }
+  ],
+
+  "mechanisms": [],
+  "hazards": [
+    { "id": "beam", "kind": "electric", "from": [4.6, 3.0], "to": [4.6, 11.0] },
+    { "id": "h1", "kind": "spikes", "position": [3.9, 17.0], "size": [7.2, 0.4] }
+  ],
+  "zones": [],
+  "gears": [
+    { "id": "g1", "position": [5.9, 5.3] }
+  ],
+
+  "deliveries": [
+    { "payloadId": "p1", "targetId": "t1" }
+  ],
+
+  "stars": { "maxMoves": 1 },
+
+  "tutorial": null
+}
