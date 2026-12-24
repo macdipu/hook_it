@@ -25,3 +25,7 @@ Append-only. Written by `bash scripts/session.sh end "summary" "next"`.
 ### 2026-12-24 14:57 · machine: Dipus-MacBook-Air.local · branch: wp/at-3d-ui@7d31e56
 - **Summary:** WP AT: real-time 3D level scene (flame_3d) from the Blender models, goal card + tutorial + nudges, game-style menus; ADR-0022
 - **Next:** Review and merge wp/at-3d-ui; try it on a real phone and iOS; then new-mechanic cards and audio
+
+### 2026-12-24 15:43 · machine: Dipus-MacBook-Air.local · branch: wp/au-feel-and-shop@7b326a9
+- **Summary:** WP AU: sound, haptics, impact effects, shop, mechanic cards, new_level tool; in review on wp/au-feel-and-shop (includes WP AT)
+- **Next:** Listen to the audio, test on real Android/iOS phones, then merge wp/au-feel-and-shop
