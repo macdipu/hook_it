@@ -391,10 +391,10 @@ Slots: 11 Practice pulley with `ratio` ≠ 1 · 12 Practice cog that a lever or 
 - [x] Briefs, levels, solutions; fuzz ≥ 180/200; difficulty report in the bands; notes file
 
 ## AS: Levels w3_016–w3_020 (world boss)
-**REVIEW (wp/as-w3-016-020)**
+**DONE (2026-12-24)** · merged · fuzz 200,200,194,200,184 (boss 182 on seeds 2 and 3); all in band; docs/07 §11.4
 Owns: `levels/briefs/w3_01{6..9}.md` + `w3_020.md`, `assets/levels/w3/w3_01{6..9}.json` + `w3_020.json`, their solutions, `progress/notes/AS.md`, own manifest ids
 Slots: 16 Challenge pulley as a lift or counterweight past a hazard · 17 Challenge moving wall (`platform`) + barrier · 18 Expert chain reaction (barrel, seesaw or spring with a World 3 mechanism) · 19 Expert 3–4 moves, order matters · 20 **World boss**: one large factory machine with all four World 3 mechanics and a World 1 lever or button, 4–5 moves
-- [ ] Briefs, levels, solutions; fuzz ≥ 180/200; difficulty report in the bands; notes file
+- [x] Briefs, levels, solutions; fuzz ≥ 180/200; difficulty report in the bands; notes file
 
 ---
 
@@ -461,6 +461,9 @@ Format: `- [ ] <WP>: <what> — <why>`
 - [ ] AG: C0 contract — add `CutReason.branchBroken` (rope_state.dart) if audio/analytics must tell a branch snap from a cut; today a snap uses `payloadDestroyed` (ADR-0020)
 - [ ] AL: Physics — a balloon pressed under a solid slab keeps rolling sideways at ~0.2 m/s without damping out (w2_013 puts thorns under its slab to design around it); consider angular damping for balloons
 - [x] Art: grey spikes had too little contrast on the factory background — tinted hot orange in the factory only (`kFactorySpikesFilter`); W1 and W2 unchanged
+- [ ] Art: when a pulley's platforms are nearly in line (w3_019), `PulleyRig` shrinks both wheels to dots (radius = gap / 4); draw one full-size wheel instead
+- [ ] Art: a closed lid hides the target's accepts marker under it (w3_019 `t1`); draw markers above mechanisms
+- [ ] Design: human playtest of all 60 levels, first w1_013 (easy), w1_019, w1_020 (hard), w3_002 and w3_014 (hand release beats the barrier), w3_008 (two identical crates)
 
 ## History
 - **M1 (DONE 2026-12-12):** `LevelWorld` fixed tick + `TickRules`; Box2D v3 rope spike → ADR-0017; payload specs; sandbox at `/debug/sandbox`.
