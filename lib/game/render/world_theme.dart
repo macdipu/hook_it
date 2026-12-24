@@ -15,23 +15,26 @@ enum WorldTheme {
   /// World 2, the forest: sunlit treetops, the `w2_forest` atlas.
   forest,
 
-  /// World 3, the factory (no art of its own yet; drawn like the workshop).
+  /// World 3, the factory: steel haze, copper and steam, the
+  /// `w3_factory` atlas.
   factory;
 
   /// The world-specific atlas loaded next to the common one, or `null`.
   String? get atlas => switch (this) {
     forest => kForestAtlas,
-    workshop || factory => null,
+    factory => kFactoryAtlas,
+    workshop => null,
   };
 
   /// Whether a background is drawn behind the level (otherwise only the
   /// game's background colour shows, as in World 1).
-  bool get hasBackground => this == forest;
+  bool get hasBackground => this != workshop;
 
   /// The colour around and behind the level.
   Color get letterboxColor => switch (this) {
     forest => kForestLetterboxColor,
-    workshop || factory => kWorkshopLetterboxColor,
+    factory => kFactoryLetterboxColor,
+    workshop => kWorkshopLetterboxColor,
   };
 
   /// The theme called [name] (a manifest `theme` value), or `null` when

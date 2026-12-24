@@ -78,18 +78,19 @@ void main() {
   });
 
   group('WorldTheme', () {
-    test('only the forest loads a world atlas and draws a background', () {
+    test('forest and factory load a world atlas and draw a background', () {
       expect(WorldTheme.forest.atlas, kForestAtlas);
       expect(WorldTheme.forest.hasBackground, isTrue);
-      for (final t in [WorldTheme.workshop, WorldTheme.factory]) {
-        expect(t.atlas, isNull);
-        expect(t.hasBackground, isFalse);
-      }
+      expect(WorldTheme.factory.atlas, kFactoryAtlas);
+      expect(WorldTheme.factory.hasBackground, isTrue);
+      expect(WorldTheme.workshop.atlas, isNull);
+      expect(WorldTheme.workshop.hasBackground, isFalse);
     });
 
     test('World 1 keeps its letterbox colour', () {
       expect(WorldTheme.workshop.letterboxColor, kWorkshopLetterboxColor);
       expect(WorldTheme.forest.letterboxColor, kForestLetterboxColor);
+      expect(WorldTheme.factory.letterboxColor, kFactoryLetterboxColor);
     });
 
     test('byName', () {

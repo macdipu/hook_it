@@ -1,0 +1,10 @@
+# One cog tooth (WP AO) pointing up, pivot on the root circle; CogArt scales it
+# to the pitch and height and draws `teeth` of them.
+name: cog_tooth
+world: w3_factory
+category: mechanism
+atlas: w3_factory
+type: static
+source: art/w3_factory/factory_cog_tooth.blend
+collection: factory_cog_tooth
+layers: [lit]

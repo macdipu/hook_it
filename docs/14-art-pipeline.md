@@ -122,6 +122,15 @@ The OS reports a little less than the marketed RAM (a 4 GB phone ≈ 3.6–3.8 G
 - `BranchArt` (`branch_art.dart`): limb stretched from root to tip with fixed 0.1 m ends, drawn in `kBranchArcSegments` pieces along a circular arc that turns through `bend` (current minus rest angle; leaves the root at chord − bend/2, reaches the tip at chord + bend/2), knot at the root, leaves at the tip turned with the end direction; mirrored top to bottom when pointing left.
 - `ThemeBackground` (`theme_background.dart`): forest sky, sun, shafts (recorded once into a `Picture`), swaying treelines and fireflies, added to the level world at `kThemeBackgroundPriority`; cosmetic only.
 
+**Factory kit as built (WP AO).** The `factory` theme loads `w3_factory` the same way. All classes are in `lib/game/render/`, take plain values and return `null` from `resolve` when a frame is missing.
+- `SolidArt.resolve` also looks up `kFactorySolidTiles` (`metal`, `stone`, `wood`). Factory tiles use `NineSlice(crop: true)`: a middle shorter than one copy is cut instead of squeezed, so bricks keep their size on thin solids. Their bricks and planks fit the repeated part a whole number of times.
+- `ScrollStrip` (`scroll_strip.dart`): a 1 m periodic strip along a run, moved by a phase in metres (belt, cable).
+- `ConveyorArt` (`conveyor_art.dart`): `render(canvas, size, phase:, speed:, running:, reduceMotion:)`, body frame. `phase` is the signed distance the surface has moved (+x). `ConveyorLoop` keeps a whole number of cleats round the loop.
+- `CogArt` (`cog_art.dart`): `render(canvas, radius:, teeth:, angle:, shape:)` on an unturned canvas; tooth 0 is on +x at angle 0. `cogShape` gives the default root radius and tooth width; pass the collision shape's own values if they differ.
+- `PulleyArt` + `PulleyRig` (`pulley_art.dart`): the rig places the sheaves once from the start positions, sizes and travels; `render(canvas, rig, centreA:, centreB:)` draws in the level's frame.
+- `FactoryBarrierArt` (`factory_barrier_art.dart`): same inputs as `ElectricArt`.
+- `FactoryBackground` (`factory_background.dart`): drawn by `ThemeBackground`; the still parts are recorded once per size.
+
 ## 6. Budgets
 
 | Item | Budget |
@@ -146,7 +155,7 @@ assets/images/
   <atlas>/<tier>/<atlas>.atlas.png    # tier = high | standard | low
   <atlas>/<tier>/<atlas>.atlas.json
 ```
-Atlases so far: `common` (payloads and scene props). Its pages as packed: 2048² (high), 2048 × 1024 (standard), 1024² (low). `w2_forest` (WP AH: forest solid tiles, falling platform, branch; 7 frames): 512² (high, 151 KiB), 256² (standard, 97 KiB), 256² (low, 49 KiB); sources in `art/w2_forest/`, configs `art/configs/w2_forest_*.yaml`. Planned: `hookie`, `ui`, `w1_workshop`, `w3_factory`.
+Atlases so far: `common` (payloads and scene props). Its pages as packed: 2048² (high), 2048 × 1024 (standard), 1024² (low). `w2_forest` (WP AH: forest solid tiles, falling platform, branch; 7 frames): 512² (high, 151 KiB), 256² (standard, 97 KiB), 256² (low, 49 KiB); sources in `art/w2_forest/`, configs `art/configs/w2_forest_*.yaml`. `w3_factory` (WP AO: factory solid tiles, conveyor, cog, pulley, barrier emitter; 17 frames): 512² (high, 168 KiB), 512² (standard, 118 KiB), 256² (low, 63 KiB); sources in `art/w3_factory/`, configs `art/configs/w3_factory_*.yaml`. Planned: `hookie`, `ui`, `w1_workshop`.
 
 Frame names: `<world|common>_<category>_<name>[_<layer|state>][_<frame>]`, for example `common_payload_wood_box_07`, `common_payload_rubber_ball_shadow` or `common_fx_steam_puff_03`.
 

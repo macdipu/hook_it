@@ -3,6 +3,7 @@ import 'dart:ui';
 
 import 'package:flame/components.dart';
 import 'package:hook_it/core/constants/render_constants.dart';
+import 'package:hook_it/game/render/factory_background.dart';
 import 'package:hook_it/game/render/world_theme.dart';
 
 /// The golden-ratio fraction, for evenly spread, repeatable positions.
@@ -79,8 +80,9 @@ int fireflyCount(Size size) => math.min(
 /// The theme background drawn behind a level (docs/08-art-and-audio.md §4).
 ///
 /// Forest: a warm sky over sunlit green, the sun's glow, golden light
-/// shafts, three swaying layers of treetops and drifting fireflies. Other
-/// themes draw nothing (World 1 keeps its plain backdrop).
+/// shafts, three swaying layers of treetops and drifting fireflies.
+/// Factory: see [FactoryBackground]. The workshop draws nothing (World 1
+/// keeps its plain backdrop).
 ///
 /// Cosmetic only: a plain component with no body. It never reads or
 /// changes physics; its clock is its own (the frame `dt`) and the motion
@@ -109,6 +111,7 @@ class ThemeBackground extends PositionComponent {
   double get seconds => _seconds;
 
   final Paint _fill = Paint();
+  final FactoryBackground _factory = FactoryBackground();
   Picture? _still;
   Size? _stillSize;
 
@@ -120,8 +123,13 @@ class ThemeBackground extends PositionComponent {
 
   @override
   void render(Canvas canvas) {
-    if (theme == WorldTheme.forest) {
-      renderForest(canvas, size.toSize(), _seconds);
+    switch (theme) {
+      case WorldTheme.forest:
+        renderForest(canvas, size.toSize(), _seconds);
+      case WorldTheme.factory:
+        _factory.render(canvas, size.toSize(), _seconds);
+      case WorldTheme.workshop:
+        break;
     }
   }
 
@@ -129,6 +137,7 @@ class ThemeBackground extends PositionComponent {
   void onRemove() {
     _still?.dispose();
     _still = null;
+    _factory.dispose();
     super.onRemove();
   }
 

@@ -1,0 +1,10 @@
+# Factory tile for `wood` (WP AO): freight planks, copper straps, iron sill.
+name: tile_crate
+world: w3_factory
+category: solid
+atlas: w3_factory
+type: static
+source: art/w3_factory/factory_tile_crate.blend
+collection: factory_tile_crate
+layers: [lit]
+size_m: [1.0, 1.044]

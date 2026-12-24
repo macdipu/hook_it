@@ -1,0 +1,11 @@
+# Conveyor direction lamp (WP AO), a chevron along +X: _00 dark, _01 lit.
+name: conveyor_chevron
+world: w3_factory
+category: mechanism
+atlas: w3_factory
+type: clip
+source: art/w3_factory/factory_conveyor_chevron.blend
+collection: factory_conveyor_chevron
+layers: [lit]
+frame_range: [1, 2]
+fps: 8

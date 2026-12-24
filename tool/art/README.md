@@ -227,6 +227,44 @@ To rebuild only the forest kit:
 "$PY" tool/art/validate_assets.py                   # after build_all.sh, or --skip-renders on a clean checkout
 ```
 
+## World 3 factory kit (WP AO)
+
+Modelled in `build_models.py` (section "World 3 factory kit") under
+`art/w3_factory/`, packed into the atlas `w3_factory`, loaded only for factory
+levels. Materials (`MAT_factory_*`) are made in the model script, so
+`art/master_scene.blend` is not rebuilt.
+
+| Config `w3_factory_…` | Frame(s) `w3_factory_…` | Nominal size (m) | Runtime |
+|---|---|---|---|
+| `solid_tile_plate` / `_brick` / `_crate` | same names | 1 m face, 0.3 deep | `SolidArt` for `metal` / `stone` / `wood` (`kFactorySolidTiles`) |
+| `conveyor_belt` | `mechanism_conveyor_belt` | 1.0 long, cleat every 0.25 | `ConveyorArt`: scrolled along both runs |
+| `conveyor_frame` | `mechanism_conveyor_frame` | 1.0 × 0.2 | `ConveyorArt`: panel between the runs |
+| `conveyor_roller` | `mechanism_conveyor_roller` | r 0.2 face-on | `ConveyorArt`: scaled to half the conveyor height, turned |
+| `conveyor_chevron` | `mechanism_conveyor_chevron_00` (dark), `_01` (lit) | 0.15 × 0.18 | `ConveyorArt`: direction lamps, mirrored for negative speed |
+| `cog_body`, `cog_hub` | `mechanism_cog_body`, `_cog_hub` | root r 0.8 / r 0.22 | `CogArt`: scaled to the root circle; only the body turns |
+| `cog_tooth` | `mechanism_cog_tooth` | 0.24 × 0.24 above the root | `CogArt`: scaled to the pitch, drawn `teeth` times |
+| `pulley_platform` | `mechanism_pulley_platform` | 2.0 × 0.3 × 0.6 | `PulleyArt`: tiled 9-slice (`kPulleyPlatformInsets`) |
+| `pulley_wheel`, `pulley_mount` | `mechanism_pulley_wheel`, `_pulley_mount` | r 0.3 / axle at the pivot | `PulleyArt`: sheave turned, strap fixed over it |
+| `pulley_cable` | `mechanism_pulley_cable` | 1.0 long, twist every 0.125 | `PulleyArt`: scrolled with the trays |
+| `barrier_node` | `hazard_barrier_node_00` (live), `_01` (off) | ~0.4, facing +X | `FactoryBarrierArt`: at both ends, turned to face each other |
+
+- **Tile courses:** the part a 9-slice repeats (inside the 0.1 m borders) holds
+  exactly 8 brick courses × 4 bricks, or 4 planks, so nothing is cut at a repeat.
+- **No highlights on repeated or turning parts:** belt, panel, cleats and the
+  cog's well have no specular, so repeats show no seams and no highlight turns
+  with the wheel.
+- **Changing a size** (`COG_ROOT_RADIUS`, `COG_TOOTH`, `CONVEYOR_ROLLER_RADIUS`,
+  `CONVEYOR_BELT_PERIOD`, `PULLEY_WHEEL_RADIUS`) needs the matching constant in
+  `render_constants.dart`; `factory_art_smoke_test.dart` checks most of them.
+
+To rebuild only the factory kit:
+
+```bash
+"$BLENDER" -b art/master_scene.blend --python tool/art/build_models.py -- --only factory_tile_plate   # comma-separated names
+"$BLENDER" -b art/master_scene.blend --python tool/art/render_sprites.py -- --config w3_factory_solid_tile_plate   # one --config per asset
+"$PY" tool/art/pack_atlases.py --atlas w3_factory   # only needs the w3_factory renders
+```
+
 ## Conventions and decisions
 
 - **Scene axes:** X = screen right, Z = screen up, Y = depth (away from the camera).

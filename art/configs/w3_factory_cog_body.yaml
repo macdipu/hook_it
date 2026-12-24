@@ -1,0 +1,11 @@
+# Cog wheel without teeth (WP AO), face-on, root radius 0.8 m nominal; CogArt
+# scales it to the cog and sets the teeth round it.
+name: cog_body
+world: w3_factory
+category: mechanism
+atlas: w3_factory
+type: static
+source: art/w3_factory/factory_cog_body.blend
+collection: factory_cog_body
+layers: [lit]
+size_m: [1.6, 1.6]

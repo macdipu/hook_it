@@ -540,3 +540,251 @@ const double kForestFireflyRadPerSecond = 0.9;
 /// Draw order of the theme background in the level world: behind every
 /// layer of `render_layers.dart`.
 const int kThemeBackgroundPriority = -1000;
+
+// ---------------------------------------------------------------------------
+// WP AO: World 3 factory art kit (tool/art/README.md, docs/08 §4, docs/14 §5).
+// ---------------------------------------------------------------------------
+
+/// The atlas with the factory kit (World 3), loaded only for factory levels.
+const String kFactoryAtlas = 'w3_factory';
+
+/// Factory tiles that replace the common solid tiles in factory levels, by
+/// level material name (`SolidMaterial.name`). Materials not listed keep
+/// their `common_solid_tile_<material>` frame.
+const Map<String, String> kFactorySolidTiles = {
+  'metal': 'w3_factory_solid_tile_plate',
+  'stone': 'w3_factory_solid_tile_brick',
+  'wood': 'w3_factory_solid_tile_crate',
+};
+
+/// Overlap between the pieces of a scrolled strip (belt, cable), in metres.
+const double kScrollStripOverlap = 0.01;
+
+/// Conveyor belt edge: 1 m along x, a cleat every [kConveyorCleatPitch].
+const String kConveyorBeltFrame = 'w3_factory_mechanism_conveyor_belt';
+
+/// Conveyor side panel between the two belt runs.
+const String kConveyorPanelFrame = 'w3_factory_mechanism_conveyor_frame';
+
+/// Conveyor end roller, face-on, with the belt round its rim.
+const String kConveyorRollerFrame = 'w3_factory_mechanism_conveyor_roller';
+
+/// Conveyor direction lamp pointing along +x: `_00` dark, `_01` lit.
+const String kConveyorChevronFrameBase =
+    'w3_factory_mechanism_conveyor_chevron';
+
+/// Distance between belt cleats as rendered, in metres.
+const double kConveyorCleatPitch = 0.25;
+
+/// Width of a belt cleat as rendered, in metres.
+const double kConveyorCleatWidth = 0.075;
+
+/// Radius of the roller sprite, in metres.
+const double kConveyorRollerArtRadius = 0.2;
+
+/// Thickness of each belt run, as a fraction of the conveyor's height.
+const double kConveyorBeltFraction = 0.2;
+
+/// Height of a direction lamp, as a fraction of the conveyor's height.
+const double kConveyorChevronFraction = 0.5;
+
+/// Smallest distance between direction lamps, in metres.
+const double kConveyorChevronSpacing = 0.4;
+
+/// While the belt runs, one direction lamp in this many is dark; the dark
+/// ones step along with the belt.
+const int kConveyorChevronChase = 3;
+
+/// Colour of the cleats drawn round the rollers (as the rendered ones).
+const Color kConveyorCleatColor = Color(0xFFD9A23C);
+
+/// Cog wheel without teeth, face-on.
+const String kCogBodyFrame = 'w3_factory_mechanism_cog_body';
+
+/// Cog hub cap, drawn over the turning body.
+const String kCogHubFrame = 'w3_factory_mechanism_cog_hub';
+
+/// One cog tooth pointing up, its pivot on the root circle.
+const String kCogToothFrame = 'w3_factory_mechanism_cog_tooth';
+
+/// Radius of the cog body sprite (the root circle), in metres.
+const double kCogBodyArtRadius = 0.8;
+
+/// Base width and height of the tooth sprite above the root, in metres.
+const double kCogToothArtSize = 0.24;
+
+/// Tip width of the tooth sprite as a fraction of its base width.
+const double kCogToothTipFraction = 0.6;
+
+/// Default tooth height as a fraction of the cog's radius.
+const double kCogToothHeightFraction = 0.2;
+
+/// Default tooth height limit as a fraction of the tooth pitch, so cogs
+/// with many teeth get short ones.
+const double kCogToothMaxHeightPerPitch = 0.7;
+
+/// Default tooth base width as a fraction of the pitch on the root circle.
+const double kCogToothWidthPerPitch = 0.55;
+
+/// Pulley tray, 9-sliced over a platform.
+const String kPulleyPlatformFrame = 'w3_factory_mechanism_pulley_platform';
+
+/// Pulley sheave, face-on.
+const String kPulleyWheelFrame = 'w3_factory_mechanism_pulley_wheel';
+
+/// The fixed strap that carries a sheave; its pivot is the axle.
+const String kPulleyMountFrame = 'w3_factory_mechanism_pulley_mount';
+
+/// 1 m of steel cable along x, its twist periodic.
+const String kPulleyCableFrame = 'w3_factory_mechanism_pulley_cable';
+
+/// 9-slice border of the pulley tray: the brass end lugs.
+const SliceInsetsMetres kPulleyPlatformInsets = (
+  left: 0.2,
+  top: 0,
+  right: 0.2,
+  bottom: 0,
+);
+
+/// Radius of the sheave, in metres.
+const double kPulleyWheelRadius = 0.3;
+
+/// Drawn thickness of the cable, in metres.
+const double kPulleyCableWidth = 0.06;
+
+/// Height of the sling from a tray to its cable, in metres.
+const double kPulleySlingHeight = 0.5;
+
+/// Free cable left above the sling at the top of a tray's travel, in metres.
+const double kPulleyWheelClearance = 0.15;
+
+/// Highest place (smallest y, in metres) for the sheaves' axles, so sheaves
+/// and mounts stay in view under the top of the level.
+const double kPulleyWheelMinY = 0.5;
+
+/// How far in from a tray's ends its sling is tied, in metres.
+const double kPulleySlingInset = 0.07;
+
+/// Colour of the cable where it runs over a sheave.
+const Color kPulleyCableColor = Color(0xFFA9B4BE);
+
+/// Colour of the ring that joins sling and cable.
+const Color kPulleyRingColor = Color(0xFFD9A23C);
+
+/// Outline of the cable arc and the ring.
+const Color kPulleyOutlineColor = Color(0xFF23292F);
+
+/// First frame name of the factory barrier emitter facing +x: `_00` live
+/// (prongs open round a bright orb), `_01` off (prongs shut, dark orb).
+const String kFactoryBarrierFrameBase = 'w3_factory_hazard_barrier_node';
+
+/// Distance from an emitter's pivot to its orb, in metres.
+const double kFactoryBarrierOrbOffset = 0.06;
+
+/// Halo round a live factory barrier's arcs, outermost first: stroke width
+/// (m) and colour. Strong blues, so the arc reads on the pale haze.
+const List<({double width, Color color})> kFactoryBarrierGlow = [
+  (width: 0.3, color: Color(0x332B7BFF)),
+  (width: 0.15, color: Color(0x882A8CFF)),
+];
+
+/// Core stroke width of the main and the second arc, in metres.
+const List<double> kFactoryBarrierArcWidths = [0.05, 0.022];
+
+/// Radius of the halo round a live emitter's orb, in metres.
+const double kFactoryBarrierHaloRadius = 0.2;
+
+/// Colour of the dots along a barrier that is off.
+const Color kFactoryBarrierOffColor = Color(0x8823292F);
+
+/// Radius of the dots along a barrier that is off, in metres.
+const double kFactoryBarrierOffDotRadius = 0.025;
+
+/// Distance between the dots along a barrier that is off, in metres.
+const double kFactoryBarrierOffDotSpacing = 0.3;
+
+/// Letterbox colour around factory levels (the bottom of the haze).
+const Color kFactoryLetterboxColor = Color(0xFF1F2B33);
+
+/// Factory haze, top to bottom: pale steam, steel blue, dark floor.
+const List<Color> kFactorySkyColors = [
+  Color(0xFFD5DEDF),
+  Color(0xFFA9BCC3),
+  Color(0xFF627C89),
+  Color(0xFF2C3D48),
+];
+
+/// Where each [kFactorySkyColors] stop sits, from the top (0) to the bottom
+/// (1) of the level.
+const List<double> kFactorySkyStops = [0, 0.32, 0.72, 1];
+
+/// Warm furnace glow rising from the floor.
+const Color kFactoryFurnaceColor = Color(0x66FF9440);
+
+/// Radius of the furnace glow as a fraction of the level width.
+const double kFactoryFurnaceRadius = 0.7;
+
+/// Factory building silhouettes, far to near: roof line (fraction of the
+/// level height), width of one shed (m), height of its sawtooth roof (m),
+/// chimney height (m) and colour.
+const List<
+  ({double roof, double shed, double saw, double chimney, Color color})
+>
+kFactorySkylines = [
+  (roof: 0.46, shed: 1.7, saw: 0.7, chimney: 2.6, color: Color(0x5F7F98A4)),
+  (roof: 0.66, shed: 2.4, saw: 0.9, chimney: 2.2, color: Color(0x99506B79)),
+];
+
+/// Colour of the lit windows in the near sheds.
+const Color kFactoryWindowColor = Color(0x59FFC878);
+
+/// Large cogs turning behind the level: centre (fractions of the level
+/// size), radius (m), teeth and turning direction. Neighbours mesh.
+const List<({Offset centre, double radius, int teeth, int direction})>
+kFactoryBackCogs = [
+  (centre: Offset(0.06, 0.4), radius: 1.5, teeth: 16, direction: 1),
+  (centre: Offset(0.96, 0.24), radius: 1.1, teeth: 12, direction: -1),
+  (centre: Offset(0.9, 0.62), radius: 1.7, teeth: 18, direction: 1),
+];
+
+/// Colour of the background cogs.
+const Color kFactoryBackCogColor = Color(0x384A6372);
+
+/// Rim speed of the background cogs, in metres per second.
+const double kFactoryBackCogRimSpeed = 0.12;
+
+/// Colour of the pipes and pistons in front of the sheds.
+const Color kFactoryPipeColor = Color(0x8C3D5361);
+
+/// Highlight along pipes and piston rods.
+const Color kFactoryPipeLightColor = Color(0x40C3D4DB);
+
+/// Pistons: centre x (fraction of the level width) and phase (radians).
+const List<({double x, double phase})> kFactoryPistons = [
+  (x: 0.3, phase: 0),
+  (x: 0.42, phase: 3.1),
+];
+
+/// Stroke of a piston, in metres (top to bottom).
+const double kFactoryPistonStroke = 0.6;
+
+/// Piston speed, radians per second.
+const double kFactoryPistonRadPerSecond = 1.4;
+
+/// Steam puffs per chimney.
+const int kFactorySteamPuffs = 7;
+
+/// How long a steam puff rises before it is gone, in seconds.
+const double kFactorySteamSeconds = 9;
+
+/// How far a steam puff rises, in metres.
+const double kFactorySteamRise = 4;
+
+/// Radius of a steam puff at the chimney and when it is gone, in metres.
+const double kFactorySteamStartRadius = 0.22;
+
+/// See [kFactorySteamStartRadius].
+const double kFactorySteamEndRadius = 1.1;
+
+/// Steam colour at its densest.
+const Color kFactorySteamColor = Color(0x80F6FAFA);

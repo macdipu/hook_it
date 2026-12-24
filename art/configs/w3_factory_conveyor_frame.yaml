@@ -1,0 +1,9 @@
+# Conveyor side panel between the belt runs (WP AO), tiled along its length.
+name: conveyor_frame
+world: w3_factory
+category: mechanism
+atlas: w3_factory
+type: static
+source: art/w3_factory/factory_conveyor_frame.blend
+collection: factory_conveyor_frame
+layers: [lit]

@@ -1,0 +1,12 @@
+# Electric barrier emitter facing +X (WP AO): _00 live (prongs open, bright
+# orb), _01 off (prongs shut, dark orb).
+name: barrier_node
+world: w3_factory
+category: hazard
+atlas: w3_factory
+type: clip
+source: art/w3_factory/factory_barrier_node.blend
+collection: factory_barrier_node
+layers: [lit]
+frame_range: [1, 2]
+fps: 8

@@ -1,0 +1,9 @@
+# Fixed strap that carries a pulley sheave (WP AO); axle at the pivot.
+name: pulley_mount
+world: w3_factory
+category: mechanism
+atlas: w3_factory
+type: static
+source: art/w3_factory/factory_pulley_mount.blend
+collection: factory_pulley_mount
+layers: [lit]
