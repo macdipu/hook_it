@@ -356,7 +356,7 @@ Owns: `lib/game/components/mechanisms/{pulley,conveyor,cog}_component.dart`, par
 - [ ] Contract above implemented, deterministic, all existing replays unchanged; placeholder rendering
 
 ## AO: Factory art kit
-**IN PROGRESS (claude agent, chowdhury, 2026-12-24)**
+**REVIEW (wp/ao-factory-art)**
 Owns: `art/**`, `tool/art/**`, `assets/images/w3_factory/**`, ADD-only `lib/game/render/**` + `render_constants.dart` (new section), docs/08 + docs/14 W3 lines, tests
 - [ ] Factory background (brass, copper, steam), factory solid materials, pulley, conveyor, cog and electric-barrier art per the contract; art classes ready for the integrator to hook into the components
 
