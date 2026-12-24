@@ -1,0 +1,51 @@
+{
+  "schemaVersion": 1,
+  "id": "w3_003",
+  "worldId": "w3",
+  "index": 3,
+  "name": "Hitch a Ride",
+  "world": { "width": 10, "height": 17.78, "gravity": [0, 10] },
+
+  "launcher": { "position": [6.0, 2.0], "minAngle": -10, "maxAngle": 190 },
+
+  "payloads": [
+    { "id": "p1", "kind": "woodBox", "position": [0.8, 6.0] }
+  ],
+
+  "anchors": [],
+
+  "targets": [
+    { "id": "t1", "kind": "basket", "position": [8.3, 16.4], "size": [1.8, 1.6], "accepts": ["p1"] }
+  ],
+
+  "solids": [
+    { "id": "floor", "type": "box", "position": [5, 17.5], "size": [10, 0.6], "material": "metal" },
+    { "id": "wallL", "type": "box", "position": [0.15, 8.89], "size": [0.3, 17.78], "material": "metal" },
+    { "id": "wallR", "type": "box", "position": [9.85, 8.89], "size": [0.3, 17.78], "material": "metal" },
+    { "id": "tunnel", "type": "box", "position": [1.4, 5.2], "size": [2.2, 0.3], "material": "metal" },
+    { "id": "postL", "type": "box", "position": [7.3, 16.2], "size": [0.2, 2.0], "material": "metal" },
+    { "id": "postR", "type": "box", "position": [9.3, 16.2], "size": [0.2, 2.0], "material": "metal" }
+  ],
+
+  "mechanisms": [
+    { "id": "belt", "kind": "conveyor", "position": [2.15, 6.6], "size": [3.7, 0.4], "speed": 2.0 }
+  ],
+  "hazards": [
+    { "id": "h1", "kind": "spikes", "position": [3.75, 17.0], "size": [6.9, 0.4] },
+    { "id": "h3", "kind": "spikes", "position": [9.55, 17.0], "size": [0.3, 0.4] },
+    { "id": "h4", "kind": "spikes", "position": [9.6, 11.0], "size": [0.2, 8.0] },
+    { "id": "h2", "kind": "spikes", "position": [5.8, 8.1], "size": [2.0, 0.4] }
+  ],
+  "zones": [],
+  "gears": [
+    { "id": "g1", "position": [8.0, 7.0] }
+  ],
+
+  "deliveries": [
+    { "payloadId": "p1", "targetId": "t1" }
+  ],
+
+  "stars": { "maxMoves": 1 },
+
+  "tutorial": null
+}

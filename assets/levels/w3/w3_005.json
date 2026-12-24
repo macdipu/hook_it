@@ -1,0 +1,71 @@
+{
+  "schemaVersion": 1,
+  "id": "w3_005",
+  "worldId": "w3",
+  "index": 5,
+  "name": "Night Shift",
+  "world": { "width": 10, "height": 17.78, "gravity": [0, 10] },
+
+  "launcher": { "position": [4.0, 2.0], "minAngle": -10, "maxAngle": 190 },
+
+  "payloads": [
+    { "id": "p1", "kind": "woodBox", "position": [1.8, 9.0] }
+  ],
+
+  "anchors": [],
+
+  "targets": [
+    { "id": "t1", "kind": "basket", "position": [3.95, 16.4], "size": [1.2, 1.6], "accepts": ["p1"] }
+  ],
+
+  "solids": [
+    { "id": "floor", "type": "box", "position": [5, 17.5], "size": [10, 0.6], "material": "metal" },
+    { "id": "wallL", "type": "box", "position": [0.15, 8.89], "size": [0.3, 17.78], "material": "metal" },
+    { "id": "wallR", "type": "box", "position": [9.85, 8.89], "size": [0.3, 17.78], "material": "metal" },
+    { "id": "shelf", "type": "box", "position": [1.9, 9.55], "size": [1.3, 0.3], "material": "wood" },
+    { "id": "postL", "type": "box", "position": [3.25, 16.4], "size": [0.2, 1.6], "material": "metal" },
+    { "id": "hood", "type": "box", "position": [5.7, 11.2], "size": [2.0, 0.2], "material": "metal" },
+    { "id": "leg", "type": "box", "position": [4.65, 15.05], "size": [0.2, 4.3], "material": "metal" }
+  ],
+
+  "mechanisms": [
+    { "id": "belt", "kind": "conveyor", "position": [7.0, 12.7], "size": [4.6, 0.4], "speed": -1.5 },
+    {
+      "id": "lever1", "kind": "lever",
+      "position": [1.4, 3.6], "handleLength": 1.0,
+      "restAngle": 90, "triggerAngle": 45,
+      "links": [
+        { "targetId": "plate", "action": "close" },
+        { "targetId": "hatch", "action": "close" }
+      ]
+    },
+    {
+      "id": "plate", "kind": "gate",
+      "position": [3.2, 13.8], "size": [0.3, 3.0],
+      "openOffset": [-2.7, 0], "speed": 3.0, "startsOpen": true
+    },
+    {
+      "id": "hatch", "kind": "gate",
+      "position": [8.0, 11.2], "size": [2.6, 0.2],
+      "openOffset": [-2.9, 0], "speed": 3.0, "startsOpen": true
+    }
+  ],
+  "hazards": [
+    { "id": "beam", "kind": "electric", "from": [5.2, 3.0], "to": [5.2, 11.0] },
+    { "id": "h1", "kind": "spikes", "position": [1.7, 17.0], "size": [2.8, 0.4] },
+    { "id": "h3", "kind": "spikes", "position": [5.7, 11.0], "size": [2.0, 0.2] },
+    { "id": "h2", "kind": "spikes", "position": [9.6, 7.0], "size": [0.2, 10.0] }
+  ],
+  "zones": [],
+  "gears": [
+    { "id": "g1", "position": [6.2, 5.6] }
+  ],
+
+  "deliveries": [
+    { "payloadId": "p1", "targetId": "t1" }
+  ],
+
+  "stars": { "maxMoves": 2 },
+
+  "tutorial": null
+}

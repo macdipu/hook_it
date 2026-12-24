@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "id": "w3_004",
+  "worldId": "w3",
+  "index": 4,
+  "name": "Power Cut",
+  "world": { "width": 10, "height": 17.78, "gravity": [0, 10] },
+
+  "launcher": { "position": [1.5, 2.0], "minAngle": -30, "maxAngle": 120 },
+
+  "payloads": [
+    { "id": "p1", "kind": "woodBox", "position": [1.5, 6.0] }
+  ],
+
+  "anchors": [
+    { "id": "a1", "position": [5.0, 2.4] }
+  ],
+
+  "targets": [
+    { "id": "t1", "kind": "basket", "position": [8.55, 9.1], "size": [2.3, 1.4], "accepts": ["p1"] }
+  ],
+
+  "solids": [
+    { "id": "floor", "type": "box", "position": [5, 17.5], "size": [10, 0.6], "material": "metal" },
+    { "id": "wallL", "type": "box", "position": [0.15, 8.89], "size": [0.3, 17.78], "material": "metal" },
+    { "id": "wallR", "type": "box", "position": [9.85, 8.89], "size": [0.3, 17.78], "material": "metal" },
+    { "id": "pedestal", "type": "box", "position": [1.5, 6.6], "size": [1.2, 0.4], "material": "metal" },
+    { "id": "ledge", "type": "box", "position": [8.45, 10.0], "size": [2.5, 0.4], "material": "metal" },
+    { "id": "lip", "type": "box", "position": [7.3, 9.3], "size": [0.2, 1.0], "material": "metal" }
+  ],
+
+  "mechanisms": [],
+  "hazards": [
+    { "id": "beam", "kind": "electric", "from": [5.6, 0.6], "to": [5.6, 9.0], "period": 3.0 },
+    { "id": "h1", "kind": "spikes", "position": [5.0, 17.0], "size": [9.4, 0.4] },
+    { "id": "h2", "kind": "spikes", "position": [9.6, 5.0], "size": [0.2, 9.0] }
+  ],
+  "zones": [],
+  "gears": [
+    { "id": "g1", "position": [6.6, 6.4] }
+  ],
+
+  "deliveries": [
+    { "payloadId": "p1", "targetId": "t1" }
+  ],
+
+  "stars": { "maxMoves": 2 },
+
+  "tutorial": null
+}
