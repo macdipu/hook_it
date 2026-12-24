@@ -81,12 +81,17 @@ flutter:
     - assets/solutions/w1/
     - assets/levels/w2/
     - assets/solutions/w2/
+    - assets/levels/w3/
+    - assets/solutions/w3/
     - assets/images/common/high/
     - assets/images/common/standard/
     - assets/images/common/low/
     - assets/images/w2_forest/high/
     - assets/images/w2_forest/standard/
     - assets/images/w2_forest/low/
+    - assets/images/w3_factory/high/
+    - assets/images/w3_factory/standard/
+    - assets/images/w3_factory/low/
 
   # To add assets to your application, add an assets section, like this:
   # assets:

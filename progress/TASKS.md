@@ -328,6 +328,50 @@ Owns: `levels/briefs/w2_01{6..9}.md` + `w2_020.md`, `assets/levels/w2/w2_01{6..9
 Slots: 16 Challenge branch `breakForce` + wind · 17 Challenge water + lever gate + falling platform · 18 Expert two branches, order matters · 19 Expert 3–4 moves, three payloads · 20 **World boss "Old Oak"**: one tree machine with all four W2 mechanics plus a W1 lever/gate, 4–5 moves
 - [x] Briefs, levels, solutions; fuzz ≥ 180/200; difficulty report in the bands; notes file
 
+
+## World 3 (Factory), phase 1 (2026-12-24)
+Goal: W3 cycle A, `w3_001`–`w3_010`, unlock 45★ (manifest). Mechanics per docs/01 §7/§10: **conveyors** and **electric barriers** (exist), **pulleys** (stub today) and **cogs** (new; the docs/01 "rotating gear", named `cog` because `gears` are the collectibles). The docs/01 "moving wall" is the existing `platform` with `movement`. AN, AO and AP run in parallel; AQ starts when AN is merged.
+
+**Contract (frozen for phase 1; AN implements it, AO/AP/AQ code against it):**
+- `pulley`: existing fields (`platformA`, `platformB` as `{position, size}`, `ratio`, default 1) plus optional `travel` (m, default 2.0). Both platforms only move vertically, coupled every tick: B's displacement = −`ratio` × A's. A moves at most `travel` either way from its start. Unloaded or balanced it stays where it is; the heavier side (weight × lever arm by `ratio`) sinks. Payloads ride the platforms. Solid to the hook, not hookable.
+- `conveyor`: existing fields plus optional `running` (default `true`) and working `start` / `stop` / `toggle` links. Positive `speed` carries payloads toward +x. A belt that is never linked behaves exactly as today (AP relies on this).
+- `cog`: `id`, `kind`, `position` (centre, m), `radius` (m, to the tooth tips), `teeth` (default 8), `speed` (deg/s, positive = clockwise), `running` (default `true`), `start` / `stop` / `toggle` links. A kinematic toothed wheel that pushes payloads; its angle is a pure function of the running ticks. Solid to the hook, not hookable, harmless.
+
+**Lane rules:** as in Cycle B (own worktree and branch; own manifest ids only; docs/07 rows in `progress/notes/<id>.md`; run the tools one at a time in a worktree). Level names must be unique across all worlds.
+
+**Target bands (`tool/difficulty_report.dart`, seed 1); every level fuzzes ≥ 180/200:**
+| Slots | Tightest ticks | ±12 t |
+|---|---|---|
+| 1–2 Teach | 24–34 | 65–85 % |
+| 3–4 Practice | 20–30 | 60–80 % |
+| 5 Combine | 18–26 | 55–70 % |
+| 6–7 Introduce | 22–32 | 60–80 % |
+| 8 Challenge | 16–24 | 50–65 % |
+| 9 Expert | 15–20 | 45–60 % |
+| 10 Mini-boss | 13–18 | 40–55 % |
+
+## AN: Pulley, conveyor links, cog
+**IN PROGRESS (claude agent, chowdhury, 2026-12-24)**
+Owns: `lib/game/components/mechanisms/{pulley,conveyor,cog}_component.dart`, parser/model/validator additions in `lib/levels/**`, `lib/core/constants/` (new section), mechanism wiring in `lib/game/level_factory.dart` and world rules as needed, docs/03 + docs/04 + docs/05 sections, new ADR + index, sandbox additions, tests
+- [ ] Contract above implemented, deterministic, all existing replays unchanged; placeholder rendering
+
+## AO: Factory art kit
+**IN PROGRESS (claude agent, chowdhury, 2026-12-24)**
+Owns: `art/**`, `tool/art/**`, `assets/images/w3_factory/**`, ADD-only `lib/game/render/**` + `render_constants.dart` (new section), docs/08 + docs/14 W3 lines, tests
+- [ ] Factory background (brass, copper, steam), factory solid materials, pulley, conveyor, cog and electric-barrier art per the contract; art classes ready for the integrator to hook into the components
+
+## AP: W3 plan + levels w3_001–w3_005 (existing mechanics)
+**IN PROGRESS (claude agent, chowdhury, 2026-12-24)**
+Owns: `levels/briefs/w3_00{1..5}.md`, `assets/levels/w3/w3_00{1..5}.json`, their solutions, `progress/notes/AP.md`, own manifest ids
+Slots: 1 Teach **conveyor** · 2 Teach **electric barrier** (cuts the rope, not the payload) · 3 Practice conveyor · 4 Practice pulsed barrier (`period`) · 5 Combine conveyor + barrier + lever/gate or moving wall. No `running` or conveyor links, pulley or cog
+- [ ] Briefs, levels, solutions; fuzz ≥ 180/200; difficulty report in the bands; notes file
+
+## AQ: Levels w3_006–w3_010 (new mechanics)
+**BLOCKED (AN)**
+Owns: `levels/briefs/w3_0{06..10}.md`, `assets/levels/w3/w3_0{06..10}.json`, their solutions, `progress/notes/AQ.md`, own manifest ids
+Slots: 6 Introduce **pulley** · 7 Introduce **cog** · 8 Challenge linked conveyor + barrier · 9 Expert pulley + cog, 3–4 moves · 10 **Mini-boss** using all four W3 mechanics
+- [ ] Briefs, levels, solutions; fuzz ≥ 180/200; difficulty report in the bands; notes file
+
 ---
 
 ## Requests (cross-lane changes for the integrator)
