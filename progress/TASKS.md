@@ -372,6 +372,30 @@ Owns: `levels/briefs/w3_0{06..10}.md`, `assets/levels/w3/w3_0{06..10}.json`, the
 Slots: 6 Introduce **pulley** · 7 Introduce **cog** · 8 Challenge linked conveyor + barrier · 9 Expert pulley + cog, 3–4 moves · 10 **Mini-boss** using all four W3 mechanics
 - [ ] Briefs, levels, solutions; fuzz ≥ 180/200; difficulty report in the bands; notes file
 
+## World 3 (Factory), phase 2: cycle B (2026-12-24)
+Goal: `w3_011`–`w3_020`, ending in the World 3 boss; this completes the 60 launch levels. No new engine code. Contract and lane rules as in phase 1. AQ's mini-boss may still be in progress, so the bands continue from the phase-1 table rather than from its result.
+
+**Target bands (`tool/difficulty_report.dart`, seed 1); every level fuzzes ≥ 180/200:**
+| Slots | Tightest ticks | ±12 t |
+|---|---|---|
+| 11–12 Practice | 20–28 | 55–75 % |
+| 13–14 Combine | 18–26 | 55–70 % |
+| 15–17 Challenge | 16–22 | 50–65 % |
+| 18–19 Expert | 14–18 | 45–60 % |
+| 20 Boss | 12–16 | 40–55 % |
+
+## AR: Levels w3_011–w3_015
+**IN PROGRESS (claude agent, chowdhury, 2026-12-24)**
+Owns: `levels/briefs/w3_01{1..5}.md`, `assets/levels/w3/w3_01{1..5}.json`, their solutions, `progress/notes/AR.md`, own manifest ids
+Slots: 11 Practice pulley with `ratio` ≠ 1 · 12 Practice cog that a lever or button starts or stops · 13 Combine pulley + conveyor · 14 Combine cog + pulsed barrier · 15 Challenge two payloads by tag on linked belts
+- [ ] Briefs, levels, solutions; fuzz ≥ 180/200; difficulty report in the bands; notes file
+
+## AS: Levels w3_016–w3_020 (world boss)
+**IN PROGRESS (claude agent, chowdhury, 2026-12-24)**
+Owns: `levels/briefs/w3_01{6..9}.md` + `w3_020.md`, `assets/levels/w3/w3_01{6..9}.json` + `w3_020.json`, their solutions, `progress/notes/AS.md`, own manifest ids
+Slots: 16 Challenge pulley as a lift or counterweight past a hazard · 17 Challenge moving wall (`platform`) + barrier · 18 Expert chain reaction (barrel, seesaw or spring with a World 3 mechanism) · 19 Expert 3–4 moves, order matters · 20 **World boss**: one large factory machine with all four World 3 mechanics and a World 1 lever or button, 4–5 moves
+- [ ] Briefs, levels, solutions; fuzz ≥ 180/200; difficulty report in the bands; notes file
+
 ---
 
 ## Requests (cross-lane changes for the integrator)
