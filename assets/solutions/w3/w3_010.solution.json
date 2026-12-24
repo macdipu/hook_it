@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "levelId": "w3_010",
+  "recordedWith": "1.0.0+1",
+  "expect": { "result": "won", "maxTick": 1100, "moves": 3 },
+  "commands": [
+    { "t": 20, "type": "fire", "angle": 2.6430000000000002 },
+    { "t": 52, "type": "reelStart" },
+    { "t": 74, "type": "release" },
+    { "t": 350, "type": "fire", "angle": 2.0300000000000002 },
+    { "t": 380, "type": "reelStart" },
+    { "t": 402, "type": "reelStop" },
+    { "t": 433, "type": "release" },
+    { "t": 490, "type": "fire", "angle": 0.0 },
+    { "t": 516, "type": "reelStart" },
+    { "t": 548, "type": "reelStop" },
+    { "t": 595, "type": "release" }
+  ]
+}

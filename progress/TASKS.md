@@ -367,10 +367,10 @@ Slots: 1 Teach **conveyor** · 2 Teach **electric barrier** (cuts the rope, not 
 - [x] Briefs, levels, solutions; fuzz ≥ 180/200; difficulty report in the bands; notes file
 
 ## AQ: Levels w3_006–w3_010 (new mechanics)
-**IN PROGRESS (claude agent, chowdhury, 2026-12-24)**
+**REVIEW (wp/aq-w3-006-010)**
 Owns: `levels/briefs/w3_0{06..10}.md`, `assets/levels/w3/w3_0{06..10}.json`, their solutions, `progress/notes/AQ.md`, own manifest ids
 Slots: 6 Introduce **pulley** · 7 Introduce **cog** · 8 Challenge linked conveyor + barrier · 9 Expert pulley + cog, 3–4 moves · 10 **Mini-boss** using all four W3 mechanics
-- [ ] Briefs, levels, solutions; fuzz ≥ 180/200; difficulty report in the bands; notes file
+- [x] Briefs, levels, solutions; fuzz ≥ 180/200; difficulty report in the bands; notes file
 
 ## World 3 (Factory), phase 2: cycle B (2026-12-24)
 Goal: `w3_011`–`w3_020`, ending in the World 3 boss; this completes the 60 launch levels. No new engine code. Contract and lane rules as in phase 1. AQ's mini-boss may still be in progress, so the bands continue from the phase-1 table rather than from its result.

@@ -17,3 +17,7 @@ Append-only. Written by `bash scripts/session.sh end "summary" "next"`.
 ### 2026-12-24 03:34 · machine: chowdhury · branch: wp/aj-w1-011-015@ca43292
 - **Summary:** AJ: built W1 cycle B w1_011-w1_015 (moving anchor, pressure plate, seesaw catapult, spring pad, plate+door combine) with briefs, solutions and progress/notes/AJ.md; fuzz 198/200/200/200/186; w1_013 easier than band, w1_015 +-12t 75%
 - **Next:** Integrator: merge wp/aj-w1-011-015, fold progress/notes/AJ.md into docs/07; playtest w1_013 and w1_015 difficulty
+
+### 2026-12-24 09:52 · machine: chowdhury · branch: wp/aq-w3-006-010@35d7280
+- **Summary:** WP AQ: World 3 levels w3_006-w3_010 (pulley, cog, linked belt, mini-boss) built, all in band, check.sh green
+- **Next:** Integrator: merge wp/aq-w3-006-010, move notes/AQ.md rows into docs/07
