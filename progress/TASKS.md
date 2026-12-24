@@ -351,9 +351,9 @@ Goal: W3 cycle A, `w3_001`–`w3_010`, unlock 45★ (manifest). Mechanics per do
 | 10 Mini-boss | 13–18 | 40–55 % |
 
 ## AN: Pulley, conveyor links, cog
-**REVIEW (wp/an-w3-mechanisms)**
+**DONE (2026-12-24)** · merged · ADR-0021, docs/04 §8.3; L014 (cog tip speed); pulley platforms pass through solids
 Owns: `lib/game/components/mechanisms/{pulley,conveyor,cog}_component.dart`, parser/model/validator additions in `lib/levels/**`, `lib/core/constants/` (new section), mechanism wiring in `lib/game/level_factory.dart` and world rules as needed, docs/03 + docs/04 + docs/05 sections, new ADR + index, sandbox additions, tests
-- [ ] Contract above implemented, deterministic, all existing replays unchanged; placeholder rendering
+- [x] Contract above implemented, deterministic, all existing replays unchanged; placeholder rendering
 
 ## AO: Factory art kit
 **IN PROGRESS (claude agent, chowdhury, 2026-12-24)**
@@ -367,7 +367,7 @@ Slots: 1 Teach **conveyor** · 2 Teach **electric barrier** (cuts the rope, not 
 - [ ] Briefs, levels, solutions; fuzz ≥ 180/200; difficulty report in the bands; notes file
 
 ## AQ: Levels w3_006–w3_010 (new mechanics)
-**BLOCKED (AN)**
+**IN PROGRESS (claude agent, chowdhury, 2026-12-24)**
 Owns: `levels/briefs/w3_0{06..10}.md`, `assets/levels/w3/w3_0{06..10}.json`, their solutions, `progress/notes/AQ.md`, own manifest ids
 Slots: 6 Introduce **pulley** · 7 Introduce **cog** · 8 Challenge linked conveyor + barrier · 9 Expert pulley + cog, 3–4 moves · 10 **Mini-boss** using all four W3 mechanics
 - [ ] Briefs, levels, solutions; fuzz ≥ 180/200; difficulty report in the bands; notes file
