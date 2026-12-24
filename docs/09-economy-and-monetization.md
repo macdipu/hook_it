@@ -41,7 +41,7 @@ Rough income: 60 launch levels × (50 + 60 + 30) ≈ **8,400 coins** for a perfe
 
 A completionist should be able to afford about 60–70% of launch cosmetics through play alone.
 
-**As built:** the shop screen is not built yet (Home shows "coming soon"). The purchase path exists: `CosmeticsCubit.purchase` / `WalletCubit.spend(itemId, price)` → `ProgressRepository.purchase`, which spends and grants in one write.
+**As built:** `ShopScreen` (`/shop`, from Home) with one shelf per slot, filled from `kCosmeticCatalogue` (`lib/core/cosmetics/cosmetic_catalogue.dart`): 24 items for 13,950 coins, so the 8,400 coins of 60 perfect levels buy about 60 %. Tapping an item asks before it spends, then wears it; owned items are worn at a tap. To add an item, add it to the catalogue and name it in `cosmeticName`; an outfit also needs a model and an icon with its id. The purchase path: `CosmeticsCubit.purchase` / `WalletCubit.spend(itemId, price)` → `ProgressRepository.purchase`, which spends and grants in one write.
 
 ## 4. Hints
 

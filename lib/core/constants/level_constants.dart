@@ -20,3 +20,6 @@ const int kMaxCogTeeth = 24;
 /// Above this tooth-tip speed (m/s) a cog gets a warning (L014): the tips
 /// then move more than 0.1 m per tick and knock payloads through walls.
 const double kMaxCogTipSpeed = 6;
+
+/// Extra ticks a printed solution allows after its winning tick.
+const int kSolutionTickMargin = 60;

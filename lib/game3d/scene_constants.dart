@@ -45,3 +45,7 @@ const double kSceneRopeRadius = 0.05;
 
 /// Turns of a collectible gear, radians per second.
 const double kSceneGearSpin = 2.4;
+
+/// How much brighter a hook or launcher skin is than its paint, because the
+/// paint multiplies grey steel.
+const double kSceneSkinLift = 1.7;

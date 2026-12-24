@@ -31,6 +31,7 @@ abstract class PlayerProgress with _$PlayerProgress {
     @Default(0) int coins,
     @Default(<String>{}) Set<String> ownedCosmetics,
     @Default(CosmeticLoadout()) CosmeticLoadout loadout,
+    @Default(<String>{}) Set<String> seenMechanics,
     @Default(1) int schemaVersion,
   }) = _PlayerProgress;
 

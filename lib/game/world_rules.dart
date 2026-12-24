@@ -11,6 +11,7 @@ import 'package:hook_it/game/components/mechanisms/falling_platform_component.da
 import 'package:hook_it/game/components/mechanisms/lever_component.dart';
 import 'package:hook_it/game/components/mechanisms/spring_component.dart';
 import 'package:hook_it/game/components/payloads/payload_component.dart';
+import 'package:hook_it/game/events/visual_event.dart' show MechanismAct;
 import 'package:hook_it/game/level_entities.dart';
 import 'package:hook_it/game/tick_rules.dart';
 import 'package:hook_it/levels/model/entity_defs.dart';
@@ -33,6 +34,8 @@ final class WorldTickReport {
     this.events = const [],
     this.fallingPlatforms = const [],
     this.brokenBranches = const [],
+    this.removedAt = const {},
+    this.acts = const [],
   });
 
   /// The tick this report is about.
@@ -62,6 +65,13 @@ final class WorldTickReport {
   /// Branches that snapped this tick, in file order. A rope hanging from
   /// one of them is cut by the simulation rules.
   final List<EntityId> brokenBranches;
+
+  /// Where each payload was that was destroyed or left the world this tick;
+  /// for effects only.
+  final Map<EntityId, Vector2> removedAt;
+
+  /// What the mechanisms did this tick; for effects only.
+  final List<(EntityId, MechanismAct)> acts;
 }
 
 /// The level-object rules run inside each fixed tick (docs/03 §2.2, §2.9).
@@ -94,6 +104,8 @@ class WorldRules implements TickRules {
   final Set<EntityId> _lostPayloads = {};
   final Set<EntityId> _collectedGears = {};
   final Map<EntityId, double> _gravityScales = {};
+  final Map<EntityId, Vector2> _removedAt = {};
+  final List<(EntityId, MechanismAct)> _acts = [];
 
   /// Payloads destroyed or out of bounds so far.
   Set<EntityId> get lostPayloads => Set.unmodifiable(_lostPayloads);
@@ -187,6 +199,8 @@ class WorldRules implements TickRules {
 
   @override
   void postStep(int tick) {
+    _removedAt.clear();
+    _acts.clear();
     _record();
     final events = contacts.drain();
     final destroyed = <EntityId>{};
@@ -282,7 +296,11 @@ class WorldRules implements TickRules {
     for (final mechanism in entities.mechanisms.values) {
       switch (mechanism) {
         case final LeverComponent lever:
+          final wasFired = lever.fired;
           lever.takeTriggeredLinks().forEach(_applyLink);
+          if (lever.fired && !wasFired) {
+            _acts.add((lever.id, MechanismAct.lever));
+          }
         case final ButtonComponent button:
           _updateButton(button);
         case _:
@@ -296,9 +314,15 @@ class WorldRules implements TickRules {
     for (final mechanism in entities.mechanisms.values) {
       switch (mechanism) {
         case final FallingPlatformComponent platform:
-          if (platform.updateFall(tick)) falling.add(platform.id);
+          if (platform.updateFall(tick)) {
+            falling.add(platform.id);
+            _acts.add((platform.id, MechanismAct.gaveWay));
+          }
         case final BranchComponent branch:
-          if (branch.checkBreak(tick)) broken.add(branch.id);
+          if (branch.checkBreak(tick)) {
+            broken.add(branch.id);
+            _acts.add((branch.id, MechanismAct.gaveWay));
+          }
         case _:
           break;
       }
@@ -351,6 +375,8 @@ class WorldRules implements TickRules {
       events: List.unmodifiable(events),
       fallingPlatforms: List.unmodifiable(falling),
       brokenBranches: List.unmodifiable(broken),
+      removedAt: Map.unmodifiable(_removedAt),
+      acts: List.unmodifiable(_acts),
     );
   }
 
@@ -382,6 +408,7 @@ class WorldRules implements TickRules {
     final impulse = mechanism.fire(tick);
     if (impulse != null) {
       entities.payloads[other.id]!.body.applyLinearImpulse(impulse);
+      _acts.add((spring.id, MechanismAct.spring));
     }
     return true;
   }
@@ -414,11 +441,14 @@ class WorldRules implements TickRules {
     final pressed = mass >= button.def.massThreshold;
     if (pressed == button.pressed) return;
     button.pressed = pressed;
+    _acts.add((button.id, MechanismAct.button));
     (pressed ? button.def.links : button.releaseLinks).forEach(_applyLink);
   }
 
-  void _applyLink(LinkDef link) =>
-      entities.mechanisms[link.targetId]?.applyLink(link.action);
+  void _applyLink(LinkDef link) {
+    entities.mechanisms[link.targetId]?.applyLink(link.action);
+    _acts.add((link.targetId, MechanismAct.machine));
+  }
 
   /// Pushes every dynamic payload and mechanism body within [kBlastRadius]
   /// of [barrel] away with `kBlastImpulse * (1 - d / r)` (docs/03 §2.8).
@@ -455,6 +485,7 @@ class WorldRules implements TickRules {
   void _removePayload(EntityId id) {
     if (!_lostPayloads.add(id)) return;
     final payload = entities.payloads[id]!;
+    _removedAt[id] = payload.body.worldCenterOfMass.clone();
     world.destroyBody(payload.body);
     payload.removeFromParent();
   }
@@ -470,7 +501,18 @@ class WorldRules implements TickRules {
       _pair(e.shapeA, e.shapeB, ContactEnded.new);
     }
     for (final e in contactEvents.hit) {
-      _pair(e.shapeA, e.shapeB, (a, b) => ContactHit(a, b, e.approachSpeed));
+      _pair(e.shapeA, e.shapeB, (a, b) {
+        final (at, normal) = (e.point, e.normal);
+        return ContactHit(
+          a,
+          b,
+          e.approachSpeed,
+          pointX: at.x,
+          pointY: at.y,
+          normalX: normal.x,
+          normalY: normal.y,
+        );
+      });
     }
     final sensorEvents = physics.sensorEvents;
     for (final e in sensorEvents.begin) {

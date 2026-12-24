@@ -8,6 +8,7 @@ import 'package:flame_3d/core.dart';
 import 'package:hook_it/core/constants/gameplay_constants.dart';
 import 'package:hook_it/core/constants/payload_specs.dart';
 import 'package:hook_it/core/constants/render_constants.dart';
+import 'package:hook_it/core/cosmetics/cosmetic_catalogue.dart';
 import 'package:hook_it/game/components/anchors/anchor_component.dart';
 import 'package:hook_it/game/components/collectibles/gear_component.dart';
 import 'package:hook_it/game/components/hook/hook_projectile.dart';
@@ -15,6 +16,7 @@ import 'package:hook_it/game/components/hook/rope_renderer.dart';
 import 'package:hook_it/game/components/launcher/launcher_component.dart';
 import 'package:hook_it/game/components/payloads/payload_component.dart';
 import 'package:hook_it/game/components/targets/target_component.dart';
+import 'package:hook_it/game/render/game_loadout.dart';
 import 'package:hook_it/game3d/mesh_builder.dart';
 import 'package:hook_it/game3d/scene_assets.dart';
 import 'package:hook_it/game3d/scene_constants.dart';
@@ -31,6 +33,22 @@ const Map<PayloadKind, String> kPayloadModels = {
   PayloadKind.boomBarrel: 'boom_barrel',
   PayloadKind.iceBlock: 'ice_block',
 };
+
+/// Paints [node] with a hook or launcher [skin]; the free one changes
+/// nothing. The tint multiplies the model's own colours, so it is lifted a
+/// little to keep the metal bright.
+void wearSkin(SceneNode node, CosmeticItem skin) {
+  final c = skin.colors.firstOrNull;
+  if (c == null) return;
+  node
+    ..tint.setValues(
+      c.r * kSceneSkinLift,
+      c.g * kSceneSkinLift,
+      c.b * kSceneSkinLift,
+      1,
+    )
+    ..emission = skin.glow;
+}
 
 /// A payload; pulses while the player has not made a move yet.
 class PayloadView extends EntityView {
@@ -60,7 +78,22 @@ class PayloadView extends EntityView {
   @override
   void sync(SceneFrame frame) {
     final pose = component.visualPose;
-    _node.place(pose.x, pose.y, angle: pose.angle);
+    final squash = component.squash;
+    if (squash.isActive) {
+      // Flattened along the hit, whichever way the body is turned. The scene
+      // turns the other way round (y up).
+      final turn = pose.angle - squash.angle;
+      _node.place(
+        pose.x,
+        pose.y,
+        angle: pose.angle,
+        local: Matrix4.rotationZ(turn)
+          ..scaleByDouble(squash.along, squash.across, squash.across, 1)
+          ..rotateZ(-turn),
+      );
+    } else {
+      _node.place(pose.x, pose.y, angle: pose.angle);
+    }
     final pulse = beckons() ? 0.10 + 0.10 * math.sin(frame.seconds * 5) : 0.0;
     _node.flash.setValues(1, 0.95, 0.7, pulse);
   }
@@ -168,10 +201,21 @@ class GearView extends EntityView {
 /// The launcher with Hookie sitting on it.
 class LauncherView extends EntityView {
   /// Creates the view of [component]; [status] drives Hookie's mood.
-  LauncherView(this.component, SceneKit kit, {required this.status})
-    : _base = kit['launcher_base'].node(),
-      _turret = kit['launcher_turret'].node(),
-      _hookie = kit['hookie'].node();
+  /// Its paint and Hookie's outfit come from [loadout].
+  LauncherView(
+    this.component,
+    SceneKit kit, {
+    required this.status,
+    GameLoadout loadout = const GameLoadout(),
+  }) : _hat = kit.models[loadout.outfit]?.node(),
+       _base = kit['launcher_base'].node(),
+       _turret = kit['launcher_turret'].node(),
+       _hookie = kit['hookie'].node() {
+    final skin = cosmeticItem(CosmeticSlot.launcher, loadout.launcher);
+    for (final node in [_base, _turret]) {
+      wearSkin(node, skin);
+    }
+  }
 
   /// The launcher.
   final LauncherComponent component;
@@ -182,11 +226,12 @@ class LauncherView extends EntityView {
   final SceneNode _base;
   final SceneNode _turret;
   final SceneNode _hookie;
+  final SceneNode? _hat;
   double _look = 0;
   double _mood = 0;
 
   @override
-  late final List<SceneNode> nodes = [_base, _turret, _hookie];
+  late final List<SceneNode> nodes = [_base, _turret, _hookie, ?_hat];
 
   @override
   bool get isGone => !component.body.isValid;
@@ -224,6 +269,8 @@ class LauncherView extends EntityView {
         ..rotateX(math.sin(aim) * 0.3 + math.max(0, -_mood) * 0.35)
         ..scaleByDouble(1.05 / squash, 1.05 * squash, 1.05, 1),
     );
+    // Hats are modelled in Hookie's own frame.
+    _hat?.matrix.setFrom(_hookie.matrix);
   }
 }
 
@@ -236,18 +283,21 @@ class RopeView extends EntityView {
     required this.launcher,
     required this.payloadRadius,
     required SceneKit kit,
+    GameLoadout loadout = const GameLoadout(),
   }) : _claw = kit['hook'].node(),
        _links = [
          for (var i = 0; i < kRopeVisualSegments - 1; i++)
            SceneNode(MeshBuilder.cylinder(), texture: SceneAssets.matt),
        ] {
+    wearSkin(_claw, cosmeticItem(CosmeticSlot.hook, loadout.hook));
+    final skin = cosmeticItem(CosmeticSlot.rope, loadout.rope);
     for (final (i, link) in _links.indexed) {
-      // Two-tone, so the rope reads as twisted and its motion is visible.
-      if (i.isEven) {
-        link.tint.setValues(0.95, 0.76, 0.42, 1);
-      } else {
-        link.tint.setValues(0.82, 0.58, 0.28, 1);
-      }
+      // Alternating colours, so the rope reads as twisted and its motion is
+      // visible.
+      final c = skin.colors[i % skin.colors.length];
+      link
+        ..tint.setValues(c.r, c.g, c.b, 1)
+        ..emission = skin.glow;
     }
   }
 

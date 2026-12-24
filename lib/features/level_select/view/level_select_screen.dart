@@ -31,7 +31,13 @@ class LevelSelectScreen extends StatelessWidget {
     );
     return Scaffold(
       body: SceneBackdrop(
-        image: UiArt.room(resolveWorldTheme(levelId: '', worldId: worldId)),
+        image: UiArt.room(
+          resolveWorldTheme(
+            levelId: '',
+            worldId: worldId,
+            manifest: state.manifest,
+          ),
+        ),
         veil: const [Color(0x66100804), Color(0x80100804)],
         child: SafeArea(
           child: Column(

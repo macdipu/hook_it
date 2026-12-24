@@ -1,9 +1,16 @@
 import 'dart:async';
+import 'dart:convert';
 import 'dart:math' as math;
 
+import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
+import 'package:hook_it/core/constants/flags.dart';
+import 'package:hook_it/core/constants/level_constants.dart';
+import 'package:hook_it/core/feedback/feedback_sink.dart';
 import 'package:hook_it/game/hook_it_game.dart';
 import 'package:hook_it/game/hook_it_game_controller.dart';
 import 'package:hook_it/game/render/game_presentation.dart';
+import 'package:hook_it/game/render/world_theme.dart';
 import 'package:hook_it/levels/level_repository.dart';
 import 'package:hook_it/levels/model/level_definition.dart';
 import 'package:hook_it/simulation/command_log.dart';
@@ -34,12 +41,16 @@ class GameController implements HookItGameController, GamePresentationTarget {
     this.levels,
     GamePresentation presentation = const GamePresentation(),
     bool guided = false,
+    FeedbackSink? feedback,
+    WorldTheme? theme,
   }) {
     _game = HookItGame(
       level: level,
       onEvent: _forward,
       presentation: presentation,
       guided: guided,
+      feedback: feedback,
+      theme: theme,
     );
   }
 
@@ -48,17 +59,23 @@ class GameController implements HookItGameController, GamePresentationTarget {
   ///
   /// [presentation] is read once per controller, when it is created, so
   /// every level starts with the player's current settings and cosmetics.
+  /// [feedback] gets the sounds and vibrations, and turns on the impact
+  /// effects. [themeOf] picks the look of a level (from the manifest).
   /// [guided] turns on the start gate, tutorial prompts and nudges.
   static HookItGameControllerFactory factory({
     LevelRepository? levels,
     GamePresentation Function()? presentation,
     bool guided = false,
+    FeedbackSink? feedback,
+    WorldTheme Function(LevelDefinition level)? themeOf,
   }) =>
       (level) => GameController(
         level,
         levels: levels,
         presentation: presentation?.call() ?? const GamePresentation(),
         guided: guided,
+        feedback: feedback,
+        theme: themeOf?.call(level),
       );
 
   @override
@@ -71,6 +88,9 @@ class GameController implements HookItGameController, GamePresentationTarget {
   final StreamController<GameEvent> _events = StreamController.broadcast();
   Future<Solution?>? _solution;
 
+  /// Whether the recorded solution is playing, not the player.
+  bool _autoplaying = false;
+
   @override
   HookItGame get game => _game;
 
@@ -78,6 +98,10 @@ class GameController implements HookItGameController, GamePresentationTarget {
   Stream<GameEvent> get events => _events.stream;
 
   void _forward(GameEvent event) {
+    if (event is LevelReset) _autoplaying = false;
+    if (kDebugTools && event is LevelWon && !_autoplaying) {
+      _printSolution(event);
+    }
     if (!_events.isClosed) _events.add(event);
   }
 
@@ -114,8 +138,27 @@ class GameController implements HookItGameController, GamePresentationTarget {
     final solution = await (_solution ??= _loadSolution());
     if (solution == null || _game.isDestroyed) return;
     await _game.resetLevel();
+    _autoplaying = true;
     _game.dismissCoach();
     solution.commands.forEach(_game.enqueue);
+  }
+
+  /// Prints the winning commands as a solution file, for new levels
+  /// (docs/07-level-design-guide.md §3). DEBUG_TOOLS builds only.
+  void _printSolution(LevelWon won) {
+    final solution = Solution.fromLog(
+      _game.rules.log,
+      levelId: level.id,
+      recordedWith: 'debug',
+      expectation: SolutionExpectation(
+        result: SolutionResult.won,
+        maxTick: won.tick + kSolutionTickMargin,
+        moves: won.moves,
+      ),
+    );
+    final text = const JsonEncoder.withIndent('  ').convert(solution.toJson());
+    unawaited(Clipboard.setData(ClipboardData(text: text)).catchError((_) {}));
+    debugPrint('Solution of ${level.id} (also on the clipboard):\n$text');
   }
 
   Future<Solution?> _loadSolution() async {

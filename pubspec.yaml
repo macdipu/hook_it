@@ -91,6 +91,8 @@ flutter:
     - assets/solutions/w3/
     - assets/shaders/
     - assets/images/ui/
+    - assets/audio/sfx/
+    - assets/audio/music/
     - assets/models/
     - assets/models/tiles/
     - assets/models/backdrops/

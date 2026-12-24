@@ -77,6 +77,17 @@ class WorldMapScreen extends StatelessWidget {
                                 ].fold(0, (a, b) => a + b),
                               ),
                             ),
+                          Padding(
+                            padding: const EdgeInsets.symmetric(vertical: 8),
+                            child: Text(
+                              l10n.worldMore,
+                              textAlign: TextAlign.center,
+                              style: outlinedText(
+                                18,
+                                color: HookItColors.panel,
+                              ),
+                            ),
+                          ),
                         ],
                       ),
                     ),
@@ -109,7 +120,7 @@ class _WorldCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final theme = resolveWorldTheme(levelId: '', worldId: world.id);
+    final theme = WorldTheme.byName(world.theme) ?? WorldTheme.workshop;
     final open = unlocked ? () => context.push(Routes.world(world.id)) : null;
     return Semantics(
       button: true,

@@ -58,11 +58,11 @@ void main() {
     expect(find.byKey(const Key('settings_left_handed')), findsOneWidget);
   });
 
-  testWidgets('Shop shows a coming-soon message', (tester) async {
+  testWidgets('Shop opens from Home', (tester) async {
     await _pumpApp(tester);
     await tester.tap(find.byKey(const Key('home_shop')));
-    await tester.pump();
-    expect(find.text('The shop opens soon.'), findsOneWidget);
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('shop_outfit_hat_party')), findsOneWidget);
   });
 
   testWidgets('a level without a controller shows a friendly error', (

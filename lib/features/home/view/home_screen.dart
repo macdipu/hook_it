@@ -1,10 +1,8 @@
-import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hook_it/app/router.dart';
 import 'package:hook_it/app/theme.dart';
-import 'package:hook_it/app_state/wallet_cubit.dart';
+import 'package:hook_it/features/common/widgets/coin_chip.dart';
 import 'package:hook_it/features/common/widgets/game_button.dart';
-import 'package:hook_it/features/common/widgets/game_panel.dart';
 import 'package:hook_it/features/common/widgets/scene_backdrop.dart';
 import 'package:hook_it/l10n/app_localizations.dart';
 import 'package:material_ui/material_ui.dart';
@@ -42,7 +40,7 @@ class HomeScreen extends StatelessWidget {
                   children: [
                     const Align(
                       alignment: AlignmentDirectional.topEnd,
-                      child: _Coins(),
+                      child: CoinChip(textKey: Key('home_coins')),
                     ),
                     const SizedBox(height: 8),
                     const Flexible(child: FittedBox(child: _Logo())),
@@ -71,11 +69,7 @@ class HomeScreen extends StatelessWidget {
                             label: l10n.homeShop,
                             color: HookItColors.teal,
                             fontSize: 18,
-                            onPressed: () => ScaffoldMessenger.of(context)
-                              ..hideCurrentSnackBar()
-                              ..showSnackBar(
-                                SnackBar(content: Text(l10n.shopComingSoon)),
-                              ),
+                            onPressed: () => context.push(Routes.shop),
                           ),
                         ),
                         Expanded(
@@ -150,33 +144,6 @@ class _Logo extends StatelessWidget {
             ),
           ),
         ],
-      ),
-    );
-  }
-}
-
-class _Coins extends StatelessWidget {
-  const _Coins();
-
-  @override
-  Widget build(BuildContext context) {
-    final coins = context.select<WalletCubit, int>((c) => c.state.coins);
-    return Semantics(
-      label: AppLocalizations.of(context).coinsLabel(coins),
-      excludeSemantics: true,
-      child: GameChip(
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          spacing: 6,
-          children: [
-            const Icon(Icons.monetization_on, color: HookItColors.gold),
-            Text(
-              '$coins',
-              key: const Key('home_coins'),
-              style: outlinedText(18),
-            ),
-          ],
-        ),
       ),
     );
   }

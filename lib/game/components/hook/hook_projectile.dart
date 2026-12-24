@@ -79,7 +79,11 @@ class HookProjectile extends Component {
   static final Paint _linePaint = Paint()
     ..color = const Color(0xFFEDE3CF)
     ..strokeWidth = 0.04;
-  static final Paint _headPaint = Paint()..color = const Color(0xFFB8C0C8);
+  final Paint _headPaint = Paint()..color = const Color(0xFFB8C0C8);
+
+  /// The colour of the hook, as equipped.
+  Color get color => _headPaint.color;
+  set color(Color value) => _headPaint.color = value;
 
   /// Radius of the drawn hook head, in metres (cosmetic).
   static const double headRadius = 0.12;

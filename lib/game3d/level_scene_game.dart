@@ -5,6 +5,7 @@ import 'package:flame_3d/camera.dart';
 import 'package:flame_3d/game.dart';
 import 'package:flame_3d/resources.dart';
 import 'package:hook_it/core/constants/payload_specs.dart';
+import 'package:hook_it/core/cosmetics/cosmetic_catalogue.dart';
 import 'package:hook_it/game/hook_it_game.dart';
 import 'package:hook_it/game/level_entities.dart';
 import 'package:hook_it/game3d/mesh_builder.dart';
@@ -52,7 +53,11 @@ class LevelSceneGame extends FlameGame3D<World3D, SceneCamera> {
 
   /// Loads what [level2d]'s level needs and creates its scene.
   static Future<LevelSceneGame> open(HookItGame level2d) async {
-    final names = _modelsOf(level2d.level).toList();
+    final outfit = cosmeticItem(
+      CosmeticSlot.outfit,
+      level2d.presentation.loadout.outfit,
+    );
+    final names = [..._modelsOf(level2d.level), if (!outfit.isFree) outfit.id];
     final tiles = {
       for (final solid in level2d.level.solids)
         tileNameFor(solid.material, level2d.theme),
@@ -175,13 +180,19 @@ class LevelSceneGame extends FlameGame3D<World3D, SceneCamera> {
                 rules.status is InProgress &&
                 !rules.ropeRules.state.isAttached,
           ),
-        LauncherView(e.launcher, _kit, status: () => rules.status),
+        LauncherView(
+          e.launcher,
+          _kit,
+          status: () => rules.status,
+          loadout: game.presentation.loadout,
+        ),
         RopeView(
           rope: game.ropeRenderer,
           hook: rules.hook,
           launcher: e.launcher,
           payloadRadius: heldRadius,
           kit: _kit,
+          loadout: game.presentation.loadout,
         ),
       ]);
     _renderer.nodes

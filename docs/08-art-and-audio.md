@@ -94,10 +94,12 @@ Reduce-motion mode turns off shake, hit-stop and large flashes.
 - **Gear pop:** when a collected gear is removed, a stand-in cog swells to 1.4× then shrinks and fades over 0.3 s, with 6 sparkles at fixed angles, drawn from `common_fx_sparkle_00`/`_01` and twinkling between them. The gear's body is still removed on the collecting tick.
 - **Anchor spin:** when a rope ties to an anchor, its ring turns once clockwise over 0.45 s, eased out (`kAnchorSpinSeconds`, `kAnchorSpinTurns`).
 - **Fallback:** without the atlas frames, the puff and sparkles are drawn as code circles.
-- **Reduce motion:** no recoil (the puff stays), no anchor spin, a steady glow without pulse, and the gear only fades (no swell, no sparkles). The setting reaches the game as `GamePresentation.reduceMotion` (03-low-level-design.md §4.1); every new effect must check it. There is no camera shake, hit-stop or flash yet.
+- **Reduce motion:** no recoil (the puff stays), no anchor spin, a steady glow without pulse, and the gear only fades (no swell, no sparkles). The setting reaches the game as `GamePresentation.reduceMotion` (03-low-level-design.md §4.1); every new effect must check it. It also turns off everything in the next point that moves.
+- **Impacts (WP AU, ADR-0023; `lib/game/feedback/`, constants in `lib/core/constants/feedback_constants.dart`):** a hit squashes the payload along the contact normal by its softness, raises dust above 3.5 m/s, shakes the picture by impulse and freezes it for 3 frames when it is heavy. Barrels explode with a ring, 4 frames of freeze and the largest shake; balloons and other lost payloads pop; water splashes. Freezes are at least 0.6 s apart.
+- **Delivery effect:** the equipped one plays over each target on a win (`delivery_effect.dart`).
 - Not done yet: the launcher gears spinning while reeling.
 
-Outside the game, the Level Complete stars appear without animation when reduce motion is on. The equipped cosmetics (`GamePresentation.loadout`) also reach the game, but there is no skin art yet.
+Outside the game, the Level Complete stars appear without animation when reduce motion is on. The equipped cosmetics (`GamePresentation.loadout`) are worn in the game: hook, rope and launcher are tinted, hats are models in Hookie's own frame (`assets/models/hat_*.glb`).
 
 ## 7. Audio
 
@@ -112,7 +114,9 @@ Outside the game, the Level Complete stars appear without animation when reduce 
 | UI | Button tap, star 1/2/3 (rising pitch), coin tally, purchase |
 | Hookie | 10–12 short non-verbal vocalisations |
 
-Format: OGG for music and ambience, OGG/WAV for SFX, about −16 LUFS for music. Preload the current world's SFX. Impact sounds are rate-limited to one per body per 80 ms.
+**As built:** everything is synthesised by `tool/audio/synthesize.py` (ADR-0023): 42 effects (`assets/audio/sfx/*.wav`) and 4 loops of 32–44 s (`assets/audio/music/<theme>.m4a` and `menu.m4a`). A theme without a track plays the menu music. Not built: ambience, Hookie's voice, boss variants, pitch by load or impulse.
+
+Format: AAC (`.m4a`) for music, because iOS does not play OGG; WAV for SFX; about −14 LUFS for music. All SFX are loaded once at startup. Impact sounds are rate-limited to one per body per 80 ms.
 
 ## 8. Licensing
 

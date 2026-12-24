@@ -2,7 +2,10 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hook_it/app/router.dart';
 import 'package:hook_it/app/theme.dart';
+import 'package:hook_it/app_state/cosmetics_cubit.dart';
+import 'package:hook_it/app_state/progress_cubit.dart';
 import 'package:hook_it/app_state/settings_cubit.dart';
+import 'package:hook_it/core/cosmetics/cosmetic_catalogue.dart';
 import 'package:hook_it/features/common/widgets/game_button.dart';
 import 'package:hook_it/features/common/widgets/game_panel.dart';
 import 'package:hook_it/features/common/widgets/scene_backdrop.dart';
@@ -11,6 +14,7 @@ import 'package:hook_it/features/level_complete/models/level_complete_data.dart'
 import 'package:hook_it/features/level_complete/widgets/celebration.dart';
 import 'package:hook_it/game/render/world_theme.dart';
 import 'package:hook_it/l10n/app_localizations.dart';
+import 'package:hook_it/levels/model/level_manifest.dart';
 import 'package:material_ui/material_ui.dart';
 
 export 'package:hook_it/features/level_complete/models/level_complete_data.dart';
@@ -36,9 +40,12 @@ class LevelCompleteScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final data = this.data;
+    final manifest = context.select<ProgressCubit, LevelManifest?>(
+      (c) => c.state.manifest,
+    );
     final theme = levelId == null
         ? WorldTheme.workshop
-        : resolveWorldTheme(levelId: levelId!, worldId: '');
+        : resolveWorldTheme(levelId: levelId!, manifest: manifest);
     final reduceMotion = context.select<SettingsCubit, bool>(
       (c) => c.state.settings.reduceMotion,
     );
@@ -98,6 +105,10 @@ class _Result extends StatelessWidget {
       (c) => c.state.settings.reduceMotion,
     );
     final reward = data.reward;
+    final outfit = cosmeticItem(
+      CosmeticSlot.outfit,
+      context.select<CosmeticsCubit, String>((c) => c.state.loadout.outfit),
+    );
     return Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -109,7 +120,11 @@ class _Result extends StatelessWidget {
         ),
         Align(
           heightFactor: 0.86,
-          child: Image.asset(UiArt.icon('hookie'), width: 132, height: 132),
+          child: Image.asset(
+            UiArt.icon(outfit.isFree ? 'hookie' : outfit.id),
+            width: 132,
+            height: 132,
+          ),
         ),
         GamePanel(
           child: Column(
@@ -123,6 +138,7 @@ class _Result extends StatelessWidget {
                     stars: data.result.stars,
                     size: 76,
                     animate: !reduceMotion,
+                    sounds: true,
                   ),
                 ),
               ),

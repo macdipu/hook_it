@@ -144,12 +144,6 @@ abstract class AppLocalizations {
   /// **'Physics sandbox'**
   String get homeSandbox;
 
-  /// Shown while the shop is not built yet.
-  ///
-  /// In en, this message translates to:
-  /// **'The shop opens soon.'**
-  String get shopComingSoon;
-
   /// World map title.
   ///
   /// In en, this message translates to:
@@ -569,6 +563,72 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{stars}/{total}'**
   String worldStars(int stars, int total);
+
+  /// No description provided for @worldMore.
+  ///
+  /// In en, this message translates to:
+  /// **'More worlds are on the way!'**
+  String get worldMore;
+
+  /// No description provided for @shopShelf.
+  ///
+  /// In en, this message translates to:
+  /// **'{id, select, outfit{Hats} hook{Hooks} rope{Ropes} launcher{Launchers} deliveryEffect{Celebrations} other{}}'**
+  String shopShelf(String id);
+
+  /// No description provided for @shopEquip.
+  ///
+  /// In en, this message translates to:
+  /// **'Use'**
+  String get shopEquip;
+
+  /// No description provided for @shopEquipped.
+  ///
+  /// In en, this message translates to:
+  /// **'In use'**
+  String get shopEquipped;
+
+  /// No description provided for @shopBuy.
+  ///
+  /// In en, this message translates to:
+  /// **'Buy'**
+  String get shopBuy;
+
+  /// No description provided for @shopMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'{coins, plural, =1{You need 1 more coin.} other{You need {coins} more coins.}} Finish levels and earn stars to get them.'**
+  String shopMissing(int coins);
+
+  /// No description provided for @cosmeticName.
+  ///
+  /// In en, this message translates to:
+  /// **'{id, select, classic{Classic} hook_copper{Copper} hook_mint{Mint} hook_ruby{Ruby} hook_ice{Frost} hook_gold{Gold} hook_plasma{Plasma} rope_candy{Candy cane} rope_vine{Jungle vine} rope_ocean{Ocean} rope_bee{Bumblebee} rope_neon{Neon} rope_rainbow{Rainbow} launcher_red{Fire engine} launcher_teal{Lagoon} launcher_violet{Violet} launcher_gold{Golden} hat_party{Party hat} hat_hard{Hard hat} hat_top{Top hat} hat_wizard{Wizard hat} hat_crown{Crown} effect_confetti{Confetti} effect_hearts{Hearts} effect_fireworks{Fireworks} other{?}}'**
+  String cosmeticName(String id);
+
+  /// No description provided for @mechanicNew.
+  ///
+  /// In en, this message translates to:
+  /// **'NEW!'**
+  String get mechanicNew;
+
+  /// No description provided for @mechanicOk.
+  ///
+  /// In en, this message translates to:
+  /// **'Got it'**
+  String get mechanicOk;
+
+  /// No description provided for @mechanicName.
+  ///
+  /// In en, this message translates to:
+  /// **'{id, select, lever{Lever} button{Button} gate{Gate} platform{Moving platform} seesaw{Seesaw} spring{Spring} fallingPlatform{Loose platform} branch{Branch} conveyor{Conveyor} pulley{Pulley} cog{Big cog} movingAnchor{Moving ring} spikes{Spikes} saw{Saw} fire{Fire} electric{Electric barrier} water{Water} wind{Wind} lowGravity{Low gravity} balloon{Balloon} boomBarrel{Boom barrel} iceBlock{Ice block} rubber{Rubber} ice{Ice} other{}}'**
+  String mechanicName(String id);
+
+  /// No description provided for @mechanicHint.
+  ///
+  /// In en, this message translates to:
+  /// **'{id, select, lever{Hook the red knob and hold REEL to pull it.} button{Put enough weight on it to switch something.} gate{It blocks the way until something opens it.} platform{It carries whatever stands on it.} seesaw{Weight on one side lifts the other.} spring{Drop something on it and it flies off.} fallingPlatform{It falls soon after something lands on it.} branch{Hook its tip and swing. Too much weight snaps it!} conveyor{The belt moves things the way its arrows point.} pulley{When one tray goes down, the other goes up.} cog{Its teeth push along whatever they touch.} movingAnchor{Hook it like any ring, but time your shot.} spikes{They break anything you deliver. Keep off!} saw{It destroys cargo and cuts your rope.} fire{It burns wood and balloons, and sets off barrels.} electric{It cuts your rope. Wait until it is off.} water{Wood floats on it. Iron sinks.} wind{It pushes things the way it blows.} lowGravity{Things fall slowly in here.} balloon{It floats up. Sharp things pop it.} boomBarrel{A hard knock or fire makes it explode!} iceBlock{It slides on almost anything.} rubber{Things bounce off it. Use it to change direction.} ice{It is slippery: things keep sliding.} other{}}'**
+  String mechanicHint(String id);
 }
 
 class _AppLocalizationsDelegate

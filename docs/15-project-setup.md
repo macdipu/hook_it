@@ -138,7 +138,7 @@ Future<void> main() async {
         RepositoryProvider<LevelRepository>(create: (_) => AssetLevelRepository()),
         RepositoryProvider<AdsService>(create: (_) => kAdsEnabled ? AdMobAdsService() : NoopAdsService()),
         RepositoryProvider<AnalyticsService>(create: (_) => kAnalyticsEnabled ? FirebaseAnalyticsService() : NoopAnalyticsService()),
-        RepositoryProvider<AudioService>(create: (_) => FlameAudioService()),
+        RepositoryProvider<FeedbackDevice>.value(value: feedback) // DeviceFeedback, ADR-0023,
       ],
       child: MultiBlocProvider(
         providers: [

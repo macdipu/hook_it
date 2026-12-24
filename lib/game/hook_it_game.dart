@@ -5,10 +5,15 @@ import 'package:flame_forge2d/flame_forge2d.dart';
 import 'package:hook_it/core/constants/gameplay_constants.dart';
 import 'package:hook_it/core/constants/physics_constants.dart';
 import 'package:hook_it/core/constants/render_layers.dart';
+import 'package:hook_it/core/cosmetics/cosmetic_catalogue.dart';
+import 'package:hook_it/core/feedback/feedback_sink.dart';
 import 'package:hook_it/game/coach/coach.dart';
 import 'package:hook_it/game/coach/coach_overlay.dart';
 import 'package:hook_it/game/components/hook/aim_preview.dart';
 import 'package:hook_it/game/components/hook/rope_renderer.dart';
+import 'package:hook_it/game/components/launcher/hookie_sprite.dart';
+import 'package:hook_it/game/feedback/feedback_director.dart';
+import 'package:hook_it/game/feedback/juice.dart';
 import 'package:hook_it/game/input/input_router.dart';
 import 'package:hook_it/game/level_entities.dart';
 import 'package:hook_it/game/level_factory.dart';
@@ -51,7 +56,12 @@ class HookItGame extends Forge2DGame<LevelWorld>
     this.onEvent,
     this.presentation = const GamePresentation(),
     this.guided = false,
+    this.feedback,
+    WorldTheme? theme,
   }) : _awaitingStart = guided,
+       theme =
+           theme ??
+           resolveWorldTheme(levelId: level.id, worldId: level.worldId),
        super(
          world: LevelWorld(),
          metersToPixels: 1,
@@ -69,9 +79,8 @@ class HookItGame extends Forge2DGame<LevelWorld>
   ///
   /// Visual-only: physics, rules and input never read it, so replays do
   /// not depend on it. The art tier is used once, when the atlas loads;
-  /// later changes apply from the next level. No in-game effect honours
-  /// [GamePresentation.reduceMotion] yet, because the game has no camera
-  /// shake, hit-stop or flash; new effects must check it.
+  /// later changes apply from the next level. Every effect must check
+  /// [GamePresentation.reduceMotion].
   GamePresentation presentation;
 
   /// Whether a 3D scene behind this game draws the bodies (ADR-0022). Set it
@@ -83,6 +92,22 @@ class HookItGame extends Forge2DGame<LevelWorld>
   /// before its clock starts, and a [Coach] shows tutorial steps and nudges.
   /// Off for tests and replays.
   final bool guided;
+
+  /// Where sounds and vibrations go. Without it (tests, replays) there is no
+  /// sound, shake, hit-stop or squash either.
+  final FeedbackSink? feedback;
+
+  /// Shakes the picture. The app moves both the 2D and the 3D view by it, so
+  /// they stay aligned with each other and with touches.
+  final ScreenShake shake = ScreenShake();
+
+  /// Told after every frame, for the app to follow [shake].
+  final ValueNotifier<Offset> shakeOffset = ValueNotifier(Offset.zero);
+
+  /// Freezes the clock for a few frames after a hard hit.
+  final HitStop hitStop = HitStop();
+
+  FeedbackDirector? _director;
 
   /// Whether the level still waits for the player's first touch.
   bool get isAwaitingStart => _awaitingStart;
@@ -129,10 +154,10 @@ class HookItGame extends Forge2DGame<LevelWorld>
       scene3d ? const Color(0x00000000) : theme.letterboxColor;
 
   /// The look of the level's world (background, world atlas); visual only.
-  late final WorldTheme theme = resolveWorldTheme(
-    levelId: level.id,
-    worldId: level.worldId,
-  );
+  ///
+  /// Given by the app from the manifest, so a new world gets its theme
+  /// without a code change; otherwise picked from the world's id.
+  final WorldTheme theme;
 
   @override
   String? get themeAtlasName => theme.atlas;
@@ -158,6 +183,9 @@ class HookItGame extends Forge2DGame<LevelWorld>
   void update(double dt) {
     if (_destroyed) return;
     if (_built && !_awaitingStart) coach?.update(dt);
+    hitStop.update(dt);
+    shake.update(dt);
+    shakeOffset.value = shake.offset;
     super.update(dt);
     if (!_built) return;
     rules.hook.alpha = world.clock.alpha;
@@ -196,7 +224,7 @@ class HookItGame extends Forge2DGame<LevelWorld>
   }
 
   bool _holdBefore(int tick) =>
-      _awaitingStart || (coach?.holdsAt(tick) ?? false);
+      _awaitingStart || hitStop.isHolding || (coach?.holdsAt(tick) ?? false);
 
   /// A shot or release from the play field.
   void _onGesture(GameCommand command) {
@@ -272,6 +300,29 @@ class HookItGame extends Forge2DGame<LevelWorld>
     }
   }
 
+  /// Paints the launcher and the hook as equipped, adds Hookie to the 2D
+  /// picture and returns the rope's colours.
+  List<Color> _wear(LevelWorld target) {
+    // Tests and replays keep the plain look.
+    if (!guided) return const [];
+    final loadout = presentation.loadout;
+    entities.launcher.skin = cosmeticItem(
+      CosmeticSlot.launcher,
+      loadout.launcher,
+    ).colors.firstOrNull;
+    final hook = cosmeticItem(CosmeticSlot.hook, loadout.hook).colors;
+    if (hook.isNotEmpty) rules.hook.color = hook.first;
+    if (!scene3d) {
+      unawaited(
+        target.addAll([
+          HookieSprite(launcher: entities.launcher, outfit: loadout.outfit)
+            ..priority = kLayerLauncher - 1,
+        ]),
+      );
+    }
+    return cosmeticItem(CosmeticSlot.rope, loadout.rope).colors;
+  }
+
   void _build(LevelWorld target) {
     entities = const LevelFactory().build(level, target);
     rules = SimulationRules(
@@ -310,6 +361,7 @@ class HookItGame extends Forge2DGame<LevelWorld>
         aimPreview
           ..angle = angle
           ..clamped = clamped;
+        _director?.aimAt(angle == null ? null : aimPreview.trace?.snapTarget);
         if (angle == null) return;
         begin();
         launcher.aimAngle = angle;
@@ -318,8 +370,18 @@ class HookItGame extends Forge2DGame<LevelWorld>
         );
       },
     );
+    if (guided || feedback != null) target.holdBefore = _holdBefore;
+    final sink = feedback;
+    final director = _director = sink == null
+        ? null
+        : FeedbackDirector(
+            rules: rules,
+            sink: sink,
+            shake: shake,
+            hitStop: hitStop,
+            presentation: () => presentation,
+          );
     if (guided) {
-      target.holdBefore = _holdBefore;
       coach = Coach(
         steps: level.tutorial?.steps ?? const [],
         entities: entities,
@@ -331,7 +393,9 @@ class HookItGame extends Forge2DGame<LevelWorld>
     // Not awaited: a fresh world mounts on the next game update.
     unawaited(
       target.addAll([
-        ropeRenderer = RopeRenderer(rules.rope)..priority = kLayerRope,
+        ?director,
+        ropeRenderer = RopeRenderer(rules.rope, colors: _wear(target))
+          ..priority = kLayerRope,
         aimPreview..priority = kLayerRope,
         rules.hook..priority = kLayerRope,
         input,

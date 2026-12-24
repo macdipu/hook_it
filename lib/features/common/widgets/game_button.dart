@@ -1,4 +1,6 @@
+import 'package:hook_it/app/feedback_host.dart';
 import 'package:hook_it/app/theme.dart';
+import 'package:hook_it/core/feedback/feedback_sink.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// A chunky painted button that sinks when pressed.
@@ -58,6 +60,13 @@ class _GameButtonState extends State<GameButton> {
 
   bool _down = false;
 
+  void _tapped() {
+    context.feedback
+      ..play(Sfx.tap)
+      ..pulse(HapticPulse.light);
+    widget.onPressed?.call();
+  }
+
   void _press({required bool down}) {
     if (widget.onPressed == null || _down == down) return;
     setState(() => _down = down);
@@ -114,7 +123,7 @@ class _GameButtonState extends State<GameButton> {
         onTapDown: (_) => _press(down: true),
         onTapUp: (_) => _press(down: false),
         onTapCancel: () => _press(down: false),
-        onTap: widget.onPressed,
+        onTap: enabled ? _tapped : null,
         child: DecoratedBox(
           decoration: BoxDecoration(
             color: _shade(color, 0.6),

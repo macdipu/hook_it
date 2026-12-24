@@ -7,6 +7,7 @@ import 'package:hook_it/core/constants/collision_categories.dart';
 import 'package:hook_it/core/constants/payload_specs.dart';
 import 'package:hook_it/core/constants/render_constants.dart';
 import 'package:hook_it/game/components/hook/rope_controller.dart';
+import 'package:hook_it/game/feedback/juice.dart';
 import 'package:hook_it/game/level_world.dart';
 import 'package:hook_it/game/render/hook_it_atlas.dart';
 import 'package:hook_it/game/render/payload_art.dart';
@@ -31,6 +32,9 @@ mixin PayloadArtRendering on BodyComponent {
 
   /// The reference on this payload's shapes; the shadow ray skips them.
   EntityRef get ref;
+
+  /// How the picture is squashed by the last hit.
+  ImpactSquash get squash;
 
   /// The resolved sprites, or `null` to draw the placeholder.
   ///
@@ -173,6 +177,16 @@ mixin PayloadArtRendering on BodyComponent {
     if (Scene3dHost.isOn(this)) return;
     final pose = visualPose;
     _drawPos.setValues(pose.x, pose.y);
+    final squashed = squash.isActive;
+    if (squashed) {
+      canvas
+        ..save()
+        ..translate(pose.x, pose.y)
+        ..rotate(squash.angle)
+        ..scale(squash.along, squash.across)
+        ..rotate(-squash.angle)
+        ..translate(-pose.x, -pose.y);
+    }
     a.render(
       canvas,
       position: _drawPos,
@@ -180,5 +194,6 @@ mixin PayloadArtRendering on BodyComponent {
       shadowAt: _hasShadow ? _shadowPoint : null,
       shadowOpacity: _shadowOpacity,
     );
+    if (squashed) canvas.restore();
   }
 }

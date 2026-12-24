@@ -6,6 +6,7 @@ import 'package:hook_it/app_state/cosmetics_cubit.dart';
 import 'package:hook_it/app_state/progress_cubit.dart';
 import 'package:hook_it/app_state/settings_cubit.dart';
 import 'package:hook_it/app_state/wallet_cubit.dart';
+import 'package:hook_it/core/feedback/feedback_sink.dart';
 import 'package:hook_it/data/repositories/progress_repository.dart';
 import 'package:hook_it/data/repositories/settings_repository.dart';
 import 'package:hook_it/data/services/ads_service.dart';
@@ -31,6 +32,7 @@ class AppScope extends StatelessWidget {
     this.analytics = const NoopAnalyticsService(),
     this.ads = const NoopAdsService(),
     this.deviceMemory = const UnknownDeviceMemoryService(),
+    this.feedback = const SilentFeedback(),
     super.key,
   });
 
@@ -60,6 +62,9 @@ class AppScope extends StatelessWidget {
   /// as a cached [DeviceRam] that picks the atlas tier on auto.
   final DeviceMemoryService deviceMemory;
 
+  /// Sounds, music and vibration.
+  final FeedbackDevice feedback;
+
   /// Usually `HookItApp`.
   final Widget child;
 
@@ -72,6 +77,7 @@ class AppScope extends StatelessWidget {
         RepositoryProvider<LevelRepository>.value(value: levelRepository),
         RepositoryProvider<AnalyticsService>.value(value: analytics),
         RepositoryProvider<AdsService>.value(value: ads),
+        RepositoryProvider<FeedbackDevice>.value(value: feedback),
         RepositoryProvider<DeviceRam>(
           create: (_) => DeviceRam(deviceMemory),
           lazy: false,

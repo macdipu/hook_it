@@ -298,7 +298,7 @@ as String,
 /// @nodoc
 mixin _$PlayerProgress {
 
- Map<String, LevelResult> get results; int get coins; Set<String> get ownedCosmetics; CosmeticLoadout get loadout; int get schemaVersion;
+ Map<String, LevelResult> get results; int get coins; Set<String> get ownedCosmetics; CosmeticLoadout get loadout; Set<String> get seenMechanics; int get schemaVersion;
 /// Create a copy of PlayerProgress
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -312,20 +312,20 @@ $PlayerProgressCopyWith<PlayerProgress> get copyWith => _$PlayerProgressCopyWith
 @override
 bool operator ==(Object other) {
   final _this = this as PlayerProgress;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is PlayerProgress&&const DeepCollectionEquality().equals(other.results, _this.results)&&(identical(other.coins, _this.coins) || other.coins == _this.coins)&&const DeepCollectionEquality().equals(other.ownedCosmetics, _this.ownedCosmetics)&&(identical(other.loadout, _this.loadout) || other.loadout == _this.loadout)&&(identical(other.schemaVersion, _this.schemaVersion) || other.schemaVersion == _this.schemaVersion));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is PlayerProgress&&const DeepCollectionEquality().equals(other.results, _this.results)&&(identical(other.coins, _this.coins) || other.coins == _this.coins)&&const DeepCollectionEquality().equals(other.ownedCosmetics, _this.ownedCosmetics)&&(identical(other.loadout, _this.loadout) || other.loadout == _this.loadout)&&const DeepCollectionEquality().equals(other.seenMechanics, _this.seenMechanics)&&(identical(other.schemaVersion, _this.schemaVersion) || other.schemaVersion == _this.schemaVersion));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
   final _this = this as PlayerProgress;
-  return Object.hash(runtimeType,const DeepCollectionEquality().hash(_this.results),_this.coins,const DeepCollectionEquality().hash(_this.ownedCosmetics),_this.loadout,_this.schemaVersion);
+  return Object.hash(runtimeType,const DeepCollectionEquality().hash(_this.results),_this.coins,const DeepCollectionEquality().hash(_this.ownedCosmetics),_this.loadout,const DeepCollectionEquality().hash(_this.seenMechanics),_this.schemaVersion);
 }
 
 @override
 String toString() {
   final _this = this as PlayerProgress;
-  return 'PlayerProgress(results: ${_this.results}, coins: ${_this.coins}, ownedCosmetics: ${_this.ownedCosmetics}, loadout: ${_this.loadout}, schemaVersion: ${_this.schemaVersion})';
+  return 'PlayerProgress(results: ${_this.results}, coins: ${_this.coins}, ownedCosmetics: ${_this.ownedCosmetics}, loadout: ${_this.loadout}, seenMechanics: ${_this.seenMechanics}, schemaVersion: ${_this.schemaVersion})';
 }
 
 
@@ -336,7 +336,7 @@ abstract mixin class $PlayerProgressCopyWith<$Res>  {
   factory $PlayerProgressCopyWith(PlayerProgress value, $Res Function(PlayerProgress) _then) = _$PlayerProgressCopyWithImpl;
 @useResult
 $Res call({
- Map<String, LevelResult> results, int coins, Set<String> ownedCosmetics, CosmeticLoadout loadout, int schemaVersion
+ Map<String, LevelResult> results, int coins, Set<String> ownedCosmetics, CosmeticLoadout loadout, Set<String> seenMechanics, int schemaVersion
 });
 
 
@@ -353,13 +353,14 @@ class _$PlayerProgressCopyWithImpl<$Res>
 
 /// Create a copy of PlayerProgress
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? results = null,Object? coins = null,Object? ownedCosmetics = null,Object? loadout = null,Object? schemaVersion = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? results = null,Object? coins = null,Object? ownedCosmetics = null,Object? loadout = null,Object? seenMechanics = null,Object? schemaVersion = null,}) {
   return _then(PlayerProgress(
 results: null == results ? _self.results : results // ignore: cast_nullable_to_non_nullable
 as Map<String, LevelResult>,coins: null == coins ? _self.coins : coins // ignore: cast_nullable_to_non_nullable
 as int,ownedCosmetics: null == ownedCosmetics ? _self.ownedCosmetics : ownedCosmetics // ignore: cast_nullable_to_non_nullable
 as Set<String>,loadout: null == loadout ? _self.loadout : loadout // ignore: cast_nullable_to_non_nullable
-as CosmeticLoadout,schemaVersion: null == schemaVersion ? _self.schemaVersion : schemaVersion // ignore: cast_nullable_to_non_nullable
+as CosmeticLoadout,seenMechanics: null == seenMechanics ? _self.seenMechanics : seenMechanics // ignore: cast_nullable_to_non_nullable
+as Set<String>,schemaVersion: null == schemaVersion ? _self.schemaVersion : schemaVersion // ignore: cast_nullable_to_non_nullable
 as int,
   ));
 }
@@ -454,10 +455,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( Map<String, LevelResult> results,  int coins,  Set<String> ownedCosmetics,  CosmeticLoadout loadout,  int schemaVersion)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( Map<String, LevelResult> results,  int coins,  Set<String> ownedCosmetics,  CosmeticLoadout loadout,  Set<String> seenMechanics,  int schemaVersion)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _PlayerProgress() when $default != null:
-return $default(_that.results,_that.coins,_that.ownedCosmetics,_that.loadout,_that.schemaVersion);case _:
+return $default(_that.results,_that.coins,_that.ownedCosmetics,_that.loadout,_that.seenMechanics,_that.schemaVersion);case _:
   return orElse();
 
 }
@@ -475,10 +476,10 @@ return $default(_that.results,_that.coins,_that.ownedCosmetics,_that.loadout,_th
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( Map<String, LevelResult> results,  int coins,  Set<String> ownedCosmetics,  CosmeticLoadout loadout,  int schemaVersion)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( Map<String, LevelResult> results,  int coins,  Set<String> ownedCosmetics,  CosmeticLoadout loadout,  Set<String> seenMechanics,  int schemaVersion)  $default,) {final _that = this;
 switch (_that) {
 case _PlayerProgress():
-return $default(_that.results,_that.coins,_that.ownedCosmetics,_that.loadout,_that.schemaVersion);case _:
+return $default(_that.results,_that.coins,_that.ownedCosmetics,_that.loadout,_that.seenMechanics,_that.schemaVersion);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -495,10 +496,10 @@ return $default(_that.results,_that.coins,_that.ownedCosmetics,_that.loadout,_th
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( Map<String, LevelResult> results,  int coins,  Set<String> ownedCosmetics,  CosmeticLoadout loadout,  int schemaVersion)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( Map<String, LevelResult> results,  int coins,  Set<String> ownedCosmetics,  CosmeticLoadout loadout,  Set<String> seenMechanics,  int schemaVersion)?  $default,) {final _that = this;
 switch (_that) {
 case _PlayerProgress() when $default != null:
-return $default(_that.results,_that.coins,_that.ownedCosmetics,_that.loadout,_that.schemaVersion);case _:
+return $default(_that.results,_that.coins,_that.ownedCosmetics,_that.loadout,_that.seenMechanics,_that.schemaVersion);case _:
   return null;
 
 }
@@ -510,7 +511,7 @@ return $default(_that.results,_that.coins,_that.ownedCosmetics,_that.loadout,_th
 @JsonSerializable()
 
 class _PlayerProgress implements PlayerProgress {
-  const _PlayerProgress({ Map<String, LevelResult> results = const <String, LevelResult>{}, this.coins = 0,  Set<String> ownedCosmetics = const <String>{}, this.loadout = const CosmeticLoadout(), this.schemaVersion = 1}): _results = results,_ownedCosmetics = ownedCosmetics;
+  const _PlayerProgress({ Map<String, LevelResult> results = const <String, LevelResult>{}, this.coins = 0,  Set<String> ownedCosmetics = const <String>{}, this.loadout = const CosmeticLoadout(),  Set<String> seenMechanics = const <String>{}, this.schemaVersion = 1}): _results = results,_ownedCosmetics = ownedCosmetics,_seenMechanics = seenMechanics;
   factory _PlayerProgress.fromJson(Map<String, dynamic> json) => _$PlayerProgressFromJson(json);
 
  final  Map<String, LevelResult> _results;
@@ -529,6 +530,13 @@ class _PlayerProgress implements PlayerProgress {
 }
 
 @override@JsonKey() final  CosmeticLoadout loadout;
+ final  Set<String> _seenMechanics;
+@override@JsonKey() Set<String> get seenMechanics {
+  if (_seenMechanics is EqualUnmodifiableSetView) return _seenMechanics;
+  // ignore: implicit_dynamic_type
+  return EqualUnmodifiableSetView(_seenMechanics);
+}
+
 @override@JsonKey() final  int schemaVersion;
 
 /// Create a copy of PlayerProgress
@@ -544,18 +552,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _PlayerProgress&&const DeepCollectionEquality().equals(other.results, _results)&&(identical(other.coins, coins) || other.coins == coins)&&const DeepCollectionEquality().equals(other.ownedCosmetics, _ownedCosmetics)&&(identical(other.loadout, loadout) || other.loadout == loadout)&&(identical(other.schemaVersion, schemaVersion) || other.schemaVersion == schemaVersion));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _PlayerProgress&&const DeepCollectionEquality().equals(other.results, _results)&&(identical(other.coins, coins) || other.coins == coins)&&const DeepCollectionEquality().equals(other.ownedCosmetics, _ownedCosmetics)&&(identical(other.loadout, loadout) || other.loadout == loadout)&&const DeepCollectionEquality().equals(other.seenMechanics, _seenMechanics)&&(identical(other.schemaVersion, schemaVersion) || other.schemaVersion == schemaVersion));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
-    return Object.hash(runtimeType,const DeepCollectionEquality().hash(_results),coins,const DeepCollectionEquality().hash(_ownedCosmetics),loadout,schemaVersion);
+    return Object.hash(runtimeType,const DeepCollectionEquality().hash(_results),coins,const DeepCollectionEquality().hash(_ownedCosmetics),loadout,const DeepCollectionEquality().hash(_seenMechanics),schemaVersion);
 }
 
 @override
 String toString() {
-    return 'PlayerProgress(results: $results, coins: $coins, ownedCosmetics: $ownedCosmetics, loadout: $loadout, schemaVersion: $schemaVersion)';
+    return 'PlayerProgress(results: $results, coins: $coins, ownedCosmetics: $ownedCosmetics, loadout: $loadout, seenMechanics: $seenMechanics, schemaVersion: $schemaVersion)';
 }
 
 
@@ -566,7 +574,7 @@ abstract mixin class _$PlayerProgressCopyWith<$Res> implements $PlayerProgressCo
   factory _$PlayerProgressCopyWith(_PlayerProgress value, $Res Function(_PlayerProgress) _then) = __$PlayerProgressCopyWithImpl;
 @override @useResult
 $Res call({
- Map<String, LevelResult> results, int coins, Set<String> ownedCosmetics, CosmeticLoadout loadout, int schemaVersion
+ Map<String, LevelResult> results, int coins, Set<String> ownedCosmetics, CosmeticLoadout loadout, Set<String> seenMechanics, int schemaVersion
 });
 
 
@@ -583,13 +591,14 @@ class __$PlayerProgressCopyWithImpl<$Res>
 
 /// Create a copy of PlayerProgress
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? results = null,Object? coins = null,Object? ownedCosmetics = null,Object? loadout = null,Object? schemaVersion = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? results = null,Object? coins = null,Object? ownedCosmetics = null,Object? loadout = null,Object? seenMechanics = null,Object? schemaVersion = null,}) {
   return _then(_PlayerProgress(
 results: null == results ? _self._results : results // ignore: cast_nullable_to_non_nullable
 as Map<String, LevelResult>,coins: null == coins ? _self.coins : coins // ignore: cast_nullable_to_non_nullable
 as int,ownedCosmetics: null == ownedCosmetics ? _self._ownedCosmetics : ownedCosmetics // ignore: cast_nullable_to_non_nullable
 as Set<String>,loadout: null == loadout ? _self.loadout : loadout // ignore: cast_nullable_to_non_nullable
-as CosmeticLoadout,schemaVersion: null == schemaVersion ? _self.schemaVersion : schemaVersion // ignore: cast_nullable_to_non_nullable
+as CosmeticLoadout,seenMechanics: null == seenMechanics ? _self._seenMechanics : seenMechanics // ignore: cast_nullable_to_non_nullable
+as Set<String>,schemaVersion: null == schemaVersion ? _self.schemaVersion : schemaVersion // ignore: cast_nullable_to_non_nullable
 as int,
   ));
 }
