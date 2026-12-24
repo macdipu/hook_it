@@ -1,6 +1,6 @@
 """Renders the menu key art and the object icons from the exported models.
 
-    blender -b --factory-startup --python tool/art/render_ui_art.py -- [icons|home]
+    blender -b --factory-startup --python tool/art/render_ui_art.py -- [icons [name...]|home]
 
 Needs ``assets/models/*.glb`` (export_glb.py) and the workshop backdrop.
 Writes ``assets/images/ui/home.jpg`` and ``assets/images/ui/<model>.png``.
@@ -17,7 +17,9 @@ ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 MODELS = os.path.join(ROOT, "assets", "models")
 OUT = os.path.join(ROOT, "assets", "images", "ui")
 ICONS = ["iron_ball", "rubber_ball", "wood_box", "balloon", "boom_barrel", "ice_block",
-         "target_basket", "target_pad", "target_pipe", "gear_cog", "hookie", "hook"]
+         "target_basket", "target_pad", "target_pipe", "gear_cog", "hookie", "hook",
+         "launcher_turret",
+         "hat_party", "hat_hard", "hat_wizard", "hat_top", "hat_crown"]
 
 
 def reset():
@@ -92,13 +94,21 @@ def bounds():
     return lo, hi
 
 
-def icons():
+def icons(only=None):
     for name in ICONS:
+        if only and name not in only:
+            continue
         s = reset()
         spin = {"gear_cog": 0.35, "hookie": 0.25, "hook": 0.4}.get(name, 0.5)
         root = load(name, rot=(0, 0, spin), metal=0.35 if name in ("gear_cog", "hook") else 0.0)
         if name == "hook":
             root.rotation_euler = (0, -math.pi / 2, 0.5)
+        if name.startswith("hat_"):
+            # Outfits are shown on Hookie.
+            root.rotation_euler = (0, 0, 0.25)
+            load("hookie", rot=(0, 0, 0.25))
+        if name == "launcher_turret":
+            load("launcher_base", rot=(0, 0, spin))
         lo, hi = bounds()
         c = (lo + hi) / 2
         r = (hi - lo).length / 2
@@ -217,6 +227,6 @@ def home():
 os.makedirs(OUT, exist_ok=True)
 what = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
 if not what or "icons" in what:
-    icons()
+    icons(set(what) & set(ICONS))
 if not what or "home" in what:
     home()

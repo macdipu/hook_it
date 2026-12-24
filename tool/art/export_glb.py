@@ -17,6 +17,7 @@ game maps them on geometry it builds from the level file.
 import os
 import sys
 
+import bmesh
 import bpy
 import numpy as np
 from mathutils import Matrix
@@ -64,6 +65,12 @@ MODELS = {
     "hookie": ("hookie/hookie_spike", 512, False),
     # Built here, no .blend file.
     "hook": (None, 128, False),
+    # Hookie's outfits, in Hookie's own frame (shop, docs/09 §3).
+    "hat_party": (None, 256, False),
+    "hat_hard": (None, 256, False),
+    "hat_wizard": (None, 256, False),
+    "hat_top": (None, 256, False),
+    "hat_crown": (None, 256, False),
 }
 
 TILE_MODELS = {
@@ -314,14 +321,111 @@ def build_hook():
     return bpy.context.scene, objs
 
 
+def cut_below(obj, z):
+    """Removes the part of [obj] under height [z]."""
+    bpy.context.view_layer.update()
+    bm = bmesh.new()
+    bm.from_mesh(obj.data)
+    low = [v for v in bm.verts if (obj.matrix_world @ v.co).z < z]
+    bmesh.ops.delete(bm, geom=low, context="VERTS")
+    bm.to_mesh(obj.data)
+    bm.free()
+
+
+def build_hat(name):
+    """A hat for Hookie, whose head is a 0.28 m ball round the origin."""
+    bpy.ops.wm.read_factory_settings(use_empty=True)
+    ops = bpy.ops.mesh
+    objs = []
+
+    def keep(colour, metal=0.0, rough=0.55, smooth=True):
+        o = bpy.context.active_object
+        o.data.materials.append(simple_material(f"hat{len(objs)}", colour, metal, rough))
+        if smooth:
+            bpy.ops.object.shade_smooth()
+        objs.append(o)
+        return o
+
+    def ring(z, r, thick, colour, **kw):
+        ops.primitive_torus_add(major_radius=r, minor_radius=thick, major_segments=28, minor_segments=8, location=(0, 0, z))
+        return keep(colour, **kw)
+
+    def cone(z, r1, r2, h, colour, **kw):
+        ops.primitive_cone_add(radius1=r1, radius2=r2, depth=h, vertices=28, location=(0, 0, z + h / 2))
+        return keep(colour, **kw)
+
+    def ball(at, r, colour, **kw):
+        ops.primitive_uv_sphere_add(radius=r, segments=14, ring_count=8, location=at)
+        return keep(colour, **kw)
+
+    if name == "hat_party":
+        stripes = [(0.95, 0.12, 0.3), (1.0, 0.75, 0.1)]
+        for i in range(6):
+            a, b = 0.17 * (1 - i / 6), 0.17 * (1 - (i + 1) / 6)
+            cone(0.19 + i * 0.062, a, max(b, 0.004), 0.062, stripes[i % 2])
+        ball((0, 0, 0.58), 0.05, (0.15, 0.75, 0.95))
+    elif name == "hat_hard":
+        ops.primitive_uv_sphere_add(radius=0.295, segments=28, ring_count=16, location=(0, 0, 0.05))
+        dome = keep((1.0, 0.6, 0.03), rough=0.35)
+        dome.scale = (1, 1, 0.98)
+        cut_below(dome, 0.125)
+        ring(0.13, 0.295, 0.026, (1.0, 0.55, 0.02), rough=0.35)
+        for x in (-0.07, 0, 0.07):
+            ops.primitive_torus_add(major_radius=0.29, minor_radius=0.016, major_segments=32, minor_segments=6,
+                                    location=(x, 0, 0.055), rotation=(0, np.pi / 2, 0))
+            cut_below(keep((1.0, 0.68, 0.1), rough=0.35), 0.13)
+        ball((0, -0.27, 0.23), 0.05, (0.85, 0.95, 1.0), rough=0.15)
+    elif name == "hat_wizard":
+        purple = (0.17, 0.08, 0.5)
+        cone(0.17, 0.36, 0.3, 0.03, purple)
+        levels = [(0.19, 0.2, 0.0), (0.33, 0.13, 0.012), (0.46, 0.075, 0.035), (0.56, 0.035, 0.08), (0.6, 0.006, 0.14)]
+        for (z, r, x), (z2, r2, x2) in zip(levels, levels[1:]):
+            ops.primitive_cone_add(radius1=r, radius2=r2, depth=z2 - z, vertices=24, location=((x + x2) / 2, 0, (z + z2) / 2))
+            o = keep(purple)
+            # Lean each piece so the tip flops over.
+            for v in o.data.vertices:
+                v.co.x += (x2 - x) * (v.co.z / (z2 - z))
+        ring(0.215, 0.195, 0.022, (1.0, 0.7, 0.12), metal=0.6, rough=0.3)
+        for a, z, r in ((-1.9, 0.29, 0.17), (-1.25, 0.36, 0.125), (-1.6, 0.44, 0.09)):
+            ball((r * np.cos(a), r * np.sin(a), z), 0.024, (1.0, 0.85, 0.3), metal=0.4, rough=0.3)
+    elif name == "hat_top":
+        black = (0.035, 0.035, 0.05)
+        cone(0.185, 0.31, 0.31, 0.025, black, rough=0.35)
+        cone(0.2, 0.185, 0.215, 0.33, black, rough=0.35)
+        cone(0.215, 0.193, 0.2, 0.07, (0.75, 0.06, 0.1), rough=0.5)
+    elif name == "hat_crown":
+        gold = (1.0, 0.6, 0.08)
+        cone(0.19, 0.2, 0.225, 0.1, gold, metal=0.85, rough=0.25)
+        ring(0.195, 0.2, 0.02, gold, metal=0.85, rough=0.25)
+        for k in range(6):
+            a = k * np.pi / 3 - np.pi / 2
+            x, y = 0.205 * np.cos(a), 0.205 * np.sin(a)
+            ops.primitive_cone_add(radius1=0.075, radius2=0.008, depth=0.14, vertices=10, location=(x, y, 0.345))
+            keep(gold, metal=0.85, rough=0.25)
+            ball((x * 1.02, y * 1.02, 0.42), 0.026, (0.9, 0.08, 0.15) if k % 2 == 0 else (0.1, 0.45, 0.95), rough=0.12)
+        ball((0, 0, 0.27), 0.17, (0.55, 0.03, 0.12), rough=0.9)
+    bpy.context.view_layer.update()
+    return bpy.context.scene, objs
+
+
 def export_model(name):
     rel, size, flat = MODELS[name]
-    scene, objs = build_hook() if rel is None else open_model(rel)
+    if name.startswith("hat_"):
+        scene, objs = build_hat(name)
+    else:
+        scene, objs = build_hook() if rel is None else open_model(rel)
     if name == "hookie":
         # Without the drooping lids the mascot looks wide awake, not cross.
         objs = [o for o in objs if "_lid_" not in o.name]
     objs = flatten(objs, keep_pose=name == "hookie")
     budget(objs)
+    if name.startswith("hat_"):
+        # Plain colours: joined first, so no two parts share texture space.
+        activate(objs)
+        bpy.ops.object.join()
+        objs = [bpy.context.view_layer.objects.active]
+        objs[0].data.transform(objs[0].matrix_world)
+        objs[0].matrix_world = Matrix.Identity(4)
     mats = materials(objs)
     # One UV atlas over every part, baked before joining so that object
     # coordinates in the procedural materials stay right.
