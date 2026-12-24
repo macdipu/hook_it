@@ -1,0 +1,64 @@
+{
+  "schemaVersion": 1,
+  "id": "w3_013",
+  "worldId": "w3",
+  "index": 13,
+  "name": "Going Down",
+  "world": { "width": 10, "height": 17.78, "gravity": [0, 10] },
+
+  "launcher": { "position": [1.6, 2.0], "minAngle": -30, "maxAngle": 120 },
+
+  "payloads": [
+    { "id": "p1", "kind": "woodBox", "position": [5.2, 10.07] },
+    { "id": "p2", "kind": "woodBox", "position": [1.6, 8.87] }
+  ],
+
+  "anchors": [
+    { "id": "a1", "position": [4.6, 2.4] }
+  ],
+
+  "targets": [
+    { "id": "t1", "kind": "basket", "position": [3.05, 14.2], "size": [2.0, 2.0], "accepts": ["p1", "p2"] }
+  ],
+
+  "solids": [
+    { "id": "floor", "type": "box", "position": [5, 17.5], "size": [10, 0.6], "material": "metal" },
+    { "id": "wallL", "type": "box", "position": [0.15, 8.89], "size": [0.3, 17.78], "material": "metal" },
+    { "id": "wallR", "type": "box", "position": [9.85, 8.89], "size": [0.3, 17.78], "material": "metal" },
+    { "id": "hood", "type": "box", "position": [5.3, 8.4], "size": [2.4, 0.3], "material": "metal" },
+    { "id": "guard", "type": "box", "position": [4.1, 9.75], "size": [0.2, 2.4], "material": "metal" },
+    { "id": "cover", "type": "box", "position": [3.2, 10.8], "size": [1.6, 0.3], "material": "metal" },
+    { "id": "ledge", "type": "box", "position": [3.1, 15.4], "size": [2.6, 0.4], "material": "metal" },
+    { "id": "lip", "type": "box", "position": [1.9, 14.5], "size": [0.2, 1.4], "material": "metal" },
+    { "id": "leg", "type": "box", "position": [4.3, 14.05], "size": [0.2, 2.3], "material": "metal" }
+  ],
+
+  "mechanisms": [
+    {
+      "id": "pulley1", "kind": "pulley",
+      "platformA": { "position": [5.2, 10.6], "size": [1.4, 0.25] },
+      "platformB": { "position": [1.6, 9.4], "size": [1.4, 0.25] },
+      "ratio": 1, "travel": 2.2
+    },
+    { "id": "belt", "kind": "conveyor", "position": [6.8, 12.7], "size": [5.2, 0.4], "speed": -2.0 }
+  ],
+  "hazards": [
+    { "id": "h1", "kind": "spikes", "position": [5.0, 17.0], "size": [9.4, 0.4] },
+    { "id": "h2", "kind": "spikes", "position": [9.6, 7.5], "size": [0.2, 9.0] },
+    { "id": "h4", "kind": "spikes", "position": [3.2, 10.55], "size": [1.6, 0.2] },
+    { "id": "h3", "kind": "spikes", "position": [5.3, 8.15], "size": [2.4, 0.2] }
+  ],
+  "zones": [],
+  "gears": [
+    { "id": "g1", "position": [6.4, 5.6] }
+  ],
+
+  "deliveries": [
+    { "payloadId": "p1", "targetId": "t1" },
+    { "payloadId": "p2", "targetId": "t1" }
+  ],
+
+  "stars": { "maxMoves": 2 },
+
+  "tutorial": null
+}

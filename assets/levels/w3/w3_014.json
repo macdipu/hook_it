@@ -1,0 +1,51 @@
+{
+  "schemaVersion": 1,
+  "id": "w3_014",
+  "worldId": "w3",
+  "index": 14,
+  "name": "Lights Out",
+  "world": { "width": 10, "height": 17.78, "gravity": [0, 10] },
+
+  "launcher": { "position": [5.4, 1.8], "minAngle": -10, "maxAngle": 190 },
+
+  "payloads": [
+    { "id": "p1", "kind": "woodBox", "position": [1.5, 6.9] }
+  ],
+
+  "anchors": [],
+
+  "targets": [
+    { "id": "t1", "kind": "basket", "position": [8.3, 16.2], "size": [1.6, 1.8], "accepts": ["p1"] }
+  ],
+
+  "solids": [
+    { "id": "floor", "type": "box", "position": [5, 17.5], "size": [10, 0.6], "material": "metal" },
+    { "id": "wallL", "type": "box", "position": [0.15, 8.89], "size": [0.3, 17.78], "material": "metal" },
+    { "id": "wallR", "type": "box", "position": [9.85, 8.89], "size": [0.3, 17.78], "material": "metal" },
+    { "id": "hood", "type": "box", "position": [1.35, 6.0], "size": [2.1, 0.3], "material": "metal" },
+    { "id": "tray", "type": "box", "position": [3.2, 9.6], "size": [1.4, 0.3], "material": "metal" },
+    { "id": "postL", "type": "box", "position": [7.6, 16.0], "size": [0.2, 2.4], "material": "metal" },
+    { "id": "postR", "type": "box", "position": [9.2, 16.0], "size": [0.2, 2.4], "material": "metal" }
+  ],
+
+  "mechanisms": [
+    { "id": "cog1", "kind": "cog", "position": [1.5, 8.5], "radius": 1.2, "teeth": 8, "speed": 60 }
+  ],
+  "hazards": [
+    { "id": "beam", "kind": "electric", "from": [0.4, 4.4], "to": [9.6, 4.4], "period": 4.8, "onTicks": 90 },
+    { "id": "h1", "kind": "spikes", "position": [3.8, 17.0], "size": [7.0, 0.4] },
+    { "id": "h2", "kind": "spikes", "position": [9.6, 10.0], "size": [0.2, 9.0] }
+  ],
+  "zones": [],
+  "gears": [
+    { "id": "g1", "position": [6.4, 7.6] }
+  ],
+
+  "deliveries": [
+    { "payloadId": "p1", "targetId": "t1" }
+  ],
+
+  "stars": { "maxMoves": 1 },
+
+  "tutorial": null
+}
