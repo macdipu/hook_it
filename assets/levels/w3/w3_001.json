@@ -28,7 +28,7 @@
   ],
 
   "mechanisms": [
-    { "id": "belt", "kind": "conveyor", "position": [5.8, 14.2], "size": [5.0, 0.4], "speed": -2.0 }
+    { "id": "belt", "kind": "conveyor", "position": [5.8, 14.2], "size": [5.0, 0.4], "speed": 2.0 }
   ],
   "hazards": [
     { "id": "h1", "kind": "spikes", "position": [4.15, 17.0], "size": [7.7, 0.4] },

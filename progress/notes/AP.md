@@ -22,25 +22,25 @@ Fire ticks bound by tick 0 and capped windows are left out of "tightest", as in 
 | w3_002 | Teach | 25 (reel start, reel stop) | 0.200 (box) | 100 % | 100 % | 100 % | 74 % | 24–34 / 65–85 % ✓ |
 | w3_003 | Practice | 20 (release; fire 30) | 0.290 (box) | 100 % | 94 % | 100 % | 77 % | 20–30 / 60–80 % ✓ (ticks at the low edge) |
 | w3_004 | Practice | 24 (anchor shot) | 0.250 (anchor) | 100 % | 100 % | 100 % | 78 % | 20–30 / 60–80 % ✓ |
-| w3_005 | Combine | 21 (reel start, reel stop) | 0.100 (lever) | 100 % | 67 % | 98 % | 69 % | 18–26 / 55–70 % ✓ (±12 t at the high edge) |
+| w3_005 | Combine | 21 (reel start, reel stop) | 0.100 (lever) | 100 % | 67 % | 98 % | 69 % | 18–26 / 55–70 % ✓ (±12 t near the high edge) |
 
 Every tightest window is centred within ±1 tick. The w3_003 fire window is −12..+17.
 
 ## Conveyors
 
-| Level | Id | Speed in this commit | Real direction |
-|---|---|---|---|
-| w3_001 | `belt` | −2.0 | right (+x) |
-| w3_003 | `belt` | −2.0 | right (+x) |
-| w3_005 | `belt` | 1.5 | left (−x) |
+| Level | Id | Speed before AN (commit "w3_001-w3_005") | Speed now | Real direction |
+|---|---|---|---|---|
+| w3_001 | `belt` | −2.0 | 2.0 | right (+x) |
+| w3_003 | `belt` | −2.0 | 2.0 | right (+x) |
+| w3_005 | `belt` | 1.5 | −1.5 | left (−x) |
 
-These signs are for the engine before WP AN (positive carried left). After the rebase onto AN they are negated.
+Designed on the engine before WP AN, where a positive speed carried left. After the rebase onto AN the signs were flipped and everything re-measured: every tick, window, jitter rate and fuzz count is identical.
 
 ## Shortcuts checked
 - **w3_001:** belt stopped: the recorded solution fails; 7/1,103 reel/release combinations still tumble in (single-tick wins). No reel: 0/36.
 - **w3_002:** barrier removed: the recorded solution never lets go. A hand release at about the cut does the same job (accepted; 28-tick window without the barrier).
 - **w3_003:** belt stopped: the box can't be hooked under the tunnel roof (0/488). Before the roof, a reel could drag the box off a stopped belt.
-- **w3_004:** always-live barrier 0/761, no barrier 0/761 (both over reel stops and anchor-shot ticks), launcher rope only 0/248. Hand release at the far end works, but only after a dark crossing.
+- **w3_004:** always-live barrier 0/375, no barrier 0/375 (both over reel stops and anchor-shot ticks), launcher rope only 0/248. Hand release at the far end works, but only after a dark crossing.
 - **w3_005:** lever first 0/36, box without lever 0/646, unlinked lever 0/749 with hand releases; recorded idea with belt stopped, no barrier or unlinked lever 0/36 each.
 
 ## Engine behaviour relied on or found

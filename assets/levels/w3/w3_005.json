@@ -29,7 +29,7 @@
   ],
 
   "mechanisms": [
-    { "id": "belt", "kind": "conveyor", "position": [7.0, 12.7], "size": [4.6, 0.4], "speed": 1.5 },
+    { "id": "belt", "kind": "conveyor", "position": [7.0, 12.7], "size": [4.6, 0.4], "speed": -1.5 },
     {
       "id": "lever1", "kind": "lever",
       "position": [1.4, 3.6], "handleLength": 1.0,
