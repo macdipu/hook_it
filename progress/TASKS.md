@@ -367,7 +367,7 @@ Slots: 1 Teach **conveyor** · 2 Teach **electric barrier** (cuts the rope, not 
 - [x] Briefs, levels, solutions; fuzz ≥ 180/200; difficulty report in the bands; notes file
 
 ## AQ: Levels w3_006–w3_010 (new mechanics)
-**REVIEW (wp/aq-w3-006-010)**
+**DONE (2026-12-24)** · merged · fuzz 200,199,189,190,185; all in band; docs/07 §11.2
 Owns: `levels/briefs/w3_0{06..10}.md`, `assets/levels/w3/w3_0{06..10}.json`, their solutions, `progress/notes/AQ.md`, own manifest ids
 Slots: 6 Introduce **pulley** · 7 Introduce **cog** · 8 Challenge linked conveyor + barrier · 9 Expert pulley + cog, 3–4 moves · 10 **Mini-boss** using all four W3 mechanics
 - [x] Briefs, levels, solutions; fuzz ≥ 180/200; difficulty report in the bands; notes file
