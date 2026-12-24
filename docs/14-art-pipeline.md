@@ -129,6 +129,7 @@ The OS reports a little less than the marketed RAM (a 4 GB phone ≈ 3.6–3.8 G
 - `CogArt` (`cog_art.dart`): `render(canvas, radius:, teeth:, angle:, shape:)` on an unturned canvas; tooth 0 is on +x at angle 0. `CogComponent.artShape` passes the root radius and tooth width of the collision shape; `cogShape` is only the default without a component.
 - `PulleyArt` + `PulleyRig` (`pulley_art.dart`): the rig places the sheaves once from the start positions, sizes and travels; `render(canvas, rig, centreA:, centreB:)` draws in the level's frame.
 - `FactoryBarrierArt` (`factory_barrier_art.dart`): same inputs as `ElectricArt`.
+- Spikes in the factory reuse the common tile with `kFactorySpikesFilter` (hot orange): plain steel has too little contrast against the haze.
 - `FactoryBackground` (`factory_background.dart`): drawn by `ThemeBackground`; the still parts are recorded once per size.
 
 ## 6. Budgets

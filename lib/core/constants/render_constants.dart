@@ -285,6 +285,15 @@ const double kSpringBounceSeconds = 0.25;
 /// Atlas name of the spike strip tile (1 m, seamless along its length).
 const String kSpikesFrame = 'common_hazard_spikes';
 
+/// Recolours the steel spikes to hot orange in the factory, where plain
+/// steel disappears against the blue-grey haze. Dark parts stay dark.
+const ColorFilter kFactorySpikesFilter = ColorFilter.matrix([
+  0.48, 0.48, 0.48, 0, 24, //
+  0.23, 0.23, 0.23, 0, 0, //
+  0.07, 0.07, 0.07, 0, 0, //
+  0, 0, 0, 1, 0,
+]);
+
 /// Atlas name of the saw blade.
 const String kSawFrame = 'common_hazard_saw';
 

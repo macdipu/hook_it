@@ -13,7 +13,13 @@ import 'package:hook_it/game/render/sprite_art.dart';
 /// (wall spikes) point them left (−x).
 final class SpikesArt {
   /// Wraps the tile [frame] of [atlas].
-  SpikesArt(this.atlas, this.frame);
+  ///
+  /// [filter] recolours the metal, for worlds where plain steel would not
+  /// stand out from the background.
+  SpikesArt(this.atlas, this.frame, {ColorFilter? filter})
+    : _paint = Paint()
+        ..filterQuality = FilterQuality.low
+        ..colorFilter = filter;
 
   /// The atlas the frame comes from.
   final HookItAtlas atlas;
@@ -21,12 +27,20 @@ final class SpikesArt {
   /// The tile.
   final AtlasFrame frame;
 
-  final Paint _paint = Paint()..filterQuality = FilterQuality.low;
+  final Paint _paint;
 
-  /// The spike tile of [atlas], or `null` when there is none.
+  /// The recolouring of the metal, or `null` for the plain tile.
+  ColorFilter? get filter => _paint.colorFilter;
+
+  /// The spike tile of [atlas], or `null` when there is none. With the
+  /// factory atlas as [HookItAtlas.theme] the metal glows hot
+  /// ([kFactorySpikesFilter]).
   static SpikesArt? resolve(HookItAtlas? atlas) {
     final f = atlas?.frame(kSpikesFrame);
-    return f == null ? null : SpikesArt(atlas!, f);
+    if (f == null) return null;
+    final factory =
+        atlas!.theme?.frame(kFactorySolidTiles.values.first) != null;
+    return SpikesArt(atlas, f, filter: factory ? kFactorySpikesFilter : null);
   }
 
   /// The tile's source rectangle: the trimmed frame less its border.

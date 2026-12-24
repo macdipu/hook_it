@@ -436,7 +436,7 @@ Format: `- [ ] <WP>: <what> — <why>`
 - [ ] Design: human playtest of W1
 - [ ] AG: C0 contract — add `CutReason.branchBroken` (rope_state.dart) if audio/analytics must tell a branch snap from a cut; today a snap uses `payloadDestroyed` (ADR-0020)
 - [ ] AL: Physics — a balloon pressed under a solid slab keeps rolling sideways at ~0.2 m/s without damping out (w2_013 puts thorns under its slab to design around it); consider angular damping for balloons
-- [ ] Art: spikes (grey) have too little contrast on the factory background, worst on the floor and side walls (w3_001–w3_005) — hazards must be readable at phone size; W1 and W2 must not change
+- [x] Art: grey spikes had too little contrast on the factory background — tinted hot orange in the factory only (`kFactorySpikesFilter`); W1 and W2 unchanged
 
 ## History
 - **M1 (DONE 2026-12-12):** `LevelWorld` fixed tick + `TickRules`; Box2D v3 rope spike → ADR-0017; payload specs; sandbox at `/debug/sandbox`.

@@ -12,6 +12,7 @@ import 'package:hook_it/game/components/mechanisms/cog_component.dart';
 import 'package:hook_it/game/components/mechanisms/conveyor_component.dart';
 import 'package:hook_it/game/components/mechanisms/pulley_component.dart';
 import 'package:hook_it/game/hook_it_game.dart';
+import 'package:hook_it/game/render/hazard_art.dart';
 import 'package:hook_it/levels/level_parser.dart';
 import 'package:hook_it/levels/model/entity_defs.dart';
 import 'package:hook_it/levels/model/level_definition.dart';
@@ -85,6 +86,7 @@ void main() {
       expect(_only<CogComponent>(game).art, isNotNull);
       expect(_only<PulleyComponent>(game).art, isNotNull);
       expect(_only<HazardComponent>(game).factoryBarrierArt, isNotNull);
+      expect(SpikesArt.resolve(game.atlas)!.filter, kFactorySpikesFilter);
       final belt = _only<ConveyorComponent>(game);
       expect(belt.runningTicks, greaterThan(0));
       expect(
@@ -105,6 +107,7 @@ void main() {
       expect(_only<PulleyComponent>(game).art, isNull);
       expect(_only<HazardComponent>(game).factoryBarrierArt, isNull);
       expect(_only<HazardComponent>(game).electricArt, isNotNull);
+      expect(SpikesArt.resolve(game.atlas)!.filter, isNull);
       renderOnce(game);
       await tester.runAsync(game.destroy);
     },
