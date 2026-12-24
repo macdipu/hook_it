@@ -1,0 +1,70 @@
+{
+  "schemaVersion": 1,
+  "id": "w3_015",
+  "worldId": "w3",
+  "index": 15,
+  "name": "Switchyard",
+  "world": { "width": 10, "height": 17.78, "gravity": [0, 10] },
+
+  "launcher": { "position": [5.2, 1.8], "minAngle": -10, "maxAngle": 190 },
+
+  "payloads": [
+    { "id": "p1", "kind": "woodBox", "position": [1.8, 6.6], "tags": ["crate"] },
+    { "id": "p2", "kind": "boomBarrel", "position": [0.8, 6.55], "tags": ["barrel"] }
+  ],
+
+  "anchors": [],
+
+  "targets": [
+    { "id": "t1", "kind": "basket", "position": [4.3, 16.4], "size": [1.8, 1.6], "accepts": ["tag:crate"] },
+    { "id": "t2", "kind": "basket", "position": [4.4, 8.9], "size": [1.2, 1.0], "accepts": ["tag:barrel"] }
+  ],
+
+  "solids": [
+    { "id": "floor", "type": "box", "position": [5, 17.5], "size": [10, 0.6], "material": "metal" },
+    { "id": "wallL", "type": "box", "position": [0.15, 8.89], "size": [0.3, 17.78], "material": "metal" },
+    { "id": "wallR", "type": "box", "position": [9.85, 8.89], "size": [0.3, 17.78], "material": "metal" },
+    { "id": "tunnel", "type": "box", "position": [1.3, 5.5], "size": [2.0, 0.3], "material": "metal" },
+    { "id": "shelf", "type": "box", "position": [4.3, 9.55], "size": [1.8, 0.3], "material": "metal" },
+    { "id": "lipL", "type": "box", "position": [3.5, 9.0], "size": [0.2, 0.8], "material": "metal" },
+    { "id": "lipR", "type": "box", "position": [5.1, 9.0], "size": [0.2, 0.8], "material": "metal" },
+    { "id": "roofL", "type": "box", "position": [5.8, 10.6], "size": [1.0, 0.3], "material": "metal" },
+    { "id": "chute", "type": "box", "position": [6.2, 9.3], "size": [0.2, 2.3], "material": "metal" },
+    { "id": "roofR", "type": "box", "position": [8.8, 10.6], "size": [1.6, 0.3], "material": "metal" },
+    { "id": "postL", "type": "box", "position": [3.2, 15.4], "size": [0.2, 3.6], "material": "metal" },
+    { "id": "leg", "type": "box", "position": [5.4, 15.3], "size": [0.2, 3.8], "material": "metal" }
+  ],
+
+  "mechanisms": [
+    { "id": "feed", "kind": "conveyor", "position": [1.9, 7.2], "size": [3.2, 0.4], "speed": 1.2 },
+    { "id": "line", "kind": "conveyor", "position": [7.5, 13.2], "size": [4.4, 0.4], "speed": -1.5, "running": false },
+    {
+      "id": "lever1", "kind": "lever",
+      "position": [8.2, 2.0], "handleLength": 1.0,
+      "restAngle": 90, "triggerAngle": 135,
+      "links": [
+        { "targetId": "feed", "action": "stop" },
+        { "targetId": "line", "action": "start" }
+      ]
+    }
+  ],
+  "hazards": [
+    { "id": "h1", "kind": "spikes", "position": [1.7, 17.0], "size": [2.8, 0.4] },
+    { "id": "h2", "kind": "spikes", "position": [5.8, 10.35], "size": [1.0, 0.2] },
+    { "id": "h4", "kind": "spikes", "position": [6.2, 8.05], "size": [0.2, 0.2] },
+    { "id": "h3", "kind": "spikes", "position": [8.8, 10.35], "size": [1.6, 0.2] }
+  ],
+  "zones": [],
+  "gears": [
+    { "id": "g1", "position": [6.6, 7.0] }
+  ],
+
+  "deliveries": [
+    { "tag": "crate", "targetId": "t1" },
+    { "tag": "barrel", "targetId": "t2" }
+  ],
+
+  "stars": { "maxMoves": 2 },
+
+  "tutorial": null
+}
