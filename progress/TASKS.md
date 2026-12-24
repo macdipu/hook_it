@@ -361,10 +361,10 @@ Owns: `art/**`, `tool/art/**`, `assets/images/w3_factory/**`, ADD-only `lib/game
 - [x] Factory background (brass, copper, steam), factory solid materials, pulley, conveyor, cog and electric-barrier art per the contract; art classes ready for the integrator to hook into the components
 
 ## AP: W3 plan + levels w3_001–w3_005 (existing mechanics)
-**REVIEW (wp/ap-w3-001-005)**
+**DONE (2026-12-24)** · merged · fuzz 200,200,200,200,196; all in band; docs/07 §11.1
 Owns: `levels/briefs/w3_00{1..5}.md`, `assets/levels/w3/w3_00{1..5}.json`, their solutions, `progress/notes/AP.md`, own manifest ids
 Slots: 1 Teach **conveyor** · 2 Teach **electric barrier** (cuts the rope, not the payload) · 3 Practice conveyor · 4 Practice pulsed barrier (`period`) · 5 Combine conveyor + barrier + lever/gate or moving wall. No `running` or conveyor links, pulley or cog
-- [ ] Briefs, levels, solutions; fuzz ≥ 180/200; difficulty report in the bands; notes file
+- [x] Briefs, levels, solutions; fuzz ≥ 180/200; difficulty report in the bands; notes file
 
 ## AQ: Levels w3_006–w3_010 (new mechanics)
 **IN PROGRESS (claude agent, chowdhury, 2026-12-24)**
@@ -436,6 +436,7 @@ Format: `- [ ] <WP>: <what> — <why>`
 - [ ] Design: human playtest of W1
 - [ ] AG: C0 contract — add `CutReason.branchBroken` (rope_state.dart) if audio/analytics must tell a branch snap from a cut; today a snap uses `payloadDestroyed` (ADR-0020)
 - [ ] AL: Physics — a balloon pressed under a solid slab keeps rolling sideways at ~0.2 m/s without damping out (w2_013 puts thorns under its slab to design around it); consider angular damping for balloons
+- [ ] Art: spikes (grey) have too little contrast on the factory background, worst on the floor and side walls (w3_001–w3_005) — hazards must be readable at phone size; W1 and W2 must not change
 
 ## History
 - **M1 (DONE 2026-12-12):** `LevelWorld` fixed tick + `TickRules`; Box2D v3 rope spike → ADR-0017; payload specs; sandbox at `/debug/sandbox`.
