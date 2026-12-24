@@ -418,6 +418,9 @@ Status: DONE (merged 2026-12-24) · Owns: `lib/core/feedback/`, `lib/core/cosmet
 - [x] `tool/new_level.dart`, solution export in DEBUG_TOOLS builds, themes from the manifest
 - [ ] Listen to the sounds and judge them; try haptics on a real phone; run on iOS
 
+## AV: World 4 "Ice": theme, melting ice, elastic rope, levels (requested by the user, 2026-12-24)
+Status: IN PROGRESS (Claude Code, macOS, 2026-12-24) · Branch `wp/av-world4` · Owns: `assets/levels/w4/`, `assets/solutions/w4/`, `levels/briefs/w4_*`, ice theme files (`lib/game/render/`, `tool/art/`, `tool/audio/`), rope elasticity and melting in `lib/game/`, `tool/solve_level.dart`, ADR-0024
+
 ---
 
 ## Requests (cross-lane changes for the integrator)
