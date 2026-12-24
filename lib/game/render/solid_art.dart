@@ -16,19 +16,29 @@ import 'package:hook_it/levels/model/entity_defs.dart';
 /// with whole repeated tiles. Visual only.
 final class SolidArt {
   /// Wraps [tile], the sprite of [material] in [atlas].
-  SolidArt(this.material, HookItAtlas atlas, AtlasFrame tile)
-    : box = NineSlice(
-        atlas: atlas,
-        frame: tile,
-        insets: kSolidTileInsets,
-        tile: true,
-      ),
-      fill = NineSlice(
-        atlas: atlas,
-        frame: tile,
-        insets: (left: 0, top: 0, right: 0, bottom: 0),
-        tile: true,
-      );
+  ///
+  /// With [crop], solids thinner than the tile show part of it at its
+  /// natural size instead of the whole tile squeezed (factory bricks and
+  /// planks).
+  SolidArt(
+    this.material,
+    HookItAtlas atlas,
+    AtlasFrame tile, {
+    bool crop = false,
+  }) : box = NineSlice(
+         atlas: atlas,
+         frame: tile,
+         insets: kSolidTileInsets,
+         tile: true,
+         crop: crop,
+       ),
+       fill = NineSlice(
+         atlas: atlas,
+         frame: tile,
+         insets: (left: 0, top: 0, right: 0, bottom: 0),
+         tile: true,
+         crop: crop,
+       );
 
   /// The solid's material.
   final SolidMaterial material;
@@ -57,7 +67,8 @@ final class SolidArt {
       kForestSolidTiles[material.name];
 
   /// The tile of [material]: the world tile from [HookItAtlas.theme] when
-  /// it has one ([themedFrameName]), else the common tile; `null` when
+  /// it has one ([themedFrameName] in the forest, [kFactorySolidTiles] in
+  /// the factory), else the common tile; `null` when
   /// [atlas] is `null` or has neither.
   static SolidArt? resolve(HookItAtlas? atlas, SolidMaterial material) {
     if (atlas == null) return null;
@@ -65,6 +76,10 @@ final class SolidArt {
     final theme = atlas.theme;
     final tf = themed == null ? null : theme?.frame(themed);
     if (tf != null) return SolidArt(material, theme!, tf);
+    final factory = theme?.frame(kFactorySolidTiles[material.name] ?? '');
+    if (factory != null) {
+      return SolidArt(material, theme!, factory, crop: true);
+    }
     final f = atlas.frame(frameName(material));
     return f == null ? null : SolidArt(material, atlas, f);
   }

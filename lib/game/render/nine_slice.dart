@@ -48,7 +48,10 @@ final class SliceSpan {
 /// shrink in proportion and there is no middle. The middle stretches to
 /// fill the rest when [tile] is `false`; when it is `true` the middle is
 /// repeated a whole number of times (at least once), each copy stretched a
-/// little so they fit exactly.
+/// little so they fit exactly. With [crop], a middle shorter than one copy
+/// shows only the start of it at its natural size instead of squeezing the
+/// whole copy in, so bricks and planks keep their proportions on thin
+/// solids.
 List<SliceSpan> sliceAxis({
   required double srcStart,
   required double srcEnd,
@@ -58,6 +61,7 @@ List<SliceSpan> sliceAxis({
   required double dstEnd,
   required double pxPerMetre,
   bool tile = false,
+  bool crop = false,
 }) {
   final dstLen = dstEnd - dstStart;
   final srcLen = srcEnd - srcStart;
@@ -86,13 +90,14 @@ List<SliceSpan> sliceAxis({
   final midDst = midDstEnd - midDstStart;
   if (midDst > 1e-9 && midSrcEnd > midSrcStart) {
     final natural = (midSrcEnd - midSrcStart) / pxPerMetre;
+    final cropped = tile && crop && midDst < natural;
     final count = tile ? (midDst / natural).round().clamp(1, 1 << 16) : 1;
     final step = midDst / count;
     for (var i = 0; i < count; i++) {
       spans.add(
         SliceSpan(
           midSrcStart,
-          midSrcEnd,
+          cropped ? midSrcStart + midDst * pxPerMetre : midSrcEnd,
           midDstStart + i * step,
           i == count - 1 ? midDstEnd : midDstStart + (i + 1) * step,
         ),
@@ -119,6 +124,7 @@ final class NineSlice {
     required this.frame,
     required this.insets,
     this.tile = false,
+    this.crop = false,
   });
 
   /// The atlas the frame comes from.
@@ -132,6 +138,10 @@ final class NineSlice {
 
   /// Whether the edges and middle repeat (`true`) or stretch.
   final bool tile;
+
+  /// Whether a repeated middle shorter than one copy is cut short instead
+  /// of squeezed ([sliceAxis]).
+  final bool crop;
 
   /// The source rectangle in the atlas: the trimmed frame less its
   /// transparent border.
@@ -154,6 +164,7 @@ final class NineSlice {
       dstEnd: dest.right,
       pxPerMetre: ppm,
       tile: tile,
+      crop: crop,
     );
     final ys = sliceAxis(
       srcStart: src.top,
@@ -164,6 +175,7 @@ final class NineSlice {
       dstEnd: dest.bottom,
       pxPerMetre: ppm,
       tile: tile,
+      crop: crop,
     );
     return [
       for (final y in ys)
