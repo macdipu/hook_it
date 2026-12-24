@@ -385,10 +385,10 @@ Goal: `w3_011`–`w3_020`, ending in the World 3 boss; this completes the 60 lau
 | 20 Boss | 12–16 | 40–55 % |
 
 ## AR: Levels w3_011–w3_015
-**REVIEW (wp/ar-w3-011-015)**
+**DONE (2026-12-24)** · merged · fuzz 200,196,197,200,200; all in band; docs/07 §11.3
 Owns: `levels/briefs/w3_01{1..5}.md`, `assets/levels/w3/w3_01{1..5}.json`, their solutions, `progress/notes/AR.md`, own manifest ids
 Slots: 11 Practice pulley with `ratio` ≠ 1 · 12 Practice cog that a lever or button starts or stops · 13 Combine pulley + conveyor · 14 Combine cog + pulsed barrier · 15 Challenge two payloads by tag on linked belts
-- [ ] Briefs, levels, solutions; fuzz ≥ 180/200; difficulty report in the bands; notes file
+- [x] Briefs, levels, solutions; fuzz ≥ 180/200; difficulty report in the bands; notes file
 
 ## AS: Levels w3_016–w3_020 (world boss)
 **IN PROGRESS (claude agent, chowdhury, 2026-12-24)**
