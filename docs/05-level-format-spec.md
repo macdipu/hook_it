@@ -142,15 +142,16 @@ A payload is in the target when the target accepts it and its **centre of mass**
 | `lever` | position (pivot), handleLength, restAngle, triggerAngle, links | Revolute joint limited to rest..trigger. The arm's body origin is the handle tip, so the rope pulls there; a weak motor holds it until pulled. Fires its links **once**, within 0.05 rad of (or past) `triggerAngle` |
 | `gate` | size, openOffset, speed, startsOpen | Kinematic slider; responds to `open` / `close` / `toggle` |
 | `platform` | size, movement (§3.10), triggered (default `false`) | Kinematic mover. A `triggered` platform waits for `start`; `stop` pauses, `toggle` flips |
-| `pulley` | platformA, platformB (each `{position, size}`), ratio (default 1) | **Stub:** both platforms are static for now (Box2D v3 has no pulley joint; World 3 work) |
+| `pulley` | platformA, platformB (each `{position, size}`, position = centre at the start), ratio (default 1), travel (m, default 2.0) | Two platforms that only move vertically: B moves −`ratio` × A, A at most `travel` either way. The heavier side (B's weight × `ratio`) sinks at up to 1.5 m/s; unloaded or balanced it stays. Passes through solids; the hook treats it as a solid (World 3, ADR-0021) |
 | `seesaw` | position, size, pivot | Plank on a revolute joint at the world point `pivot` |
 | `spring` | position, power, angle (default 0) | Impulse pad |
 | `button` | position, size, links, massThreshold | Pressure plate (sensor). Pressed while the payload mass on it ≥ `massThreshold`; **release fires the opposite actions** (`open` ↔ `close`, `start` ↔ `stop`, `toggle` again) |
-| `conveyor` | size, speed | Sets the surface tangent speed (World 3). `start` / `stop` links are not supported yet |
+| `conveyor` | position, size, speed (m/s, positive = toward +x), running (default `true`) | Carries what rests on it. `start` / `stop` / `toggle` links switch it (World 3) |
+| `cog` | position (centre), radius (m, to the tooth tips), speed (deg/s, positive = clockwise), teeth (default 8, 3–24), running (default `true`) | Turning toothed wheel that pushes payloads; harmless. `start` / `stop` / `toggle` links switch it; it carries on from the angle where it stopped. The hook treats it as a solid (World 3) |
 | `fallingPlatform` | position (centre), size `[w, h]`, angle (default 0), fallDelay (s, default 1.0) | Static until a payload first touches it, then turns dynamic `round(fallDelay × 60)` ticks later and falls through the level (payloads only); leaving the world is not a fail. The hook treats it as a solid (World 2) |
 | `branch` | position (root), length, angle (rest direction), stiffness (Hz, default 2.0), damping (ratio, default 0.5), breakForce (N, optional; absent = never breaks) | Springy limb hinged at its root. Its tip is hookable **as an anchor** (rope state `anchored`; same id as the branch): retarget a held payload to it to swing from it, and the load bends the limb. Snaps when the hinge force exceeds `breakForce`: the limb falls and a rope hanging from it is cut (World 2, ADR-0020) |
 
-`links[]`: `{ "targetId": "...", "action": "open"|"close"|"toggle"|"start"|"stop" }`. Behaviour details: 04-physics-spec.md §8.1 (World 2: §8.2).
+`links[]`: `{ "targetId": "...", "action": "open"|"close"|"toggle"|"start"|"stop" }`. Behaviour details: 04-physics-spec.md §8.1 (World 2: §8.2, World 3: §8.3).
 
 ### 3.7 `hazards[]`
 | kind | Fields | Cuts rope? |
@@ -213,9 +214,10 @@ Text values are localisation keys.
 | L008 | Lever and button links reference existing mechanisms | error |
 | L009 | A solution file exists | error with `--require-solutions` (CI), warning otherwise |
 | L010 | The solution wins within `maxMoves` | error |
-| L011 | Body dimension smaller than 0.1 m (payload specs, box and target sizes, circle and saw diameters, mechanism sizes, lever handles, branch lengths) | warning |
-| L012 | More than 60 dynamic bodies (payloads, levers, seesaws, falling platforms, branches, both platforms of each pulley) | warning |
-| L013 | World 2 mechanism fields in range: falling platform `size` > 0 and `fallDelay` ≥ 0; branch `length` > 0, `stiffness` > 0, `damping` ≥ 0, `breakForce` > 0 when present | error |
+| L011 | Body dimension smaller than 0.1 m (payload specs, box and target sizes, circle and saw diameters, mechanism sizes, lever handles, branch lengths, cog diameters and tooth widths) | warning |
+| L012 | More than 60 dynamic bodies (payloads, levers, seesaws, falling platforms, branches, 3 per pulley) | warning |
+| L013 | Mechanism fields in range: falling platform `size` > 0 and `fallDelay` ≥ 0; branch `length` > 0, `stiffness` > 0, `damping` ≥ 0, `breakForce` > 0 when present; pulley platform sizes, `ratio` and `travel` > 0; cog `radius` > 0 and 3–24 `teeth` | error |
+| L014 | Cog tooth tips faster than 6 m/s (`speed` in rad/s × `radius`) | warning |
 
 L009 and L010 need solution files and the simulation, so `LevelValidator` gets them as `extraChecks`. They are enforced in two places:
 
