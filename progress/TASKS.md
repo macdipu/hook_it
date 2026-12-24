@@ -462,7 +462,7 @@ Format: `- [ ] <WP>: <what> — <why>`
 - [ ] AL: Physics — a balloon pressed under a solid slab keeps rolling sideways at ~0.2 m/s without damping out (w2_013 puts thorns under its slab to design around it); consider angular damping for balloons
 - [x] Art: grey spikes had too little contrast on the factory background — tinted hot orange in the factory only (`kFactorySpikesFilter`); W1 and W2 unchanged
 - [ ] Art: when a pulley's platforms are nearly in line (w3_019), `PulleyRig` shrinks both wheels to dots (radius = gap / 4); draw one full-size wheel instead
-- [ ] Art: a closed lid hides the target's accepts marker under it (w3_019 `t1`); draw markers above mechanisms
+- [ ] Art: a closed lid hides the target's accepts marker under it (w3_019 `t2`); draw markers above mechanisms
 - [ ] Design: human playtest of all 60 levels, first w1_013 (easy), w1_019, w1_020 (hard), w3_002 and w3_014 (hand release beats the barrier), w3_008 (two identical crates)
 
 ## History
